@@ -183,6 +183,11 @@
       else if (c.k === 'gdoor') this.goalWin(); else if (c.k === 'ghurt') { G.on = true; this.emit('goal', { s: D.GOAL.soyul.b, x: p.x, y: p.y }); }
       else { G.n++; this.emit('slam', { x: c.x, y: 0, r: 230 }); this.noise(c.x, 420); for (const e of this.foes) if (!e.dead && !(e.charm > 0) && Math.abs(e.x - c.x) < 230) { this.rawHit(e, Math.max(this.wdmg() * 2.6, e.max * (e.elite ? 0.25 : 0.6))); if (!e.dead) e.stagger = Math.max(e.stagger, 1.2); } for (let i = 0; i < 3; i++) this.dropMat(c.x + (i - 1) * 20, -40, i < 2 ? 'scrap' : 'parts', 1, true); if (G.n >= G.need) this.goalWin(); else this.emit('goal', { s: D.GOAL.taesik.b, x: p.x, y: p.y }); }
     },
+    // 한동안 아무 일이 없으면 길 앞에 작은 일을 하나 놓는다. 한 판에 다섯 번까지
+    stepLull(dt) {
+      const p = this.pl; let hot = this.gate || this.room.hot || p.search || this.foes.some((e) => !e.dead && (e.aware || e.boss)); for (const e of this.ev) if (e.t === 'hit' || e.t === 'hurt' || e.t === 'kill' || e.t === 'open' || e.t === 'pick' || e.t === 'gear') hot = 1; this.lull = hot ? 0 : (this.lull || 0) + dt; if (this.lull < 3.2 || (this.lullN || 0) >= 5 || this.t < 5 || Math.abs(p.vx) < 40) return; const x = p.x + p.dir * 210; if (x < 90 || x > this.len - 90) return;
+      this.lullN = (this.lullN || 0) + 1; this.lull = 0; if (this.R() < 0.55) { const l = Object.keys(this.z.loot), k = l[(this.R() * l.length) | 0]; this.dropMat(x, -20, k, 1 + ((this.R() * 2) | 0)); this.emit('lull', { x, k: 'find', m: k }); } else { this.spawn('crawler', x + p.dir * 60, 0, {}); this.emit('lull', { x, k: 'crawl' }); }
+    },
     stepCamp(dt) {
       this.stepPal(dt); for (const q of this.props) if (q.k === 'bell') { if (q.cd > 0) q.cd -= dt; if (q.wob > 0) q.wob -= dt; } if (this.boss && this.boss.bow > 0) this.boss.bow -= dt;
       const G = this.goal, p = this.pl, b = this.boss; for (const e of this.foes) if (e.hab > 0) { e.hab -= dt; if (e.aware || e.dead || !(e.lure > 0)) e.hab = 0; }
@@ -202,10 +207,10 @@
   const hitProp0 = P0.hitProp; P0.hitProp = function (q, d) { if (q.k === 'bell') this.ringBell(q); else hitProp0.call(this, q, d); };
   const calc0 = P0.calc; P0.calc = function () { const s = calc0.call(this), a = this.pal; if (this.wx === 'heat') s.streg *= 0.8; if (a && a.hp > 0) { if (a.k === 'minjae') { s.bag += 8; s.spd += 0.06; } if (a.k === 'dongsu') s.search *= 2; } return s; };
   const gain0 = P0.gainXp; P0.gainXp = function (n, x, y) { gain0.call(this, this.wx === 'herd' ? n * 1.35 : n, x, y); };
-  const step0 = P0.step; P0.step = function (inp) { step0.call(this, inp); if (!this.over && !this.evt && !(this.stop > 0)) this.stepCamp(1 / 60); };
+  const step0 = P0.step; P0.step = function (inp) { step0.call(this, inp); if (!this.over && !this.evt && !(this.stop > 0)) this.stepLull(1 / 60); if (!this.over && !this.evt && !(this.stop > 0)) this.stepCamp(1 / 60); };
   const noise0 = P0.noise; P0.noise = function (x, r) { noise0.call(this, x, r * [1, 1.2, 1.45][this.heavy()] * (this.wx === 'rain' ? 0.5 : 1)); };
   const hurt0 = P0.hurt; P0.hurt = function (dmg, x, src, o) { const h = this.pl.hp, r = hurt0.call(this, dmg, x, src, o), G = this.goal, a = this.pal; if (a && a.hp > 0 && !this.over && this.pl.hp < h - 0.5 && Math.abs(a.x - this.pl.x) < 130 && this.R() < 0.3) { a.hp--; this.emit('palHurt', { k: a.k, n: a.hp }); if (a.hp <= 0) this.refresh(); } if (G && G.id === 'hajun' && G.on && !G.done && !G.bad && this.pl.hp < h - 0.5) { G.hp--; if (G.hp <= 0) { G.bad = true; this.emit('goalBad', { s: D.GOAL.hajun.bad }); } else this.emit('crack', { x: this.pl.x, y: this.pl.y, n: G.hp }); } return r; };
-  const kill0 = P0.kill; P0.kill = function (e, o) { const was = e.dead; kill0.call(this, e, o); if (e.me && e.dead && !was && this.p.grave) { const g = this.p.grave; this.p.grave = 0; for (const q of g.gear) this.drops.push({ x: e.x, y: e.y - 30, vx: (this.R() - 0.5) * 200, vy: -360, kind: 'gear', g: q, t: 0 }); for (const k in g.mats) for (let i = 0; i < Math.min(8, g.mats[k]); i++) this.dropMat(e.x, e.y - 30, k, 1, true); this.log.grave = 1; this.emit('grave', { x: e.x, y: e.y - 60 }); } };
+  const kill0 = P0.kill; P0.kill = function (e, o) { const was = e.dead; kill0.call(this, e, o); if (e.cap && e.dead && !was) { this.dropGear(e.x, e.y - 30, 1.2, 1, ['melee', 'gun']); for (let i = 0; i < 3; i++) this.dropMat(e.x, e.y - 30, i ? 'scrap' : 'parts', 2, true); } if (e.me && e.dead && !was && this.p.grave) { const g = this.p.grave; this.p.grave = 0; for (const q of g.gear) this.drops.push({ x: e.x, y: e.y - 30, vx: (this.R() - 0.5) * 200, vy: -360, kind: 'gear', g: q, t: 0 }); for (const k in g.mats) for (let i = 0; i < Math.min(8, g.mats[k]); i++) this.dropMat(e.x, e.y - 30, k, 1, true); this.log.grave = 1; this.emit('grave', { x: e.x, y: e.y - 60 }); } };
   const finish0 = P0.finish; P0.finish = function (how) {
     if (this.over) return; const p = this.p, k = this.load01(), full = how === 'extract' && !this.first && k >= 0.9, sk = this.sack(), G = this.goal, first = this.first; if (G && how === 'extract' && G.id === 'soyul' && G.on && !G.bad) this.goalWin(); const a = this.pal, f0 = a && has(p, a.k); if (f0) { f0.out = 1; if (a.hp <= 0) f0.hurt = 3; else f0.m = Math.min(5, f0.m + 0.4); } finish0.call(this, how); const r = this.over; if (!r) return; if (this.mini && r.how === 'extract' && this.cap0 && this.cap0.dead) { p.pass[this.mini] = 1; r.mini = this.mini; }
     if (full) { r.full = {}; for (const m in this.bag) { const n = Math.floor(this.bag[m] * 0.25 + 0.5); if (n) { r.full[m] = n; p.mats[m] += n; } } }
@@ -216,5 +221,50 @@
   D.ENDS = [['아무도 없는 은신처에 불을 켰다. 대답은 하나뿐이었지만, 하나는 있었다.', '혼자 닿은 목소리'], ['은신처로 돌아오자 이웃들이 문 앞에 나와 있었다. 밥이 식기 전이었다.', '함께 먹는 저녁'], ['그날 밤 도시 곳곳에서 창문이 하나씩 켜졌다. 세다가 그만두었다. 셀 수 없이 많았다.', '도시가 대답한 밤']];
   E.endOf = (p) => { const n = p.folk.filter((f) => f.m >= 3).length; return n >= 2 && p.listen >= 25 ? 2 : n >= 1 ? 1 : 0; };
   // 은신처로 돌아와 스스로 고를 때(시험용 자동 살림)
+  // ───── 무기 작업대: 만들기, 승급, 부품 끼우기, 강화 물려받기
+  // 부품은 무기 하나에 둘까지. 얻는 것이 있으면 잃는 것도 있다
+  D.PART = {
+    wire: { name: '철조망', pre: '철조망 감은', on: 'melee', c: '#c9d2d8', st: { crit: 0.12, cdmg: 0.25, aspd: -0.05 }, d: '치명타 +12%, 치명 피해 +25%, 공격 속도 -5%', cost: { scrap: 6, parts: 3 } },
+    torch: { name: '기름 천', pre: '불붙은', on: 'melee', c: '#ff8a3a', st: { burn: 0.28, hush: -0.12 }, d: '발화 +28%, 소음 +12%', cost: { cloth: 5, chem: 5 } },
+    prod: { name: '전기 충격기', pre: '전기 흐르는', on: 'melee', c: '#7fd8ff', st: { shock: 0.26, cdmg: -0.1 }, d: '감전 +26%, 치명 피해 -10%', cost: { parts: 7, chem: 2 } },
+    lead: { name: '납 무게추', pre: '묵직한', on: 'melee', c: '#8f98a4', st: { atk: 0.16, fin: 0.2, aspd: -0.08 }, d: '공격력 +16%, 마무리 +20%, 공격 속도 -8%', cost: { scrap: 14, ammo: 10 } },
+    wrap: { name: '손잡이 감기', pre: '손에 익은', on: 'melee', c: '#e0b48a', st: { aspd: 0.14, atk: -0.04 }, d: '공격 속도 +14%, 공격력 -4%', cost: { cloth: 10, meds: 2 } },
+    hook: { name: '갈고리', pre: '갈고리 단', on: 'melee', c: '#ff6a72', st: { leech: 3, reach: 0.1, spd: -0.02 }, d: '처치 회복 +3, 사거리 +10%, 이동 -2%', cost: { scrap: 8, meds: 6 } },
+    muffle: { name: '소음기', pre: '조용한', on: 'gun', c: '#4a5260', st: { hush: 0.35, sneak: 0.25, gun: -0.05 }, d: '소음 -35%, 기습 +25%, 총 피해 -5%', cost: { scrap: 8, parts: 6 } },
+    mag: { name: '대용량 탄창', pre: '넉넉한', on: 'gun', c: '#c9a24a', st: { saver: 0.35, spd: -0.02 }, d: '탄약 안 쓸 확률 +35%, 이동 -2%', cost: { scrap: 10, ammo: 16 } },
+    optic: { name: '조준경', pre: '조준경 단', on: 'gun', c: '#7fffd0', st: { crit: 0.12, cdmg: 0.2, aspd: -0.05 }, d: '치명타 +12%, 치명 피해 +20%, 공격 속도 -5%', cost: { parts: 9, chem: 2 } },
+    barrel: { name: '강화 총열', pre: '강한', on: 'gun', c: '#a9b4bd', st: { gun: 0.18, hush: -0.12 }, d: '총 피해 +18%, 소음 +12%', cost: { scrap: 14, parts: 7 } },
+    flame: { name: '소이탄', pre: '소이탄 쏘는', on: 'gun', c: '#ff8a3a', st: { burn: 0.26, gun: -0.06 }, d: '발화 +26%, 총 피해 -6%', cost: { chem: 9, ammo: 12 } },
+    coil: { name: '감전탄', pre: '감전탄 쏘는', on: 'gun', c: '#7fd8ff', st: { shock: 0.24, gun: -0.06 }, d: '감전 +24%, 총 피해 -6%', cost: { parts: 8, ammo: 12 } },
+  };
+  // 만들 수 있는 무기: b 작업대 단계, 재료
+  D.FORGE = {
+    knife: { b: 0, cost: { scrap: 8, cloth: 2 } }, bat: { b: 0, cost: { scrap: 6, cloth: 5 } }, crowbar: { b: 0, cost: { scrap: 11 } }, machete: { b: 1, cost: { scrap: 16, cloth: 4, parts: 2 } }, axe: { b: 1, cost: { scrap: 20, cloth: 3, parts: 2 } }, hammer: { b: 1, cost: { scrap: 24, parts: 2 } },
+    nailgun: { b: 0, cost: { scrap: 10, parts: 5 } }, crossbow: { b: 1, cost: { scrap: 14, cloth: 6, parts: 4 } }, pistol: { b: 1, cost: { scrap: 12, parts: 6, ammo: 6 } }, glock: { b: 1, cost: { scrap: 12, parts: 7, ammo: 8 } }, shotgun: { b: 1, cost: { scrap: 20, parts: 7, ammo: 8 } }, mp5: { b: 2, cost: { scrap: 18, parts: 11, ammo: 14 } }, k1a: { b: 2, cost: { scrap: 20, parts: 12, ammo: 14 } }, k2: { b: 2, cost: { scrap: 22, parts: 13, ammo: 16 } }, deagle: { b: 2, cost: { scrap: 22, parts: 12, chem: 4 } },
+    m4: { b: 2, cost: { scrap: 24, parts: 15, ammo: 20 } }, ak47: { b: 3, cost: { scrap: 28, parts: 17, ammo: 24 } }, benelli: { b: 3, cost: { scrap: 28, parts: 17, ammo: 20 } }, k14: { b: 3, cost: { scrap: 26, parts: 20, ammo: 24 } }, k3: { b: 3, cost: { scrap: 30, parts: 18, ammo: 34 } }, m79: { b: 3, cost: { scrap: 26, parts: 16, chem: 16 } },
+  };
+  E.isWep = (g) => g.slot === 'melee' || g.slot === 'gun';
+  E.forgeSlot = (b) => (D.MELEE[b] ? 'melee' : 'gun');
+  // 만들지 못하는 까닭. 빈 글자면 만들 수 있다(재료는 따로 본다)
+  E.forgeLock = (p, b) => (p.fac.bench < D.FORGE[b].b ? `작업대 ${D.FORGE[b].b}단계부터` : D.GUN[b] && D.GUN[b].lv > E.lootLv(p) + 2 ? `적 Lv ${D.GUN[b].lv - 2} 구역을 가면 열린다` : '');
+  E.forgeRar = (p) => [1, 1, 2, 2][p.fac.bench];
+  E.forgeWep = function (p, b, R) { if (E.forgeLock(p, b) || !E.canPay(p, D.FORGE[b].cost)) return null; R = R || Math.random; E.pay(p, D.FORGE[b].cost); const r = E.forgeRar(p) + (R() < 0.12 + p.fac.bench * 0.05 ? 1 : 0), g = E.makeGear(p, R, E.forgeSlot(b), b, r, E.lootLv(p) + 1); g.made = 1; p.gear.push(g); E.dexGear(p, g); return g; };
+  // 승급: 등급을 한 칸 올린다. 걸작에서 전설로 갈 때만 강화 +5 가 있어야 한다
+  D.RANK = [{ b: 0, cost: { scrap: 6, parts: 2 } }, { b: 1, cost: { scrap: 12, parts: 5, chem: 3 } }, { b: 2, cost: { scrap: 20, parts: 11, chem: 6 } }, { b: 3, plus: 5, cost: { scrap: 30, parts: 22, chem: 12, meds: 8 } }];
+  E.rankLock = (p, g) => { const q = D.RANK[g.rar]; if (!q) return '가장 높은 등급이다'; return p.fac.bench < q.b ? `작업대 ${q.b}단계부터` : q.plus && g.plus < q.plus ? `강화 +${q.plus}부터` : ''; };
+  E.rankWep = function (p, g, R) { if (E.rankLock(p, g) || !E.canPay(p, D.RANK[g.rar].cost)) return false; R = R || Math.random; E.pay(p, D.RANK[g.rar].cost); g.rar++; const t = E.makeGear(p, R, g.slot, g.base, g.rar, g.il); p.gid--; for (const a of t.aff) if (g.aff.length < D.RARITY[g.rar].aff && !g.aff.some((q) => q.id === a.id)) g.aff.push(a); if (g.rar >= 4) { g.u = t.u; E.dexGear(p, g); } return true; };
+  // 부품
+  E.fitN = (p, g) => (g.rar >= 3 || p.fac.bench >= 2 ? 2 : p.fac.bench >= 1 || g.rar >= 1 ? 1 : 0);
+  E.fitWep = function (p, g, i, k) { if (!E.isWep(g) || i >= E.fitN(p, g) || D.PART[k].on !== g.slot || (g.fit && g.fit.includes(k)) || !E.canPay(p, D.PART[k].cost)) return false; E.pay(p, D.PART[k].cost); if (!g.fit) g.fit = ['', '']; g.fit[i] = k; return true; };
+  E.fitOf = (g) => (g && g.fit ? g.fit.filter((k) => k) : []);
+  // 강화 물려받기: 헌 무기를 녹여 새 무기에 강화를 옮긴다. 한 단계만 잃는다
+  E.giveCost = (from) => ({ parts: 1 + Math.floor(from.plus / 2) });
+  E.giveTo = function (p, g) { let b = 0; for (const q of p.gear) if (q !== g && q.slot === g.slot && q.plus - 1 > g.plus && (!b || q.plus > b.plus)) b = q; return b; };
+  E.giveWep = function (p, from, to) { if (!from || from === to || from.slot !== to.slot || from.plus - 1 <= to.plus || !E.canPay(p, E.giveCost(from))) return false; E.pay(p, E.giveCost(from)); to.plus = Math.min(12, from.plus - 1); if (p.eq[from.slot] === from.id) p.eq[from.slot] = to.id; p.gear = p.gear.filter((q) => q !== from); return true; };
+  // 은신처를 스스로 꾸리는 봇이 쓰는 작업대
+  E.autoForge = function (p, R) {
+    for (const s of ['melee', 'gun']) { const g0 = E.gearOf(p, s); if (g0) { const f = E.giveTo(p, g0); if (f) E.giveWep(p, f, g0); if (g0.rar < 3 || p.fac.bench >= 3) E.rankWep(p, g0, R); for (let i = 0; i < E.fitN(p, g0); i++) if (!g0.fit || !g0.fit[i]) { const l = Object.keys(D.PART).filter((k) => D.PART[k].on === s && !(g0.fit && g0.fit.includes(k)) && E.canPay(p, D.PART[k].cost)); if (l.length) E.fitWep(p, g0, i, l[(R() * l.length) | 0]); } } }
+    if (E.lootLv(p) >= 4 && p.mats.scrap > 24 && p.mats.parts > 14) { const l = Object.keys(D.FORGE).filter((b) => !E.forgeLock(p, b) && E.canPay(p, D.FORGE[b].cost)); if (l.length) { const g = E.forgeWep(p, l[(R() * l.length) | 0], R); if (g && E.better(p, g)) E.equip(p, g); } }
+  };
   E.autoCamp = function (p) { const best = Object.keys(D.DISH).filter((k) => E.canCook(p, k)).sort((a, b) => D.DISH[b].sat - D.DISH[a].sat)[0]; if (best) E.cookDish(p, best); while (p.sat < 60 && E.nibble(p)) { /* 먹는다 */ } while (p.hyd < 60 && E.sip(p)) { /* 마신다 */ } if (p.guest && p.folk.length < E.folkCap(p)) E.takeIn(p, p.guest); E.autoPack(p); };
 })(typeof window !== 'undefined' ? window : globalThis);

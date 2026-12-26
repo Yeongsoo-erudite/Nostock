@@ -105,9 +105,11 @@ KEYS({"src", "kx", "poise"}),
 KEYS({"x", "y", "r"}),
 KEYS({"x", "y", "n"}),
 KEYS({"s", "x", "y"}),
+KEYS({"x", "k", "m"}),
+KEYS({"x", "k"}),
 KEYS({"s"}),
 KEYS({"who", "x", "y"}),
-KEYS({"placeCamp", "load01", "heavy", "slowK", "addGrub", "tossGrub", "eatPocket", "seeK", "ringBell", "palSave", "stepPal", "habit", "goalWin", "goalAct", "stepCamp"}),
+KEYS({"placeCamp", "load01", "heavy", "slowK", "addGrub", "tossGrub", "eatPocket", "seeK", "ringBell", "palSave", "stepPal", "habit", "goalWin", "goalAct", "stepLull", "stepCamp"}),
 KEYS({"id", "n", "x", "y"}),
 KEYS({"k", "n", "x", "y"}),
 KEYS({"k", "n"}),
@@ -115,7 +117,35 @@ KEYS({"x", "y", "vx", "vy", "kind", "g", "t"}),
 KEYS({"x", "y"}),
 KEYS({"zi", "gear", "mats", "day"}),
 KEYS({"ok", "n"}),
-KEYS({"ok", "bad"})
+KEYS({"ok", "bad"}),
+KEYS({"crit", "cdmg", "aspd"}),
+KEYS({"name", "pre", "on", "c", "st", "d", "cost"}),
+KEYS({"burn", "hush"}),
+KEYS({"cloth", "chem"}),
+KEYS({"shock", "cdmg"}),
+KEYS({"parts", "chem"}),
+KEYS({"atk", "fin", "aspd"}),
+KEYS({"scrap", "ammo"}),
+KEYS({"aspd", "atk"}),
+KEYS({"cloth", "meds"}),
+KEYS({"leech", "reach", "spd"}),
+KEYS({"scrap", "meds"}),
+KEYS({"hush", "sneak", "gun"}),
+KEYS({"saver", "spd"}),
+KEYS({"gun", "hush"}),
+KEYS({"burn", "gun"}),
+KEYS({"chem", "ammo"}),
+KEYS({"shock", "gun"}),
+KEYS({"parts", "ammo"}),
+KEYS({"wire", "torch", "prod", "lead", "wrap", "hook", "muffle", "mag", "optic", "barrel", "flame", "coil"}),
+KEYS({"b", "cost"}),
+KEYS({"scrap", "cloth", "parts"}),
+KEYS({"scrap", "parts", "ammo"}),
+KEYS({"scrap", "parts", "chem"}),
+KEYS({"knife", "bat", "crowbar", "machete", "axe", "hammer", "nailgun", "crossbow", "pistol", "glock", "shotgun", "mp5", "k1a", "k2", "deagle", "m4", "ak47", "benelli", "k14", "k3", "m79"}),
+KEYS({"scrap", "parts", "chem", "meds"}),
+KEYS({"b", "plus", "cost"}),
+KEYS({"parts"})
 }
 _M.node = ((TYPEOF(G_module) ~= "undefined") and G_module.exports)
 do
@@ -1693,15 +1723,76 @@ end
 end
 end
 end
+end, stepLull = function(self, dt)
+local p, hot, x
+p = self.pl
+do
+local _t100 = self.gate
+if not T(_t100) then
+_t100 = self.room.hot
+end
+local _t101 = _t100
+if not T(_t101) then
+_t101 = p.search
+end
+local _t104 = _t101
+if not T(_t104) then
+_t104 = some(self.foes, function(e)
+local _t103 = (not T(e.dead))
+if _t103 then
+local _t102 = e.aware
+if not T(_t102) then
+_t102 = e.boss
+end
+_t103 = _t102
+end
+return _t103
+end)
+end
+hot = _t104
+end
+do
+local _t105, _t106 = ITER(self.ev), 0
+while _t106 < _t105.n do
+local e
+e = _t105[_t106]
+_t106 = _t106 + 1
+do
+if ((((((e.t == "hit") or (e.t == "hurt")) or (e.t == "kill")) or (e.t == "open")) or (e.t == "pick")) or (e.t == "gear")) then
+hot = 1
+end
+end
+end
+end
+self.lull = (T(hot) and 0 or (OR(self.lull, 0) + dt))
+if (((LT(self.lull, 3.2) or LE(5, OR(self.lullN, 0))) or LT(self.t, 5)) or (Mabs(p.vx) < 40)) then
+do return end
+end
+x = (p.x + (p.dir * 210))
+if (LT(x, 90) or LT((self.len - 90), x)) then
+do return end
+end
+self.lullN = (OR(self.lullN, 0) + 1)
+self.lull = 0
+if LT(self.R(), 0.55) then
+local l, k
+l = Object_keys(self.z.loot)
+k = l[I0((self.R() * LEN(l)))]
+self:dropMat(x, (-20), k, (1 + I0((self.R() * 2))))
+self:emit("lull", OBJ({x = x, k = "find", m = k}, _K[103]))
+else
+self:spawn("crawler", (x + (p.dir * 60)), 0, OBJ({}, nil))
+self:emit("lull", OBJ({x = x, k = "crawl"}, _K[104]))
+end
 end, stepCamp = function(self, dt)
 local G, p, b
 self:stepPal(dt)
 do
-local _t100, _t101 = ITER(self.props), 0
-while _t101 < _t100.n do
+local _t107, _t108 = ITER(self.props), 0
+while _t108 < _t107.n do
 local q
-q = _t100[_t101]
-_t101 = _t101 + 1
+q = _t107[_t108]
+_t108 = _t108 + 1
 do
 if (q.k == "bell") then
 if LT(0, q.cd) then
@@ -1721,11 +1812,11 @@ G = self.goal
 p = self.pl
 b = self.boss
 do
-local _t102, _t103 = ITER(self.foes), 0
-while _t103 < _t102.n do
+local _t109, _t110 = ITER(self.foes), 0
+while _t110 < _t109.n do
 local e
-e = _t102[_t103]
-_t103 = _t103 + 1
+e = _t109[_t110]
+_t110 = _t110 + 1
 do
 if LT(0, e.hab) then
 e.hab = (e.hab - dt)
@@ -1740,7 +1831,7 @@ if ((((T(G) and (G.id == "soyul")) and T(G.on)) and (not T(G.done))) and (not T(
 G.t = (G.t - dt)
 if LE(G.t, 0) then
 G.bad = true
-self:emit("goalBad", OBJ({s = _M.D.GOAL.soyul.bad}, _K[103]))
+self:emit("goalBad", OBJ({s = _M.D.GOAL.soyul.bad}, _K[105]))
 end
 end
 if (((((self.zi == (LEN(_M.D.ZONES) - 1)) and (not T(self.deep))) and T(self.gate)) and T(b)) and (not T(b.dead))) then
@@ -1761,10 +1852,10 @@ k = (b.hp / b.max)
 if (LT(self.aidN, LEN(self.aids)) and LT(k, (ARR({[0] = 0.8, 0.58, 0.38, (0.2)}, 4))[self.aidN])) then
 local a, j
 do
-local _t105 = self.aids
-local _t104 = self.aidN
-self.aidN = _t104 + 1
-a = _t105[_t104]
+local _t112 = self.aids
+local _t111 = self.aidN
+self.aidN = _t111 + 1
+a = _t112[_t111]
 end
 j = ((a == "*") and "*" or _M.D.FOLK[a].job)
 if ((j == "kitchen") or (j == "clinic")) then
@@ -1792,10 +1883,10 @@ end
 end
 end
 end
-self:emit("aid", OBJ({who = a, x = p.x, y = p.y}, _K[104]))
+self:emit("aid", OBJ({who = a, x = p.x, y = p.y}, _K[106]))
 end
 end
-end}, _K[105]))
+end}, _K[107]))
 _M.openSp0 = _M.P0.openSp
 _M.P0.openSp = function(self, c, k)
 if (k.sp == "habit") then
@@ -1817,14 +1908,14 @@ if (((self.wx == "dark") and (not T(_M.D.CONTAINERS[c.k].sp))) and LT(self.R(), 
 local m
 m = _M.pickW(self.R, self:roomLoot())
 if T(self:addMat(m, 1)) then
-self:emit("mat", OBJ({id = m, n = 1, x = c.x, y = (c.y - 20)}, _K[106]))
+self:emit("mat", OBJ({id = m, n = 1, x = c.x, y = (c.y - 20)}, _K[108]))
 end
 end
 if (T(r) and LT(self.R(), (r * (((T(self.pal) and LT(0, self.pal.hp)) and (self.pal.k == "haneul")) and 2 or 1)))) then
 local k, n
 k = _M.pickW(self.R, _M.D.GRUBZ[self.z.id])
 n = self:addGrub(k)
-self:emit("grub", OBJ({k = k, n = n, x = c.x, y = c.y}, _K[107]))
+self:emit("grub", OBJ({k = k, n = n, x = c.x, y = c.y}, _K[109]))
 end
 end
 _M.hitProp0 = _M.P0.hitProp
@@ -1864,6 +1955,9 @@ _M.step0 = _M.P0.step
 _M.P0.step = function(self, inp)
 _M.step0(self, inp)
 if (((not T(self.over)) and (not T(self.evt))) and (not LT(0, self.stop))) then
+self:stepLull((1 / 60))
+end
+if (((not T(self.over)) and (not T(self.evt))) and (not LT(0, self.stop))) then
 self:stepCamp((1 / 60))
 end
 end
@@ -1880,7 +1974,7 @@ G = self.goal
 a = self.pal
 if (((((T(a) and LT(0, a.hp)) and (not T(self.over))) and LT(self.pl.hp, (h - 0.5))) and (Mabs((a.x - self.pl.x)) < 130)) and LT(self.R(), 0.3)) then
 a.hp = a.hp - 1
-self:emit("palHurt", OBJ({k = a.k, n = a.hp}, _K[108]))
+self:emit("palHurt", OBJ({k = a.k, n = a.hp}, _K[110]))
 if LE(a.hp, 0) then
 self:refresh()
 end
@@ -1889,7 +1983,7 @@ if (((((T(G) and (G.id == "hajun")) and T(G.on)) and (not T(G.done))) and (not T
 G.hp = G.hp - 1
 if LE(G.hp, 0) then
 G.bad = true
-self:emit("goalBad", OBJ({s = _M.D.GOAL.hajun.bad}, _K[103]))
+self:emit("goalBad", OBJ({s = _M.D.GOAL.hajun.bad}, _K[105]))
 else
 self:emit("crack", OBJ({x = self.pl.x, y = self.pl.y, n = G.hp}, _K[101]))
 end
@@ -1903,25 +1997,39 @@ _M.P0.kill = function(self, e, o)
 local was
 was = e.dead
 _M.kill0(self, e, o)
+if ((T(e.cap) and T(e.dead)) and (not T(was))) then
+self:dropGear(e.x, (e.y - 30), 1.2, 1, ARR({[0] = "melee", ("gun")}, 2))
+do
+local i
+i = 0
+while true do
+if not LT(i, 3) then break end
+do
+self:dropMat(e.x, (e.y - 30), (T(i) and "scrap" or "parts"), 2, true)
+end
+i = i + 1
+end
+end
+end
 if (((T(e.me) and T(e.dead)) and (not T(was))) and T(self.p.grave)) then
 local g
 g = self.p.grave
 self.p.grave = 0
 do
-local _t106, _t107 = ITER(g.gear), 0
-while _t107 < _t106.n do
+local _t113, _t114 = ITER(g.gear), 0
+while _t114 < _t113.n do
 local q
-q = _t106[_t107]
-_t107 = _t107 + 1
+q = _t113[_t114]
+_t114 = _t114 + 1
 do
-push(self.drops, OBJ({x = e.x, y = (e.y - 30), vx = ((self.R() - 0.5) * 200), vy = (-360), kind = "gear", g = q, t = 0}, _K[109]))
+push(self.drops, OBJ({x = e.x, y = (e.y - 30), vx = ((self.R() - 0.5) * 200), vy = (-360), kind = "gear", g = q, t = 0}, _K[111]))
 end
 end
 end
 do
-local _t108 = Object_keys(g.mats)
-for _t109 = 0, _t108.n - 1 do
-local k = _t108[_t109]
+local _t115 = Object_keys(g.mats)
+for _t116 = 0, _t115.n - 1 do
+local k = _t115[_t116]
 do
 do
 local i
@@ -1938,7 +2046,7 @@ end
 end
 end
 self.log.grave = 1
-self:emit("grave", OBJ({x = e.x, y = (e.y - 60)}, _K[110]))
+self:emit("grave", OBJ({x = e.x, y = (e.y - 60)}, _K[112]))
 end
 end
 _M.finish0 = _M.P0.finish
@@ -1958,11 +2066,11 @@ self:goalWin()
 end
 a = self.pal
 do
-local _t110 = a
-if T(_t110) then
-_t110 = _M.has_(p, a.k)
+local _t117 = a
+if T(_t117) then
+_t117 = _M.has_(p, a.k)
 end
-f0 = _t110
+f0 = _t117
 end
 if T(f0) then
 f0.out = 1
@@ -1984,9 +2092,9 @@ end
 if T(full) then
 r.full = OBJ({}, nil)
 do
-local _t111 = Object_keys(self.bag)
-for _t112 = 0, _t111.n - 1 do
-local m = _t111[_t112]
+local _t118 = Object_keys(self.bag)
+for _t119 = 0, _t118.n - 1 do
+local m = _t118[_t119]
 do
 local n
 n = Mfloor(((self.bag[m] * 0.25) + 0.5))
@@ -2005,7 +2113,7 @@ return (not includes(p.gear, g))
 end), function(a, b)
 return (b.rar - a.rar)
 end), 0, 5)
-p.grave = OBJ({zi = self.zi, gear = gear, mats = r.lost, day = p.day}, _K[111])
+p.grave = OBJ({zi = self.zi, gear = gear, mats = r.lost, day = p.day}, _K[113])
 r.grave = 1
 end
 if ((T(G) and T(G.done)) and (how == "extract")) then
@@ -2014,7 +2122,7 @@ p.goals = (OR(p.goals, 0) + 1)
 p.mats.parts = (p.mats.parts + 2)
 p.mats.food = (p.mats.food + 2)
 p.listen = p.listen + 1
-r.goal = OBJ({ok = 1, n = p.goals}, _K[112])
+r.goal = OBJ({ok = 1, n = p.goals}, _K[114])
 i = indexOf(_M.D.GOALN, p.goals)
 if LE(0, i) then
 r.goal.log = _M.D.GOAL[G.id].log[i]
@@ -2023,14 +2131,14 @@ if (MOD(p.goals, 3) == 0) then
 local l, a, g
 l = ARR({}, 0)
 do
-local _t113 = Object_keys(_M.E.SLOTS)
-for _t114 = 0, _t113.n - 1 do
-local s = _t113[_t114]
+local _t120 = Object_keys(_M.E.SLOTS)
+for _t121 = 0, _t120.n - 1 do
+local s = _t120[_t121]
 do
 do
-local _t115 = Object_keys(_M.D[_M.E.SLOTS[s]])
-for _t116 = 0, _t115.n - 1 do
-local c = _t115[_t116]
+local _t122 = Object_keys(_M.D[_M.E.SLOTS[s]])
+for _t123 = 0, _t122.n - 1 do
+local c = _t122[_t123]
 do
 if (_M.D[_M.E.SLOTS[s]][c].who == p.char) then
 push(l, ARR({[0] = s, (c)}, 2))
@@ -2050,7 +2158,7 @@ push(r.gear, g)
 end
 else
 if T(G) then
-r.goal = OBJ({ok = 0, bad = G.bad}, _K[113])
+r.goal = OBJ({ok = 0, bad = G.bad}, _K[115])
 end
 end
 end
@@ -2062,6 +2170,218 @@ return LE(3, f.m)
 end))
 do
 return ((LE(2, n) and LE(25, p.listen)) and 2 or (LE(1, n) and 1 or 0))
+end
+end
+_M.D.PART = OBJ({wire = OBJ({name = "철조망", pre = "철조망 감은", on = "melee", c = "#c9d2d8", st = OBJ({crit = 0.12, cdmg = 0.25, aspd = (-0.05)}, _K[116]), d = "치명타 +12%, 치명 피해 +25%, 공격 속도 -5%", cost = OBJ({scrap = 6, parts = 3}, _K[62])}, _K[117]), torch = OBJ({name = "기름 천", pre = "불붙은", on = "melee", c = "#ff8a3a", st = OBJ({burn = 0.28, hush = (-0.12)}, _K[118]), d = "발화 +28%, 소음 +12%", cost = OBJ({cloth = 5, chem = 5}, _K[119])}, _K[117]), prod = OBJ({name = "전기 충격기", pre = "전기 흐르는", on = "melee", c = "#7fd8ff", st = OBJ({shock = 0.26, cdmg = (-0.1)}, _K[120]), d = "감전 +26%, 치명 피해 -10%", cost = OBJ({parts = 7, chem = 2}, _K[121])}, _K[117]), lead = OBJ({name = "납 무게추", pre = "묵직한", on = "melee", c = "#8f98a4", st = OBJ({atk = 0.16, fin = 0.2, aspd = (-0.08)}, _K[122]), d = "공격력 +16%, 마무리 +20%, 공격 속도 -8%", cost = OBJ({scrap = 14, ammo = 10}, _K[123])}, _K[117]), wrap = OBJ({name = "손잡이 감기", pre = "손에 익은", on = "melee", c = "#e0b48a", st = OBJ({aspd = 0.14, atk = (-0.04)}, _K[124]), d = "공격 속도 +14%, 공격력 -4%", cost = OBJ({cloth = 10, meds = 2}, _K[125])}, _K[117]), hook = OBJ({name = "갈고리", pre = "갈고리 단", on = "melee", c = "#ff6a72", st = OBJ({leech = 3, reach = 0.1, spd = (-0.02)}, _K[126]), d = "처치 회복 +3, 사거리 +10%, 이동 -2%", cost = OBJ({scrap = 8, meds = 6}, _K[127])}, _K[117]), muffle = OBJ({name = "소음기", pre = "조용한", on = "gun", c = "#4a5260", st = OBJ({hush = 0.35, sneak = 0.25, gun = (-0.05)}, _K[128]), d = "소음 -35%, 기습 +25%, 총 피해 -5%", cost = OBJ({scrap = 8, parts = 6}, _K[62])}, _K[117]), mag = OBJ({name = "대용량 탄창", pre = "넉넉한", on = "gun", c = "#c9a24a", st = OBJ({saver = 0.35, spd = (-0.02)}, _K[129]), d = "탄약 안 쓸 확률 +35%, 이동 -2%", cost = OBJ({scrap = 10, ammo = 16}, _K[123])}, _K[117]), optic = OBJ({name = "조준경", pre = "조준경 단", on = "gun", c = "#7fffd0", st = OBJ({crit = 0.12, cdmg = 0.2, aspd = (-0.05)}, _K[116]), d = "치명타 +12%, 치명 피해 +20%, 공격 속도 -5%", cost = OBJ({parts = 9, chem = 2}, _K[121])}, _K[117]), barrel = OBJ({name = "강화 총열", pre = "강한", on = "gun", c = "#a9b4bd", st = OBJ({gun = 0.18, hush = (-0.12)}, _K[130]), d = "총 피해 +18%, 소음 +12%", cost = OBJ({scrap = 14, parts = 7}, _K[62])}, _K[117]), flame = OBJ({name = "소이탄", pre = "소이탄 쏘는", on = "gun", c = "#ff8a3a", st = OBJ({burn = 0.26, gun = (-0.06)}, _K[131]), d = "발화 +26%, 총 피해 -6%", cost = OBJ({chem = 9, ammo = 12}, _K[132])}, _K[117]), coil = OBJ({name = "감전탄", pre = "감전탄 쏘는", on = "gun", c = "#7fd8ff", st = OBJ({shock = 0.24, gun = (-0.06)}, _K[133]), d = "감전 +24%, 총 피해 -6%", cost = OBJ({parts = 8, ammo = 12}, _K[134])}, _K[117])}, _K[135])
+_M.D.FORGE = OBJ({knife = OBJ({b = 0, cost = OBJ({scrap = 8, cloth = 2}, _K[64])}, _K[136]), bat = OBJ({b = 0, cost = OBJ({scrap = 6, cloth = 5}, _K[64])}, _K[136]), crowbar = OBJ({b = 0, cost = OBJ({scrap = 11}, _K[83])}, _K[136]), machete = OBJ({b = 1, cost = OBJ({scrap = 16, cloth = 4, parts = 2}, _K[137])}, _K[136]), axe = OBJ({b = 1, cost = OBJ({scrap = 20, cloth = 3, parts = 2}, _K[137])}, _K[136]), hammer = OBJ({b = 1, cost = OBJ({scrap = 24, parts = 2}, _K[62])}, _K[136]), nailgun = OBJ({b = 0, cost = OBJ({scrap = 10, parts = 5}, _K[62])}, _K[136]), crossbow = OBJ({b = 1, cost = OBJ({scrap = 14, cloth = 6, parts = 4}, _K[137])}, _K[136]), pistol = OBJ({b = 1, cost = OBJ({scrap = 12, parts = 6, ammo = 6}, _K[138])}, _K[136]), glock = OBJ({b = 1, cost = OBJ({scrap = 12, parts = 7, ammo = 8}, _K[138])}, _K[136]), shotgun = OBJ({b = 1, cost = OBJ({scrap = 20, parts = 7, ammo = 8}, _K[138])}, _K[136]), mp5 = OBJ({b = 2, cost = OBJ({scrap = 18, parts = 11, ammo = 14}, _K[138])}, _K[136]), k1a = OBJ({b = 2, cost = OBJ({scrap = 20, parts = 12, ammo = 14}, _K[138])}, _K[136]), k2 = OBJ({b = 2, cost = OBJ({scrap = 22, parts = 13, ammo = 16}, _K[138])}, _K[136]), deagle = OBJ({b = 2, cost = OBJ({scrap = 22, parts = 12, chem = 4}, _K[139])}, _K[136]), m4 = OBJ({b = 2, cost = OBJ({scrap = 24, parts = 15, ammo = 20}, _K[138])}, _K[136]), ak47 = OBJ({b = 3, cost = OBJ({scrap = 28, parts = 17, ammo = 24}, _K[138])}, _K[136]), benelli = OBJ({b = 3, cost = OBJ({scrap = 28, parts = 17, ammo = 20}, _K[138])}, _K[136]), k14 = OBJ({b = 3, cost = OBJ({scrap = 26, parts = 20, ammo = 24}, _K[138])}, _K[136]), k3 = OBJ({b = 3, cost = OBJ({scrap = 30, parts = 18, ammo = 34}, _K[138])}, _K[136]), m79 = OBJ({b = 3, cost = OBJ({scrap = 26, parts = 16, chem = 16}, _K[139])}, _K[136])}, _K[140])
+_M.E.isWep = function(g)
+return ((g.slot == "melee") or (g.slot == "gun"))
+end
+_M.E.forgeSlot = function(b)
+return (T(_M.D.MELEE[b]) and "melee" or "gun")
+end
+_M.E.forgeLock = function(p, b)
+return (LT(p.fac.bench, _M.D.FORGE[b].b) and ("작업대 " .. S(_M.D.FORGE[b].b) .. "단계부터") or ((T(_M.D.GUN[b]) and LT((_M.E.lootLv(p) + 2), _M.D.GUN[b].lv)) and ("적 Lv " .. S((_M.D.GUN[b].lv - 2)) .. " 구역을 가면 열린다") or ""))
+end
+_M.E.forgeRar = function(p)
+return (ARR({[0] = 1, 1, 2, (2)}, 4))[p.fac.bench]
+end
+_M.E.forgeWep = function(p, b, R)
+local r, g
+if (T(_M.E.forgeLock(p, b)) or (not T(_M.E.canPay(p, _M.D.FORGE[b].cost)))) then
+do
+return nil
+end
+end
+do
+local _t124 = R
+if not T(_t124) then
+_t124 = Mrandom
+end
+R = _t124
+end
+_M.E.pay(p, _M.D.FORGE[b].cost)
+r = (_M.E.forgeRar(p) + (LT(R(), (0.12 + (p.fac.bench * 0.05))) and 1 or 0))
+g = _M.E.makeGear(p, R, _M.E.forgeSlot(b), b, r, (_M.E.lootLv(p) + 1))
+g.made = 1
+push(p.gear, g)
+_M.E.dexGear(p, g)
+do
+return g
+end
+end
+_M.D.RANK = ARR({[0] = OBJ({b = 0, cost = OBJ({scrap = 6, parts = 2}, _K[62])}, _K[136]), OBJ({b = 1, cost = OBJ({scrap = 12, parts = 5, chem = 3}, _K[139])}, _K[136]), OBJ({b = 2, cost = OBJ({scrap = 20, parts = 11, chem = 6}, _K[139])}, _K[136]), (OBJ({b = 3, plus = 5, cost = OBJ({scrap = 30, parts = 22, chem = 12, meds = 8}, _K[141])}, _K[142]))}, 4)
+_M.E.rankLock = function(p, g)
+local q
+q = _M.D.RANK[g.rar]
+if (not T(q)) then
+do
+return "가장 높은 등급이다"
+end
+end
+do
+return (LT(p.fac.bench, q.b) and ("작업대 " .. S(q.b) .. "단계부터") or ((T(q.plus) and LT(g.plus, q.plus)) and ("강화 +" .. S(q.plus) .. "부터") or ""))
+end
+end
+_M.E.rankWep = function(p, g, R)
+local t
+if (T(_M.E.rankLock(p, g)) or (not T(_M.E.canPay(p, _M.D.RANK[g.rar].cost)))) then
+do
+return false
+end
+end
+do
+local _t125 = R
+if not T(_t125) then
+_t125 = Mrandom
+end
+R = _t125
+end
+_M.E.pay(p, _M.D.RANK[g.rar].cost)
+g.rar = g.rar + 1
+t = _M.E.makeGear(p, R, g.slot, g.base, g.rar, g.il)
+p.gid = p.gid - 1
+do
+local _t126, _t127 = ITER(t.aff), 0
+while _t127 < _t126.n do
+local a
+a = _t126[_t127]
+_t127 = _t127 + 1
+do
+if (LT(LEN(g.aff), _M.D.RARITY[g.rar].aff) and (not some(g.aff, function(q)
+return (q.id == a.id)
+end))) then
+push(g.aff, a)
+end
+end
+end
+end
+if LE(4, g.rar) then
+g.u = t.u
+_M.E.dexGear(p, g)
+end
+do
+return true
+end
+end
+_M.E.fitN = function(p, g)
+return ((LE(3, g.rar) or LE(2, p.fac.bench)) and 2 or ((LE(1, p.fac.bench) or LE(1, g.rar)) and 1 or 0))
+end
+_M.E.fitWep = function(p, g, i, k)
+if (((((not T(_M.E.isWep(g))) or LE(_M.E.fitN(p, g), i)) or (_M.D.PART[k].on ~= g.slot)) or (T(g.fit) and includes(g.fit, k))) or (not T(_M.E.canPay(p, _M.D.PART[k].cost)))) then
+do
+return false
+end
+end
+_M.E.pay(p, _M.D.PART[k].cost)
+if (not T(g.fit)) then
+g.fit = ARR({[0] = "", ("")}, 2)
+end
+g.fit[i] = k
+do
+return true
+end
+end
+_M.E.fitOf = function(g)
+return ((T(g) and T(g.fit)) and filter(g.fit, function(k)
+return k
+end) or ARR({}, 0))
+end
+_M.E.giveCost = function(from)
+return OBJ({parts = (1 + Mfloor((from.plus / 2)))}, _K[143])
+end
+_M.E.giveTo = function(p, g)
+local b
+b = 0
+do
+local _t128, _t129 = ITER(p.gear), 0
+while _t129 < _t128.n do
+local q
+q = _t128[_t129]
+_t129 = _t129 + 1
+do
+if ((((q ~= g) and (q.slot == g.slot)) and LT(g.plus, (q.plus - 1))) and ((not T(b)) or LT(b.plus, q.plus))) then
+b = q
+end
+end
+end
+end
+do
+return b
+end
+end
+_M.E.giveWep = function(p, from, to)
+if (((((not T(from)) or (from == to)) or (from.slot ~= to.slot)) or LE((from.plus - 1), to.plus)) or (not T(_M.E.canPay(p, _M.E.giveCost(from))))) then
+do
+return false
+end
+end
+_M.E.pay(p, _M.E.giveCost(from))
+to.plus = Mmin(12, (from.plus - 1))
+if (p.eq[from.slot] == from.id) then
+p.eq[from.slot] = to.id
+end
+p.gear = filter(p.gear, function(q)
+return (q ~= from)
+end)
+do
+return true
+end
+end
+_M.E.autoForge = function(p, R)
+do
+local _t130, _t131 = ITER(ARR({[0] = "melee", ("gun")}, 2)), 0
+while _t131 < _t130.n do
+local s
+s = _t130[_t131]
+_t131 = _t131 + 1
+do
+local g0
+g0 = _M.E.gearOf(p, s)
+if T(g0) then
+local f
+f = _M.E.giveTo(p, g0)
+if T(f) then
+_M.E.giveWep(p, f, g0)
+end
+if (LT(g0.rar, 3) or LE(3, p.fac.bench)) then
+_M.E.rankWep(p, g0, R)
+end
+do
+local i
+i = 0
+while true do
+if not LT(i, _M.E.fitN(p, g0)) then break end
+do
+if ((not T(g0.fit)) or (not T(g0.fit[i]))) then
+local l
+l = filter(Object_keys(_M.D.PART), function(k)
+return (((_M.D.PART[k].on == s) and (not (T(g0.fit) and includes(g0.fit, k)))) and _M.E.canPay(p, _M.D.PART[k].cost))
+end)
+if TN(LEN(l)) then
+_M.E.fitWep(p, g0, i, l[I0((R() * LEN(l)))])
+end
+end
+end
+i = i + 1
+end
+end
+end
+end
+end
+end
+if ((LE(4, _M.E.lootLv(p)) and LT(24, p.mats.scrap)) and LT(14, p.mats.parts)) then
+local l
+l = filter(Object_keys(_M.D.FORGE), function(b)
+return ((not T(_M.E.forgeLock(p, b))) and _M.E.canPay(p, _M.D.FORGE[b].cost))
+end)
+if TN(LEN(l)) then
+local g
+g = _M.E.forgeWep(p, l[I0((R() * LEN(l)))], R)
+if (T(g) and T(_M.E.better(p, g))) then
+_M.E.equip(p, g)
+end
+end
 end
 end
 _M.E.autoCamp = function(p)

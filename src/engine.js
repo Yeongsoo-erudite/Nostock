@@ -132,7 +132,7 @@
       const m = E.gearPower(g);
       if (slot === 'armor') { const a = D.ARMOR[g.base]; s.hp += Math.round(a.hp * m); s.armor += a.armor * Math.min(2, Math.sqrt(m)); }
       if (slot === 'charm' || E.small(slot)) add(E.gearSt(g), 1);
-      for (const a of g.aff) s[a.id] += a.v;
+      for (const a of g.aff) s[a.id] += a.v; if (g.fit) for (const k of g.fit) if (k) add(D.PART[k].st, 1);
       if (slot === 'melee' && D.MELEE[g.base].crit) s.crit += D.MELEE[g.base].crit;
     }
     for (const id in p.picks) if (p.picks[id] >= 0) { const o = E.spotOf(p, id, p.picks[id]); if (o && o.st) add(o.st, 1); }
@@ -155,7 +155,7 @@
   E.sheet = function (p) {
     const s = E.stats(p), w = E.gearOf(p, 'melee'), gn = E.gearOf(p, 'gun'), b = w ? D.MELEE[w.base] : { dmg: 0, spd: 1, range: 0 }, o = [];
     const add = (id, name, v, f, k) => o.push({ id, name, v, f: f || 'p', k: k || 1 });
-    add('dmg', '근접 피해', w ? b.dmg * E.gearPower(w) * s.atk * E.armMul(p, s, w) : 0, 'n', 9); add('spd1', '공격 속도', b.spd * s.aspd, 'x', 8); if (gn) { const q = D.GUN[gn.base]; add('gun', '총 피해', D.gunHit(q) * E.gearPower(gn) * s.atk * s.gun * E.armMul(p, s, gn), 'n', 5); add('gspd', '총 연사', (1 + (s.aspd - 1) * 0.6) / q.cd, 'x', 4); }
+    add('dmg', '근접 피해', w ? b.dmg * 1.2 * E.gearPower(w) * s.atk * E.armMul(p, s, w) : 0, 'n', 9); add('spd1', '공격 속도', b.spd * s.aspd, 'x', 8); if (gn) { const q = D.GUN[gn.base]; add('gun', '총 피해', D.gunHit(q) * E.gearPower(gn) * s.atk * s.gun * E.armMul(p, s, gn), 'n', 5); add('gspd', '총 연사', (1 + (s.aspd - 1) * 0.6) / q.cd, 'x', 4); }
     add('hp', '체력', s.hp, 'n', 9); add('armor', '피해 감소', s.armor, 'p', 8); add('crit', '치명타', s.crit, 'p', 7); add('cdmg', '치명 피해', s.cdmg, 'p', 5); add('cdr', '재사용 감소', s.cdr, 'p', 6); add('skl', '스킬 피해', 1 + s.skl, 'p', 5); add('leech', '처치 회복', s.leech, 'n', 4); add('burn', '발화', s.burn, 'p', 5); add('shock', '감전', s.shock, 'p', 5); add('boom', '시체 폭발', s.boom, 'p', 5);
     add('spd', '이동 속도', s.spd, 'p', 4); add('reach', '사거리', b.range * s.reach, 'n', 3); add('stam', '기력', s.stam, 'n', 2); add('streg', '기력 회복', s.streg, 'p', 2); add('luck', '행운', s.luck, 'p', 3); add('bag', '가방', s.bag, 'n', 3); add('search', '수색 속도', s.search, 'p', 2); add('hush', '소음 감소', s.hush, 'p', 1); add('counter', '회피 뒤 첫 타', s.counter, 'p', 3); add('fin', '마무리 피해', s.fin, 'p', 4); return o;
   };
@@ -304,11 +304,11 @@
   E.lootLv = function (p) { let l = 1; for (const z of D.ZONES) if (p.zones[z.id].visits) l = Math.max(l, E.zone(p, D.ZONES.indexOf(z)).lv); return Math.max(l, Math.min(p.lv, l + 3)); };
   E.plusMax = (p) => [2, 5, 8, 12][p.fac.bench];
   E.plusCost = (g) => ({ scrap: 2 + g.plus * 2 + g.rar, parts: Math.floor(g.plus / 2) + (g.rar >= 3 ? 1 : 0) });
-  E.enhance = function (p, g) { if (g.plus >= E.plusMax(p)) return false; const c = E.plusCost(g); if (!E.canPay(p, c)) return false; E.pay(p, c); g.plus++; return true; };
+  E.enhance = function (p, g) { if (g.plus >= E.plusMax(p)) return false; const c = E.plusCost(g); if (!E.canPay(p, c)) return false; E.pay(p, c); g.plus++; g.il = Math.max(g.il, Math.min(E.lootLv(p), g.il + 1)); return true; };
   E.salvage = function (p, g) {
     if (Object.values(p.eq).includes(g.id)) return null;
     p.gear = p.gear.filter((x) => x !== g);
-    const got = { scrap: 2 + g.rar * 2 + g.plus, parts: Math.max(0, g.rar - 0) }; for (const k in got) p.mats[k] += got[k]; return got;
+    const got = { scrap: 2 + g.rar * 2 + Math.round(g.plus * (g.plus + 1) * 0.6), parts: g.rar + Math.floor((g.plus * g.plus) / 8) + E.fitOf(g).length * 2 }; for (const k in got) p.mats[k] += got[k]; return got;
   };
   E.equip = (p, g) => { p.eq[g.slot] = g.id; };
   E.unequip = (p, slot) => { if (slot !== 'melee') p.eq[slot] = null; };
@@ -758,7 +758,7 @@
       const dx = b.x - p.x - p.dir * 14, vy = bd < 90 ? -90 : -330, dy = Math.max(-40, b.y - b.h * 0.4 - (p.y - 48)), T = (-vy + Math.sqrt(vy * vy + 2200 * Math.max(0, dy + 30))) / 1100;
       return [clamp((dx + b.vx * T * 0.6) / Math.max(0.2, T), -560, 560), vy, b.y]; // ty: 바닥의 적을 노리면 그 위 발판에는 걸리지 않는다
     }
-    wdmg(sk) { const w = this.wep, b = D.MELEE[w.base]; let a = this.st.atk + this.buff('atk'); if (this.p.evos.includes('vampire') && this.pl.hp < this.st.hp * 0.4) a *= 1.3; return b.dmg * E.gearPower(w) * a * (sk ? this.ks : this.km); }
+    wdmg(sk) { const w = this.wep, b = D.MELEE[w.base]; let a = this.st.atk + this.buff('atk'); if (this.p.evos.includes('vampire') && this.pl.hp < this.st.hp * 0.4) a *= 1.3; return b.dmg * E.gearPower(w) * a * (sk ? this.ks : this.km * 1.2); }
     heal(n, quiet) { if (n <= 0) return; const p = this.pl; if (p.sick > 0) n *= 0.5; if (this.T.lvk) n *= 0.7; const h = Math.min(n, this.cap() - p.hp); if (h <= 0) return; p.hp += h; if (!quiet || h > 4) this.emit('heal', { x: p.x, y: p.y, n: Math.round(h) }); }
     shoot() {
       const p = this.pl, g = D.GUN[this.gun.base]; const m = this.p.mats;
