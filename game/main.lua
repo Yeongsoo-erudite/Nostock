@@ -1,5 +1,6 @@
 local WEB = love.system and love.system.getOS() == 'Web' io.stdout:setvbuf('no') local DEV = os.getenv('DEV')
 if DEV then function love.errorhandler(m) io.stderr:write('오류 ' .. debug.traceback(tostring(m), 2):sub(1, 1800) .. '\n') return function() return 1 end end end
+if WEB and not DEV then function love.errorhandler(m) print('@err ' .. debug.traceback(tostring(m), 2):sub(1, 1500)) return function() end end end
 require('js') local C = require('canvas') require('syn')
 for _, f in ipairs { 'data', 'grow', 'engine', 'plus', 'camp', 'look', 'render', 'audio' } do require('gen.' .. f) end require('gfx')
 local lg, lf, floor, max = love.graphics, love.filesystem, math.floor, math.max
