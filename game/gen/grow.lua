@@ -89,7 +89,82 @@ KEYS({"at", "name", "tp"}),
 KEYS({"at", "name", "gear"}),
 KEYS({"at", "name", "st"}),
 KEYS({"atk", "crit"}),
-KEYS({"walker", "runner", "crawler", "spitter", "screamer", "bloater", "riot", "manager", "butcher", "driver", "nurse", "captain", "chorus"})
+KEYS({"walker", "runner", "crawler", "spitter", "screamer", "bloater", "riot", "manager", "butcher", "driver", "nurse", "captain", "chorus"}),
+KEYS({"name", "who", "as"}),
+KEYS({"hp", "spd"}),
+KEYS({"st"}),
+KEYS({"hp", "armor"}),
+KEYS({"spd", "bag"}),
+KEYS({"luck"}),
+KEYS({"hp", "crit"}),
+KEYS({"stam", "hush"}),
+KEYS({"cdr"}),
+KEYS({"armor", "hp"}),
+KEYS({"spd", "gun"}),
+KEYS({"aspd", "gun"}),
+KEYS({"name", "color", "two", "all", "d2", "d6"}),
+KEYS({"crit", "leech"}),
+KEYS({"cdmg", "leech"}),
+KEYS({"armor", "fin"}),
+KEYS({"hpPct", "fin"}),
+KEYS({"hajun", "soyul", "taesik"}),
+KEYS({"job", "style", "bars", "kit", "why", "go"}),
+KEYS({"coat", "coat2", "pants", "hair", "scarf", "back", "pack", "build"}),
+KEYS({"coat", "coat2", "pants", "hair", "scarf", "pack", "build"}),
+KEYS({"coat", "coat2", "pants", "skin", "hair", "scarf", "pack", "build", "bare"}),
+KEYS({"x", "y", "to", "name"}),
+KEYS({"x", "y", "z", "to"}),
+KEYS({"x", "y", "sp", "to"}),
+KEYS({"home", "alley", "gas", "bus", "stairs", "mart", "metro", "roof", "bridge", "flood", "hospital", "police", "heli", "van", "truck", "tower"}),
+KEYS({"alley", "mart", "metro", "hospital", "police", "tower"}),
+KEYS({"label", "res"}),
+KEYS({"molotov"}),
+KEYS({"chem"}),
+KEYS({"items", "mats", "st"}),
+KEYS({"gear", "st"}),
+KEYS({"bandage"}),
+KEYS({"meds"}),
+KEYS({"leech"}),
+KEYS({"atk", "fin"}),
+KEYS({"name", "text", "pick", "who"}),
+KEYS({"rr", "st"}),
+KEYS({"food", "water", "cloth"}),
+KEYS({"mats"}),
+KEYS({"tp", "st"}),
+KEYS({"mats", "st"}),
+KEYS({"hpPct", "armor"}),
+KEYS({"hush", "crit"}),
+KEYS({"scrap", "parts"}),
+KEYS({"spd", "aspd"}),
+KEYS({"crit", "cdmg"}),
+KEYS({"own"}),
+KEYS({"food", "water"}),
+KEYS({"luck", "spd"}),
+KEYS({"items", "st"}),
+KEYS({"gear"}),
+KEYS({"ammo"}),
+KEYS({"gun"}),
+KEYS({"aspd", "leech"}),
+KEYS({"fin", "atk"}),
+KEYS({"stam", "spd"}),
+KEYS({"parts"}),
+KEYS({"hpPct", "atk"}),
+KEYS({"burn", "atk"}),
+KEYS({"items", "mats"}),
+KEYS({"crit", "hpPct"}),
+KEYS({"luck", "cdr"}),
+KEYS({"parts", "scrap"}),
+KEYS({"gun", "spd"}),
+KEYS({"mats", "own"}),
+KEYS({"armor", "crit"}),
+KEYS({"armor", "atk"}),
+KEYS({"gas", "bus", "stairs", "roof", "bridge", "flood", "heli", "van", "truck"}),
+KEYS({"gun", "fin", "cdmg", "leech"}),
+KEYS({"no", "t"}),
+KEYS({"hospital", "metro"}),
+KEYS({"hospital"}),
+KEYS({"hajun", "taesik"}),
+KEYS({"mart", "metro", "hospital", "police"})
 }
 do
 local _t1
@@ -180,7 +255,9 @@ end
 return _t8
 end}, _K[80]), wear = OBJ({name = "장비", tiers = ARR({[0] = 1, 3, (7)}, 3), unit = "획득", per = "별이 모이면 아래 보상을 받는다", keys = function()
 return flatMap(ARR({[0] = "HEAD", "ARMOR", "HANDS", "LEGS", "FEET", ("CHARM")}, 6), function(t)
-return Object_keys(_M.D[t])
+return filter(Object_keys(_M.D[t]), function(k)
+return (not T(_M.D[t][k].who))
+end)
 end)
 end, of = function(k)
 local _t9 = _M.D.HEAD[k]
@@ -219,6 +296,47 @@ return _M.D.SECRETS[k]
 end}, _K[80])}, _K[81])
 _M.D.DEXREW = ARR({[0] = OBJ({at = 6, name = "다시 뽑기 3번", reroll = 3}, _K[82]), OBJ({at = 13, name = "성장 점수 1점", tp = 1}, _K[83]), OBJ({at = 22, name = "희귀 장비 하나", gear = 2}, _K[84]), OBJ({at = 32, name = "성장 점수 1점", tp = 1}, _K[83]), OBJ({at = 43, name = "걸작 장비 하나", gear = 3}, _K[84]), OBJ({at = 55, name = "공격력 +4%", st = OBJ({atk = 0.04}, _K[67])}, _K[85]), OBJ({at = 68, name = "성장 점수 2점", tp = 2}, _K[83]), OBJ({at = 82, name = "최대 체력 +6%", st = OBJ({hpPct = 0.06}, _K[64])}, _K[85]), OBJ({at = 98, name = "전설 장비 하나", gear = 4}, _K[84]), OBJ({at = 116, name = "성장 점수 2점", tp = 2}, _K[83]), OBJ({at = 136, name = "공격력 +6%, 치명타 +4%", st = OBJ({atk = 0.06, crit = 0.04}, _K[86])}, _K[85]), OBJ({at = 158, name = "전설 장비 하나", gear = 4}, _K[84]), (OBJ({at = 180, name = "모든 것을 본 사람: 공격력 +10%, 체력 +10%", st = OBJ({atk = 0.1, hpPct = 0.1}, _K[54])}, _K[85]))}, 13)
 _M.D.LORE = OBJ({walker = "아직 어디론가 출근하는 중이다. 느리지만 멈추지 않는다.", runner = "마지막 버스를 놓친 사람들. 먼저 달려들고 먼저 넘어진다.", crawler = "다리를 잃고도 바닥을 긴다. 구석에 엎드려 기다린다.", spitter = "위산을 멀리 뱉는다. 가까이 붙으면 뒤로 물러난다.", screamer = "비명으로 무리를 부른다. 먼저 잡아야 조용해진다.", bloater = "부푼 배가 터진다. 쓰러뜨린 뒤 두 걸음 물러설 것.", riot = "방패를 놓지 않은 진압대. 뒤가 비어 있다.", manager = "손님이 다가오면 물러나며 물건을 던진다. 바코드 불빛은 아래면 뛰고, 위면 가만히 선다.", butcher = "피를 볼수록 빨라진다. 던진 칼은 되돌아온다.", driver = "가만히 서 있는 법이 없다. 끝에서 끝까지 달리며 뒤에 차표를 흘린다.", nurse = "가까이 가면 사라져 등 뒤에 나타난다. 주사기 사이의 틈으로 피한다.", captain = "앞은 방패, 뒤는 사람. 섬광탄이 터질 때는 등을 돌린다.", chorus = "제자리에서 노래한다. 빛나지 않는 자리만 안전하다."}, _K[87])
+_M.own = function(T_, k, w_, name, as, o)
+_M.D[T_][k] = Object_assign(OBJ({name = name, who = w_, as = as}, _K[88]), o)
+_M.D.PERK[k] = _M.D.PERK[as]
+end
+_M.own("HEAD", "scoot", "hajun", "배달 헬멧", "goggles", OBJ({st = OBJ({hp = 5, spd = 0.02}, _K[89])}, _K[90]))
+_M.own("ARMOR", "courier", "hajun", "반사 배달복", nil, OBJ({hp = 15, armor = 0.04}, _K[91]))
+_M.own("HANDS", "halfg", "hajun", "반손가락 장갑", "leather", OBJ({st = OBJ({aspd = 0.04}, _K[52])}, _K[90]))
+_M.own("LEGS", "tights", "hajun", "러닝 타이츠", "cargo", OBJ({st = OBJ({spd = 0.03, bag = 1}, _K[92])}, _K[90]))
+_M.own("FEET", "aircush", "hajun", "에어 러닝화", "sneakers", OBJ({st = OBJ({spd = 0.045}, _K[62])}, _K[90]))
+_M.own("CHARM", "invoice", "hajun", "송장 뭉치", nil, OBJ({st = OBJ({luck = 0.14}, _K[93])}, _K[90]))
+_M.own("HEAD", "rescue", "soyul", "구조 헬멧", "gasmask", OBJ({st = OBJ({hp = 6, crit = 0.015}, _K[94])}, _K[90]))
+_M.own("ARMOR", "medcoat", "soyul", "구급대 롱코트", nil, OBJ({hp = 12, armor = 0.055}, _K[91]))
+_M.own("HANDS", "latex", "soyul", "의료 장갑", "tactical", OBJ({st = OBJ({crit = 0.035}, _K[59])}, _K[90]))
+_M.own("LEGS", "resq", "soyul", "구조대 바지", "denim", OBJ({st = OBJ({hp = 13}, _K[56])}, _K[90]))
+_M.own("FEET", "duty", "soyul", "구급 단화", "soft", OBJ({st = OBJ({stam = 8, hush = 0.05}, _K[95])}, _K[90]))
+_M.own("CHARM", "steth", "soyul", "청진기", nil, OBJ({st = OBJ({cdr = 0.07}, _K[96])}, _K[90]))
+_M.own("HEAD", "weld", "taesik", "용접 마스크", "hardhat", OBJ({st = OBJ({armor = 0.03}, _K[61])}, _K[90]))
+_M.own("ARMOR", "plate", "taesik", "철판 앞치마", nil, OBJ({hp = 28, armor = 0.03}, _K[91]))
+_M.own("HANDS", "iron", "taesik", "철근 건틀릿", "work", OBJ({st = OBJ({atk = 0.05}, _K[67])}, _K[90]))
+_M.own("LEGS", "chaps", "taesik", "용접 바지", "knee", OBJ({st = OBJ({armor = 0.02, hp = 6}, _K[97])}, _K[90]))
+_M.own("FEET", "steelt", "taesik", "철심 안전화", "boots", OBJ({st = OBJ({hp = 10, armor = 0.01}, _K[91])}, _K[90]))
+_M.own("CHARM", "tape", "taesik", "줄자", nil, OBJ({st = OBJ({hpPct = 0.07}, _K[64])}, _K[90]))
+_M.D.SET = OBJ({hajun = OBJ({name = "당일 배송", color = "#2fe0c0", two = OBJ({spd = 0.06, gun = 0.1}, _K[98]), all = OBJ({aspd = 0.1, gun = 0.15}, _K[99]), d2 = "이동 +6%, 총 피해 +10%", d6 = "공격 속도 +10%, 총 피해 +15%"}, _K[100]), soyul = OBJ({name = "출동 태세", color = "#ff5a5a", two = OBJ({crit = 0.05, leech = 2}, _K[101]), all = OBJ({cdmg = 0.25, leech = 3}, _K[102]), d2 = "치명타 +5%, 처치 회복 +2", d6 = "치명 피해 +25%, 처치 회복 +3"}, _K[100]), taesik = OBJ({name = "현장 소장", color = "#ffa23a", two = OBJ({armor = 0.04, fin = 0.1}, _K[103]), all = OBJ({hpPct = 0.12, fin = 0.15}, _K[104]), d2 = "피해 감소 +4%, 마무리 피해 +10%", d6 = "체력 +12%, 마무리 피해 +15%"}, _K[100])}, _K[105])
+Object_assign(_M.D.CHARS.hajun, OBJ({job = "택배 기사", style = "달리며 쏜다", bars = ARR({[0] = 5, 2, 2, (5)}, 4), kit = ARR({[0] = "scoot", "courier", ("aircush")}, 3), why = "트럭에서 사라진 상자 하나. 받는 사람은 일곱 살 지우다.", go = "배달을 끝내려고"}, _K[106]))
+Object_assign(_M.D.CHARS.soyul, OBJ({job = "응급구조사", style = "파고들어 급소를 벤다", bars = ARR({[0] = 4, 3, 2, (2)}, 4), kit = ARR({[0] = "rescue", "medcoat", ("latex")}, 3), why = "7분이면 간다고 했다. 만삭의 신고자에게 아직 도착하지 못했다.", go = "늦은 출동을 마치려고"}, _K[106]))
+Object_assign(_M.D.CHARS.taesik, OBJ({job = "철거 기사", style = "버티고 한 방에 부순다", bars = ARR({[0] = 2, 5, 5, (1)}, 4), kit = ARR({[0] = "weld", "plate", ("iron")}, 3), why = "북쪽 다리를 끊은 건 나다. 건너편에 누가 있었는지 모른다.", go = "끊은 길을 다시 내려고"}, _K[106]))
+_M.D.CHARS.hajun.base.spd = 1.16
+_M.D.CHARS.taesik.base.hp = 126
+_M.D.CHARS.taesik.base.spd = 0.92
+Object_assign(_M.D.CHARS.hajun.look, OBJ({coat = "#1fb5a2", coat2 = "#ffd52e", pants = "#23222e", hair = "#2a1c22", scarf = "#ffd52e", back = nil, pack = "box", build = ARR({[0] = 1, 0.96, (0.92)}, 3)}, _K[107]))
+Object_assign(_M.D.CHARS.soyul.look, OBJ({coat = "#f6f3ee", coat2 = "#e4332f", pants = "#1f2a48", hair = "#8a2f24", scarf = "#e4332f", pack = "medbag", build = ARR({[0] = 0.96, 0.86, (0.82)}, 3)}, _K[108]))
+Object_assign(_M.D.CHARS.taesik.look, OBJ({coat = "#d9641c", coat2 = "#5b636e", pants = "#4a3a2c", skin = "#c98a60", hair = "#3a3230", scarf = "#7a2a1e", pack = "tank", build = ARR({[0] = 1.1, 1.24, (1.42)}, 3), bare = 1}, _K[109]))
+_M.D.WAY = OBJ({home = OBJ({x = 0, y = 0, to = ARR({[0] = "alley"}, 1), name = "은신처"}, _K[110]), alley = OBJ({x = 1, y = 0, z = 0, to = ARR({[0] = "gas", "bus", ("stairs")}, 3)}, _K[111]), gas = OBJ({x = 2, y = (-1), sp = 1, to = ARR({[0] = "mart"}, 1)}, _K[112]), bus = OBJ({x = 2, y = 0, sp = 1, to = ARR({[0] = "mart", ("metro")}, 2)}, _K[112]), stairs = OBJ({x = 2, y = 1, sp = 1, to = ARR({[0] = "metro"}, 1)}, _K[112]), mart = OBJ({x = 3, y = (-0.6), z = 1, to = ARR({[0] = "roof", ("bridge")}, 2)}, _K[111]), metro = OBJ({x = 3, y = 0.6, z = 2, to = ARR({[0] = "bridge", ("flood")}, 2)}, _K[111]), roof = OBJ({x = 4, y = (-1), sp = 1, to = ARR({[0] = "hospital"}, 1)}, _K[112]), bridge = OBJ({x = 4, y = 0, sp = 1, to = ARR({[0] = "hospital", ("police")}, 2)}, _K[112]), flood = OBJ({x = 4, y = 1, sp = 1, to = ARR({[0] = "police"}, 1)}, _K[112]), hospital = OBJ({x = 5, y = (-0.6), z = 3, to = ARR({[0] = "heli", ("van")}, 2)}, _K[111]), police = OBJ({x = 5, y = 0.6, z = 4, to = ARR({[0] = "van", ("truck")}, 2)}, _K[111]), heli = OBJ({x = 6, y = (-1), sp = 1, to = ARR({[0] = "tower"}, 1)}, _K[112]), van = OBJ({x = 6, y = 0, sp = 1, to = ARR({[0] = "tower"}, 1)}, _K[112]), truck = OBJ({x = 6, y = 1, sp = 1, to = ARR({[0] = "tower"}, 1)}, _K[112]), tower = OBJ({x = 7, y = 0, z = 5, to = ARR({}, 0)}, _K[111])}, _K[113])
+_M.D.WAYTX = OBJ({alley = "모든 길이 시작되는 곳. 첫 부품이 여기 있다", mart = "넓고 물건이 많다. 진열대를 넘어뜨려 싸운다", metro = "어둡고 빠른 적이 많다. 정비차를 피해 발판을 탄다", hospital = "약품이 넉넉하다. 불이 꺼지면 서로 안 보인다", police = "총과 탄약이 있다. 방패 든 적이 앞을 막는다", tower = "마지막 목적지. 모든 길이 여기서 만난다"}, _K[114])
+_M.P1 = function(label, res, o)
+return Object_assign(OBJ({label = label, res = res}, _K[115]), o)
+end
+_M.D.SPOTS = OBJ({gas = OBJ({name = "불 꺼진 주유소", text = "기름 냄새가 아직 난다. 사무실 안쪽에서 무언가 유리를 긁고 있다.", pick = ARR({[0] = _M.P1("기름을 뺀다", "통 두 개를 채웠다. 불이 필요한 날이 올 것이다.", OBJ({items = OBJ({molotov = 2}, _K[116]), mats = OBJ({chem = 4}, _K[117]), st = OBJ({burn = 0.06}, _K[65])}, _K[118])), (_M.P1("사무실 문을 연다", "점장의 금고는 열려 있었다. 안에 쓸 만한 것이 있다.", OBJ({gear = 2, st = OBJ({luck = 0.06}, _K[93])}, _K[119])))}, 2), who = OBJ({hajun = _M.P1("배달 오토바이를 고친다", "시동이 한 번에 걸렸다. 역시 배달은 두 바퀴다.", OBJ({st = OBJ({spd = 0.06, bag = 3}, _K[92])}, _K[90])), soyul = _M.P1("쓰러진 직원을 살핀다", "숨이 붙어 있었다. 그가 구급함 열쇠를 건넸다.", OBJ({items = OBJ({bandage = 2}, _K[120]), mats = OBJ({meds = 3}, _K[121]), st = OBJ({leech = 1}, _K[122])}, _K[118])), taesik = _M.P1("용접기에 가스를 채운다", "파란 불꽃이 다시 살아났다.", OBJ({st = OBJ({atk = 0.05, fin = 0.08}, _K[123])}, _K[90]))}, _K[105])}, _K[124]), bus = OBJ({name = "멈춘 스쿨버스", text = "노란 버스가 길을 막고 서 있다. 창문마다 손자국이 있고, 지붕에서는 양쪽 길이 다 보인다.", pick = ARR({[0] = _M.P1("지붕에 올라 길을 살핀다", "마트 쪽도 지하철 쪽도 갈 수 있겠다. 위험한 곳을 적어 두었다.", OBJ({rr = 2, st = OBJ({crit = 0.03}, _K[59])}, _K[125])), (_M.P1("가방을 뒤진다", "도시락과 체육복. 주인은 무사할까.", OBJ({mats = OBJ({food = 4, water = 4, cloth = 6}, _K[126])}, _K[127])))}, 2), who = OBJ({hajun = _M.P1("명단에서 지우를 찾는다", "‘오지우, 결석’. 다행히 그날 버스에 없었다.", OBJ({tp = 1, st = OBJ({luck = 0.05}, _K[93])}, _K[128])), soyul = _M.P1("남은 아이를 달랜다", "아이가 웃었다. 근처 어른들이 데려가며 약을 나눠 주었다.", OBJ({mats = OBJ({meds = 4}, _K[121]), st = OBJ({hpPct = 0.05}, _K[64])}, _K[129])), taesik = _M.P1("버스를 밀어 길을 낸다", "어깨로 밀었다. 버스가 밀렸다.", OBJ({st = OBJ({hpPct = 0.06, armor = 0.02}, _K[130])}, _K[90]))}, _K[105])}, _K[124]), stairs = OBJ({name = "지하상가 계단", text = "셔터가 반쯤 내려온 계단이다. 아래에서 찬 바람과 라디오 소리가 올라온다.", pick = ARR({[0] = _M.P1("조용히 내려간다", "발소리를 죽이는 법을 익혔다.", OBJ({st = OBJ({hush = 0.12, crit = 0.03}, _K[131])}, _K[90])), (_M.P1("셔터를 뜯는다", "요란했지만 고철과 부품이 한 아름이다.", OBJ({mats = OBJ({scrap = 8, parts = 4}, _K[132])}, _K[127])))}, 2), who = OBJ({hajun = _M.P1("지름길로 달린다", "상가 배달은 매일 하던 일이다. 뒷문 위치도 안다.", OBJ({st = OBJ({spd = 0.04, aspd = 0.04}, _K[133])}, _K[90])), soyul = _M.P1("어둠 속 신음을 따라간다", "다리를 다친 상인을 묶어 주었다. 답례로 칼을 갈아 주었다.", OBJ({st = OBJ({crit = 0.05, cdmg = 0.1}, _K[134])}, _K[90])), taesik = _M.P1("기둥을 받쳐 둔다", "무너질 곳은 보면 안다. 먼저 지나간 사람들이 고맙다고 남겨 둔 것이 있다.", OBJ({own = 2}, _K[135]))}, _K[105])}, _K[124]), roof = OBJ({name = "옥상 텃밭", text = "누군가 옥상에서 상추를 키우고 있다. 물통 옆에 ‘한 줌씩만’이라고 적혀 있다.", pick = ARR({[0] = _M.P1("한 줌만 받는다", "오랜만에 신선한 것을 먹었다.", OBJ({mats = OBJ({food = 5, water = 5}, _K[136]), st = OBJ({hpPct = 0.05}, _K[64])}, _K[129])), (_M.P1("물건과 바꾼다", "주인은 솜씨 좋은 수선공이었다.", OBJ({gear = 2, st = OBJ({armor = 0.02}, _K[61])}, _K[119])))}, 2), who = OBJ({hajun = _M.P1("이웃에게 배달해 준다", "옥상 다섯 곳을 돌았다. 주소가 늘었다.", OBJ({rr = 1, st = OBJ({luck = 0.08, spd = 0.03}, _K[137])}, _K[125])), soyul = _M.P1("약초를 배운다", "붕대만으로 안 되는 상처가 있다.", OBJ({items = OBJ({bandage = 2}, _K[120]), st = OBJ({leech = 2}, _K[122])}, _K[138])), taesik = _M.P1("물탱크를 고친다", "주인이 창고 문을 열어 주었다.", OBJ({own = 2}, _K[135]))}, _K[105])}, _K[124]), bridge = OBJ({name = "고가도로 검문소", text = "버려진 검문소에서 병원과 경찰서가 모두 내려다보인다. 무전기에서 짧은 신호가 반복된다.", pick = ARR({[0] = _M.P1("신호를 받아 적는다", "송신탑의 주파수다. 가까워지고 있다.", OBJ({tp = 1, st = OBJ({cdr = 0.04}, _K[96])}, _K[128])), (_M.P1("초소를 뒤진다", "군용 상자 하나를 찾았다.", OBJ({gear = 3}, _K[139])))}, 2), who = OBJ({hajun = _M.P1("난간에 기대 쏜다", "스무 발을 쏴서 열여덟 발을 맞혔다.", OBJ({mats = OBJ({ammo = 16}, _K[140]), st = OBJ({gun = 0.1}, _K[141])}, _K[129])), soyul = _M.P1("구급차 무전을 켠다", "아직 응답하는 대원이 있었다. 서로 요령을 나눴다.", OBJ({st = OBJ({aspd = 0.05, leech = 1}, _K[142])}, _K[90])), taesik = _M.P1("차단벽을 부순다", "세 번 만에 갈라졌다. 자세가 돌아온다.", OBJ({st = OBJ({fin = 0.14, atk = 0.03}, _K[143])}, _K[90]))}, _K[105])}, _K[124]), flood = OBJ({name = "물에 잠긴 통로", text = "허리까지 물이 찼다. 건너편에 파란 비상등이 돌고, 물 밑으로 무언가 지나간다.", pick = ARR({[0] = _M.P1("물길을 따라 빠르게", "숨이 찼지만 아무것도 따라오지 못했다.", OBJ({st = OBJ({stam = 14, spd = 0.03}, _K[144])}, _K[90])), (_M.P1("배전함을 되살린다", "물속의 것들이 떠올랐다. 부품도 건졌다.", OBJ({mats = OBJ({parts = 7}, _K[145]), st = OBJ({shock = 0.07}, _K[66])}, _K[129])))}, 2), who = OBJ({hajun = _M.P1("상자를 머리에 이고 건넌다", "물건은 한 방울도 젖지 않았다.", OBJ({own = 2}, _K[135])), soyul = _M.P1("떠내려온 구급 가방을 건진다", "동료의 이름이 적혀 있었다. 이어서 쓰기로 한다.", OBJ({own = 2}, _K[135])), taesik = _M.P1("벽을 뚫어 물을 뺀다", "강 쪽으로 물이 빠졌다. 길이 드러났다.", OBJ({st = OBJ({hpPct = 0.05, atk = 0.04}, _K[146])}, _K[90]))}, _K[105])}, _K[124]), heli = OBJ({name = "구급 헬기장", text = "헬기는 날지 못하지만 무전 장비는 멀쩡하다. 병원 옥상 너머로 송신탑이 보인다.", pick = ARR({[0] = _M.P1("조명탄을 챙긴다", "밤이 와도 겁나지 않는다.", OBJ({items = OBJ({molotov = 3}, _K[116]), st = OBJ({burn = 0.08, atk = 0.03}, _K[147])}, _K[138])), (_M.P1("응급 상자를 연다", "마지막 싸움에 쓸 만큼은 된다.", OBJ({items = OBJ({bandage = 3}, _K[120]), mats = OBJ({meds = 6}, _K[121])}, _K[148])))}, 2), who = OBJ({hajun = _M.P1("화물칸을 연다", "수취인 없는 상자. 이번만 내가 받는다.", OBJ({gear = 3}, _K[139])), soyul = _M.P1("조종석에 남은 동료의 자리에 앉는다", "이륙 허가를 불러 보았다. 손이 떨리지 않는다.", OBJ({st = OBJ({crit = 0.06, hpPct = 0.05}, _K[149])}, _K[90])), taesik = _M.P1("로터를 떼어 낸다", "이만한 쇳덩이는 드물다.", OBJ({own = 3}, _K[135]))}, _K[105])}, _K[124]), van = OBJ({name = "라디오 방송차", text = "안테나가 부러진 방송차다. 마이크 옆에 ‘살아 있으면 노래 한 곡’이라고 적혀 있다.", pick = ARR({[0] = _M.P1("노래 한 곡을 튼다", "골목마다 창문이 하나씩 열렸다.", OBJ({rr = 2, st = OBJ({luck = 0.08, cdr = 0.04}, _K[150])}, _K[125])), (_M.P1("장비를 뜯는다", "무전기에 맞는 부품이 잔뜩 나왔다.", OBJ({mats = OBJ({parts = 10, scrap = 8}, _K[151])}, _K[127])))}, 2), who = OBJ({hajun = _M.P1("“미배송 1건, 지금 갑니다.”", "답은 없었다. 그래도 속도가 붙었다.", OBJ({st = OBJ({gun = 0.08, spd = 0.04}, _K[152])}, _K[90])), soyul = _M.P1("“출동 중입니다. 조금만 버텨요.”", "말하고 나니 정말 그럴 수 있을 것 같았다.", OBJ({st = OBJ({cdmg = 0.18, leech = 1}, _K[102])}, _K[90])), taesik = _M.P1("“다리 끊은 사람, 여기 있습니다.”", "숨기지 않기로 했다. 몸이 가벼워졌다.", OBJ({st = OBJ({hpPct = 0.08, fin = 0.06}, _K[104])}, _K[90]))}, _K[105])}, _K[124]), truck = OBJ({name = "무기 수송 트럭", text = "경찰서에서 나가던 트럭이 전봇대에 박혀 있다. 짐칸 자물쇠는 아직 잠겨 있다.", pick = ARR({[0] = _M.P1("자물쇠를 부순다", "포장도 뜯지 않은 새것이다.", OBJ({gear = 3}, _K[139])), (_M.P1("탄약만 챙긴다", "무거운 것은 두고 간다.", OBJ({mats = OBJ({ammo = 24}, _K[140]), st = OBJ({gun = 0.05}, _K[141])}, _K[129])))}, 2), who = OBJ({hajun = _M.P1("송장을 확인한다", "받는 곳, 북쪽 송신탑. 그럼 내가 배달하면 된다.", OBJ({mats = OBJ({ammo = 12}, _K[140]), own = 3}, _K[153])), soyul = _M.P1("운전사의 상처를 본다", "방탄 천을 덧대는 법을 배웠다.", OBJ({st = OBJ({armor = 0.03, crit = 0.04}, _K[154])}, _K[90])), taesik = _M.P1("짐칸을 통째로 뜯는다", "문짝 하나는 방패로 쓸 만하다.", OBJ({st = OBJ({armor = 0.04, atk = 0.04}, _K[155])}, _K[90]))}, _K[105])}, _K[124])}, _K[156])
+Object_assign(_M.D.STAT, OBJ({gun = "총 피해", fin = "마무리 피해", cdmg = "치명 피해", leech = "처치 회복"}, _K[157]))
+_M.D.STORY2 = OBJ({hajun = OBJ({hospital = OBJ({no = "metro", t = "접수대에 상자가 맡겨져 있었다. 받는 사람, 오지우. “아저씨가 먼저 열어 봐도 돼요.” 손바닥만 한 라디오와 쪽지가 들어 있었다. ‘아빠 목소리 듣고 싶을 때 켜.’"}, _K[158]), metro = OBJ({no = "mart", t = "분실물 보관함에 상자가 있었다. 무전기에서 아이 목소리가 났다. “택배 아저씨예요? 저 지우예요. 그거 제 생일 선물이에요.” 보낸 곳은 송신탑 야간 근무실."}, _K[158])}, _K[159]), taesik = OBJ({hospital = OBJ({no = "metro", t = "“다리 앞에 섰던 버스, 내가 몰았소. 스물셋 다 걸어서 돌아갔지. 당신이 끊어서 놈들도 못 건너왔고. 이제 우리가 건너야 하는데, 길 낼 줄 아시오?”"}, _K[158])}, _K[160])}, _K[161])
+_M.D.AFTER = OBJ({mart = "대형마트에는 매주 장이 선다.", metro = "지하철 선로로 사람들이 오간다.", hospital = "병원 3층에 불이 켜졌다.", police = "경찰서 문이 안에서 열렸다."}, _K[162])
 if ((TYPEOF(G_module) ~= "undefined") and T(G_module.exports)) then
 G_module.exports = _M.D
 end

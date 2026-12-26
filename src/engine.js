@@ -27,21 +27,22 @@
       mats: { scrap: 4, cloth: 4, parts: 0, chem: 1, food: 3, water: 3, meds: 0, ammo: 0 },
       gear: [], eq: E.noEq(), tree: {}, tv: 2, tp: 0, minor: null, wm: { blade: 0, blunt: 0, gun: 0 }, sk: {}, tw: {}, dex: { foe: {}, boss: {}, arm: {}, wear: {}, uniq: {}, secret: {} }, dexGot: [],
       fac: { bench: 0, bed: 0, farm: 0, rain: 0, clinic: 0, radio: 0 },
-      items: { bandage: 2, molotov: 1, meal: 0 }, fed: false, day: 1, zones: {}, pity: 0, hungry: false, won: false, ended: false, coach: {}, intro: false, heard: {}, deep: { cur: 1, best: 0 }, away: null, gid: 1,
+      items: { bandage: 2, molotov: 1, meal: 0 }, fed: false, day: 1, zones: {}, path: [], picks: {}, slot: {}, pity: 0, hungry: false, won: false, ended: false, coach: {}, intro: false, heard: {}, deep: { cur: 1, best: 0 }, away: null, gid: 1,
       stats: { kills: 0, runs: 0, deaths: 0, loot: 0, bosses: 0, time: 0 },
     };
     for (const z of D.ZONES) p.zones[z.id] = { visits: 0, boss: false };
     const g = E.makeGear(p, Math.random, 'melee', D.CHARS[char].weapon, 0, 1);
-    p.gear.push(g); p.eq.melee = g.id; const S = D.CHARS[char].start; if (S) { const q = E.makeGear(p, Math.random, 'gun', S.gun, 0, 1); p.gear.push(q); p.eq.gun = q.id; p.mats.ammo = S.ammo; } for (const q of p.gear) E.dexGear(p, q);
+    p.gear.push(g); p.eq.melee = g.id; for (const k of D.CHARS[char].kit) { const sl = Object.keys(E.SLOTS).find((x) => D[E.SLOTS[x]][k]), q = E.makeGear(p, Math.random, sl, k, 0, 1); p.gear.push(q); p.eq[sl] = q.id; } const S = D.CHARS[char].start; if (S) { const q = E.makeGear(p, Math.random, 'gun', S.gun, 0, 1); p.gear.push(q); p.eq.gun = q.id; p.mats.ammo = S.ammo; } for (const q of p.gear) E.dexGear(p, q);
     return p;
   };
   // 옛 세이브에 없는 칸을 기본값으로 채운다. 읽을 수 없는 세이브면 null
   E.migrate = function (p) {
     if (!p || typeof p !== 'object' || !D.CHARS[p.char] || !Array.isArray(p.gear) || !p.eq) return null;
-    const d = E.newProfile(p.char); if (!p.coach && p.stats && p.stats.runs >= 3) { p.coach = {}; for (const c of D.COACH) p.coach[c.id] = 1; }
+    const d = E.newProfile(p.char), oldWay = !p.path; if (!p.coach && p.stats && p.stats.runs >= 3) { p.coach = {}; for (const c of D.COACH) p.coach[c.id] = 1; }
     if (!p.heard || typeof p.heard !== 'object') { p.heard = {}; p.intro = true; for (const z of D.ZONES) if (p.zones && p.zones[z.id] && p.zones[z.id].boss) p.heard[z.id] = 1; } // 이미 이긴 구역의 이야기는 능력 탭에서 읽는다
     const fill = (o, q) => { for (const k in q) { if (o[k] === undefined) o[k] = q[k]; else if (q[k] && typeof q[k] === 'object' && !Array.isArray(q[k]) && o[k] && typeof o[k] === 'object') fill(o[k], q[k]); } };
     const eq = d.eq, old = p.tv !== 2; d.eq = E.noEq(); if (old) for (const k of ['wm', 'sk', 'tw', 'dex', 'dexGot', 'tp', 'minor']) delete p[k]; d.dex = E.newDex(); fill(p, d); if (old) E.upgrade2(p);
+    if (oldWay) { const has = (k) => p.zones[k].boss, go = (k) => p.path.push(k); D.ZONES.forEach((z, i) => { if (has(z.id)) p.slot[z.id] = i; }); if (has('alley')) go('alley'); const m = has('metro') ? 'metro' : has('mart') ? 'mart' : null, h = has('police') ? 'police' : has('hospital') ? 'hospital' : null; if (m) { go('bus'); go(m); } if (h) { go('bridge'); go(h); } if (p.won) { go('van'); go('tower'); } for (const k of p.path) if (D.WAY[k].sp) p.picks[k] = -1; for (const k of D.CHARS[p.char].kit) { const sl = Object.keys(E.SLOTS).find((x) => D[E.SLOTS[x]][k]), q = E.makeGear(p, Math.random, sl, k, 1, E.lootLv(p)); p.gear.push(q); if (!E.gearOf(p, sl)) p.eq[sl] = q.id; } }
     if (!E.gearOf(p, 'melee')) { let g = p.gear.find((x) => x.slot === 'melee'); if (!g) { g = d.gear.find((x) => x.id === eq.melee); g.id = p.gid++; p.gear.push(g); } p.eq.melee = g.id; }
     for (const g of p.gear) if (g.rar >= 4 && !D.UNIQUES[g.u]) g.u = E.uniqueFor(g);
     p.fed = false; return p;
@@ -71,7 +72,7 @@
   E.gearSt = (g) => { const m = E.gearPower(g), st = D[E.SLOTS[g.slot]][g.base].st, o = {}; for (const k in st) o[k] = k === 'hp' ? Math.round(st[k] * m) : k === 'bag' || k === 'stam' ? Math.round(st[k] * Math.sqrt(m)) : st[k] * Math.sqrt(m); return o; };
   E.makeGear = function (p, R, slot, base, rar, il) {
     const table = D[E.SLOTS[slot]];
-    if (!base) { const ks = Object.keys(table); if (slot === 'gun') { const l = ks.filter((k) => D.GUN[k].lv <= il + 1); if (l.length) { const hi = l.filter((k) => D.GUN[k].lv >= il - 6); base = R() < 0.6 && hi.length ? hi[(R() * hi.length) | 0] : l[(R() * l.length) | 0]; } } else base = ks[(R() * ks.length) | 0]; if (slot === 'melee' && D.CLS[base] !== D.CHARS[p.char].spec && R() < 0.35) { const l = ks.filter((k) => D.CLS[k] === D.CHARS[p.char].spec); if (l.length) base = l[(R() * l.length) | 0]; } } // 전문 무기가 조금 더 자주 나온다
+    if (!base) { const mine = Object.keys(table).filter((k) => table[k].who === p.char), ks = mine.length && R() < 0.5 ? mine : Object.keys(table).filter((k) => !table[k].who); if (slot === 'gun') { const l = ks.filter((k) => D.GUN[k].lv <= il + 1); if (l.length) { const hi = l.filter((k) => D.GUN[k].lv >= il - 6); base = R() < 0.6 && hi.length ? hi[(R() * hi.length) | 0] : l[(R() * l.length) | 0]; } } else base = ks[(R() * ks.length) | 0]; if (slot === 'melee' && D.CLS[base] !== D.CHARS[p.char].spec && R() < 0.5) { const l = ks.filter((k) => D.CLS[k] === D.CHARS[p.char].spec); if (l.length) base = l[(R() * l.length) | 0]; } } // 전문 무기가 조금 더 자주 나온다
     const g = { id: p.gid++, slot, base, rar, il: Math.max(1, Math.round(il)), plus: 0, aff: [] };
     const pool = D.AFFIX.slice();
     for (let i = 0; i < (E.small(slot) ? Math.ceil(D.RARITY[rar].aff / 2) : D.RARITY[rar].aff); i++) {
@@ -114,6 +115,7 @@
   E.gearOf = (p, slot) => p.gear.find((g) => g.id === p.eq[slot]) || null;
   E.xpNeed = (lv) => Math.round((26 + lv * 17 + Math.pow(lv, 1.75) * 3) * (lv < 3 ? 1 + (lv - 1) * 0.5 : lv < 5 ? 2.15 : 2.6));
 
+  E.setN = function (p) { let n = 0; for (const k in p.eq) { const g = E.gearOf(p, k); if (g && D[E.SLOTS[k]][g.base].who === p.char) n++; } return n; };
   E.stats = function (p) {
     const b = D.CHARS[p.char].base;
     const s = { hp: b.hp + (p.lv - 1) * 6, atk: b.atk + (p.lv - 1) * 0.05, spd: b.spd, crit: b.crit, bag: b.bag, luck: b.luck,
@@ -132,6 +134,8 @@
       for (const a of g.aff) s[a.id] += a.v;
       if (slot === 'melee' && D.MELEE[g.base].crit) s.crit += D.MELEE[g.base].crit;
     }
+    for (const id in p.picks) if (p.picks[id] >= 0) { const o = E.spotOf(p, id, p.picks[id]); if (o && o.st) add(o.st, 1); }
+    { const n = E.setN(p), S = D.SET[p.char]; if (n >= 3) add(S.two, 1); if (n >= 6) add(S.all, 1); }
     { const w = E.gearOf(p, 'melee'); if (w && D.CLS[w.base] === 'blade' && E.msLv(p, 'blade') >= 6) { s.crit += 0.08; s.cdmg += 0.25; } }
     s.hp += [0, 12, 26, 45][p.fac.bed]; s.luck += [0, 0.08, 0.16, 0.26][p.fac.radio];
     s.hp = Math.round(s.hp * (1 + s.hpPct) * (p.fed ? 1 + C.meal : 1));
@@ -163,7 +167,7 @@
     let ehp = (s.hp / (1 - s.armor)) * (1 + 0.012 * s.leech); let m = 1 + 0.12 * (s.spd - 1) + 0.04 * s.luck + 0.0012 * s.bag + 0.0004 * s.stam + 0.02 * s.streg + 0.03 * s.hush; for (const k in PV) if (has(k)) m *= 1 + PV[k]; for (const k in p.eq) { const g = E.gearOf(p, k); if (g && g.u) m *= 1.12; }
     return off * Math.pow(ehp, 0.9) * m;
   };
-  const PV = { hardhat: 0.03, gasmask: 0.02, goggles: 0.03, beanie: 0.035, work: 0.035, leather: 0.04, tactical: 0.04, rubber: 0.025, cargo: 0.02, knee: 0.04, denim: 0.025, boots: 0.025, sneakers: 0.03, hiking: 0.045, soft: 0.02 };
+  const PV = { hardhat: 0.03, gasmask: 0.02, goggles: 0.03, beanie: 0.035, work: 0.035, leather: 0.04, tactical: 0.04, rubber: 0.025, cargo: 0.02, knee: 0.04, denim: 0.025, boots: 0.025, sneakers: 0.03, hiking: 0.045, soft: 0.02, scoot: 0.03, halfg: 0.04, tights: 0.02, aircush: 0.03, rescue: 0.02, latex: 0.04, resq: 0.025, duty: 0.02, weld: 0.03, iron: 0.035, chaps: 0.04, steelt: 0.025 };
   // 지금 낀 것과 바꿔 끼면 전투력이 몇 배가 되나
   E.gain = (p, g) => E.power(E.withGear(p, g)) / E.power(p) - 1;
   E.better = (p, g) => { const c = E.gearOf(p, g.slot); return c !== g && (!c || E.gain(p, g) > 0.004); };
@@ -295,7 +299,7 @@
     }
     p.items[id]++; return true;
   };
-  E.lootLv = function (p) { let l = 1; for (const z of D.ZONES) if (p.zones[z.id].visits) l = Math.max(l, z.lv); return Math.max(l, Math.min(p.lv, l + 3)); };
+  E.lootLv = function (p) { let l = 1; for (const z of D.ZONES) if (p.zones[z.id].visits) l = Math.max(l, E.zone(p, D.ZONES.indexOf(z)).lv); return Math.max(l, Math.min(p.lv, l + 3)); };
   E.plusMax = (p) => [2, 5, 8, 12][p.fac.bench];
   E.plusCost = (g) => ({ scrap: 2 + g.plus * 2 + g.rar, parts: Math.floor(g.plus / 2) + (g.rar >= 3 ? 1 : 0) });
   E.enhance = function (p, g) { if (g.plus >= E.plusMax(p)) return false; const c = E.plusCost(g); if (!E.canPay(p, c)) return false; E.pay(p, c); g.plus++; return true; };
@@ -306,7 +310,19 @@
   };
   E.equip = (p, g) => { p.eq[g.slot] = g.id; };
   E.unequip = (p, slot) => { if (slot !== 'melee') p.eq[slot] = null; };
-  E.zoneOpen = (p, i) => i === 0 || p.zones[D.ZONES[i - 1].id].boss;
+  // ───── 길: path 는 지나온 곳, picks 는 갈림길에서 고른 것(0·1 공용, 2 그 사람만의 것), slot 은 몇 번째로 만난 구역인가(난이도)
+  E.wayAt = (p) => (p.path.length ? p.path[p.path.length - 1] : 'home'); E.wayNext = (p) => D.WAY[E.wayAt(p)].to;
+  E.zoneOpen = (p, i) => { const id = D.ZONES[i].id; return !!(p.ended || p.zones[id].boss || p.path.includes(id) || E.wayNext(p).includes(id)); };
+  E.slotOf = function (p, i) { const id = D.ZONES[i].id; if (p.slot[id] !== undefined) return p.slot[id]; let n = 0; for (const z of D.ZONES) if (p.zones[z.id].boss) n++; return Math.min(D.ZONES.length - 1, n); };
+  // 구역의 난이도는 몇 번째로 만났는지로 정한다. 어느 길로 가도 같은 만큼 어렵다
+  E.zone = function (p, i) { const z = D.ZONES[i], n = E.slotOf(p, i), q = D.ZONES[n]; if (n === i) return z; const a = D.BOSSES[z.boss], b = D.BOSSES[q.boss]; const last = i === D.ZONES.length - 1 ? 1.2 : 1; return Object.assign({}, z, { lv: q.lv, hpK: q.hpK, dmgK: q.dmgK, dens: q.dens, bhp: (b.hp / a.hp) * last, bdmg: (b.dmg / a.dmg) * Math.sqrt(last), bxp: b.xp / a.xp }); };
+  E.spotOf = (p, id, k) => (k === 2 ? D.SPOTS[id].who[p.char] : D.SPOTS[id].pick[k]);
+  E.takeSpot = function (p, id, k, R) {
+    if (!E.wayNext(p).includes(id) || p.picks[id] !== undefined) return null; R = R || Math.random; const o = E.spotOf(p, id, k), out = { o, g: null }; p.picks[id] = k; p.path.push(id);
+    for (const m in o.mats || {}) p.mats[m] = (p.mats[m] || 0) + o.mats[m]; for (const m in o.items || {}) p.items[m] = (p.items[m] || 0) + o.items[m]; if (o.rr) p.rerolls += o.rr; if (o.tp) p.tp += o.tp;
+    if (o.gear || o.own) { let sl = E.rollSlot(R), b = null; if (o.own) { const l = []; for (const q in E.SLOTS) for (const c in D[E.SLOTS[q]]) if (D[E.SLOTS[q]][c].who === p.char) l.push([q, c]); const no = l.filter((q) => { const g = E.gearOf(p, q[0]); return !g || g.base !== q[1]; }), v = no.length ? no : l, a = v[(R() * v.length) | 0]; sl = a[0]; b = a[1]; } out.g = E.makeGear(p, R, sl, b, o.gear || o.own, E.lootLv(p) + 1); p.gear.push(out.g); E.dexGear(p, out.g); }
+    return out;
+  };
   E.healAmt = (p) => [35, 50, 70, 95][p.fac.clinic] + p.lv * 2;
   E.nextDay = function (p) {
     p.day++;
@@ -347,7 +363,7 @@
     constructor(p, zoneIdx, seed, opt) { // opt: { order: E.offers 의 한 장, up: 웃돈 }
       opt = opt || {};
       if (p.items.meal > 0) { p.items.meal--; p.fed = true; } else p.fed = false;
-      this.p = p; this.zi = zoneIdx; this.z = D.ZONES[zoneIdx]; this.deep = opt.deep || 0; this.dm = {}; if (this.deep) for (const k of E.deepMods(this.deep)) this.dm[k] = 1; this.R = E.rng(seed); this.seed = seed;
+      this.p = p; this.zi = zoneIdx; this.z = opt.deep ? D.ZONES[zoneIdx] : E.zone(p, zoneIdx); this.deep = opt.deep || 0; this.dm = {}; if (this.deep) for (const k of E.deepMods(this.deep)) this.dm[k] = 1; this.R = E.rng(seed); this.seed = seed;
       this.mod = {}; this.rule = this.z.rule; this.rs = {}; this.props = []; this.wires = []; this.ruleUi = null; this.order = null; this.evt = null;
       this.st = this.calc(); this.t = 0; this.time = this.z.time; this.night = false; this.dusk = false; this.first = p.stats.runs === 0; this.nightSpawn = 0;
       this.ev = []; this.over = null; this.stop = 0; this.slow = 0;
@@ -482,7 +498,7 @@
       if (f.id === 'bounty') { const l = this.rooms.filter((q) => q.kind === 'elite' || q.kind === 'fight').sort((a, b) => (b.kind === 'elite') - (a.kind === 'elite') || b.c - a.c); this.into(l[0], () => { const e = this.foes.find((q) => q.elite) || this.foes[0]; const k = e.elite ? 1.5 : 3.15; if (!e.elite) { e.elite = true; e.dmg *= 1.55; e.xp = Math.round(e.xp * 2.6); this.trait(e); } e.hp = e.max = Math.round(e.max * k); e.tag = D.BOUNTY[this.z.id]; e.room = l[0].id; o.foe = e; }); }
     }
     placeEvent() { const ks = Object.keys(D.EVENTS); if (this.first || this.R() > D.EVENT_RATE) return; const q = this.spread(1, (a) => a.kind !== 'elite')[0]; if (q) this.into(q, () => this.addCont(this.freeX(120, this.len - 120), 0, 'event', { ev: ks[(this.R() * ks.length) | 0] })); }
-    calc() { this.uq = {}; this.pk = {}; for (const k in this.p.eq) { const g = E.gearOf(this.p, k); if (g && D.PERK[g.base]) this.pk[g.base] = 1; } for (const k in this.p.eq) { const u = E.uniqOf(this.p, k); if (u) this.uq[u] = 1; } const J = this.p.jobs; this.mv = D.MOVES[(J[0] && D.JOBS[J[0]].move) || 'base']; this.tw = (J[1] && D.JOBS[J[1]].twist) || {}; const s = E.stats(this.p); if (this.mod.atk) s.atk *= this.mod.atk; if (this.mod.spd) s.spd *= this.mod.spd;
+    calc() { this.uq = {}; this.pk = {}; for (const k in this.p.eq) { const g = E.gearOf(this.p, k); if (g && D.PERK[g.base]) { this.pk[g.base] = 1; const as = D[E.SLOTS[k]][g.base].as; if (as) this.pk[as] = 1; } } for (const k in this.p.eq) { const u = E.uniqOf(this.p, k); if (u) this.uq[u] = 1; } const J = this.p.jobs; this.mv = D.MOVES[(J[0] && D.JOBS[J[0]].move) || 'base']; this.tw = (J[1] && D.JOBS[J[1]].twist) || {}; const s = E.stats(this.p); if (this.mod.atk) s.atk *= this.mod.atk; if (this.mod.spd) s.spd *= this.mod.spd;
       { const P = this.p, w = E.gearOf(P, 'melee'), g = E.gearOf(P, 'gun'); this.km = w ? E.armMul(P, s, w) : 1; this.kg = g ? E.armMul(P, s, g) : 1; this.ks = Math.max(this.km, this.kg); this.cls = w ? D.CLS[w.base] : 'blunt'; this.ml = { blade: E.msLv(P, 'blade'), blunt: E.msLv(P, 'blunt'), gun: E.msLv(P, 'gun') }; this.T = P.tree; this.minor = P.minor; this.stars = {}; } return s; }
     // ───── 의뢰 진행
     orderTick(kind, n) { const o = this.order; if (!o || o.id !== kind || o.done) return; o.n = Math.min(o.need, o.n + n); if (o.n >= o.need) { o.done = true; this.emit('order', { done: 1 }); } else if (kind !== 'night') this.emit('order', { n: o.n, need: o.need }); }
@@ -549,10 +565,10 @@
     }
     spawn(type, x, y, o) {
       o = o || {}; const b = o.boss ? D.BOSSES[type] : D.ENEMIES[type]; const dn = this.deep, DP = D.DEEP, top = D.ZONES[D.ZONES.length - 1], Z = dn ? Object.assign({}, top, DP.base) : this.z, L = (o.boss ? Z.lv : this.elv) - 1; // 우두머리는 다시 도전해도 더 세지지 않는다
-      const ov = o.boss && !dn ? clamp(this.p.lv - this.z.lv, 0, C.bossOver.max) : 0, bh = !o.boss ? 1 : dn ? (DP.base.hp / b.hp) * DP.bossHp * Math.pow(DP.bossUp, dn - 1) : 1 + ov * C.bossOver.hp, bd = !o.boss ? 1 : dn ? DP.base.dmg / b.dmg : (1 + ov * C.bossOver.dmg) * (this.first ? C.bossOver.first : 1), nh = o.boss || !dn ? 1 : Math.pow(DP.hp, dn), nd = Math.pow(DP.dmg, dn);
+      const ov = o.boss && !dn ? clamp(this.p.lv - this.z.lv, 0, C.bossOver.max) : 0, bh = !o.boss ? 1 : dn ? (DP.base.hp / b.hp) * DP.bossHp * Math.pow(DP.bossUp, dn - 1)   : (1 + ov * C.bossOver.hp) * (this.z.bhp || 1), bd = !o.boss ? 1 : dn ? DP.base.dmg / b.dmg : (1 + ov * C.bossOver.dmg) * (this.z.bdmg || 1) * (this.first ? C.bossOver.first : 1), nh = o.boss || !dn ? 1 : Math.pow(DP.hp, dn), nd = Math.pow(DP.dmg, dn);
       const hs = (1 + 0.17 * L + 0.006 * L * L) * Z.hpK * nh, ds = (1 + 0.085 * L) * Z.dmgK;
       const e = { id: this.eid++, type, b, boss: !!o.boss, elite: !!o.elite && !o.boss, x, y, vx: 0, vy: 0, dir: this.R() < 0.5 ? -1 : 1, w: b.w, h: b.h, ground: true,
-        dmg: b.dmg * nd * bd * (o.boss ? 1 + C.bossLv * L : ds) * (o.elite ? 1.55 : 1), spd: b.spd * (0.9 + this.R() * 0.2) * (o.elite ? 1.12 : 1), xp: Math.round(b.xp * (o.boss ? C.bossXp : 1) * (1 + 0.09 * L) * (o.elite ? 2.6 : 1)),
+        dmg: b.dmg * nd * bd * (o.boss ? 1 + C.bossLv * L : ds) * (o.elite ? 1.55 : 1), spd: b.spd * (0.9 + this.R() * 0.2) * (o.elite ? 1.12 : 1), xp: Math.round(b.xp * (o.boss ? C.bossXp * (dn ? 1 : this.z.bxp || 1) : 1) * (1 + 0.09 * L) * (o.elite ? 2.6 : 1)),
         st: 'idle', t: this.R() * 2, aware: false, sus: 0, flash: 0, poise: 0, stagger: 0, burn: 0, burnD: 0, slow: 0, root: 0, charm: 0, climb: 0, walkT: this.R() * 9, atkCd: 0, home: x, phase: 1 };
       e.hp = e.max = Math.round(b.hp * bh * (o.boss ? 1 + 0.02 * L : hs) * (o.elite ? 2.1 : 1));
       if (o.aware) { e.aware = true; e.st = 'chase'; }
@@ -821,7 +837,7 @@
       else if (this.R() < (o.matP || 0.3)) this.dropMat(e.x, e.y - 30, wpick(this.R, this.z.loot), 1);
     }
     bossDown(e) {
-      this.gate = false; const z = this.p.zones[this.z.id]; this.firstBoss = !z.boss; z.boss = true; this.p.stats.bosses++; this.stop = 0.25; this.slow = 0.8;
+      this.gate = false; const z = this.p.zones[this.z.id]; this.firstBoss = !z.boss; if (!this.deep) { const id = this.z.id; if (this.p.slot[id] === undefined) this.p.slot[id] = E.slotOf(this.p, this.zi); if (E.wayNext(this.p).includes(id)) this.p.path.push(id); } z.boss = true; this.p.stats.bosses++; this.stop = 0.25; this.slow = 0.8;
       for (const s of this.shots) if (!s.own) s.life = 0; for (const c of this.clouds) if (!c.own) c.t = 0; for (const b of this.bombs) b.hurt = 0; this.haz = []; this.blind = 0; this.pl.drag = null; this.pl.inv = Math.max(this.pl.inv, 2.5); // 이긴 뒤 날아오던 것에 맞지 않는다
       for (const f of this.foes) if (!f.dead && !f.boss && f.x > this.arena) f.stagger = 2;
       this.dropGear(e.x, e.y - 60, 2.4, 2); this.dropGear(e.x + 20, e.y - 60, 1.2, 1); if (this.p.fac.radio >= 3) this.dropGear(e.x - 20, e.y - 60, 2.4, 2);

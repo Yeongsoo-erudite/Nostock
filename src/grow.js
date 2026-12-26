@@ -99,7 +99,7 @@
     foe: { name: '감염자', tiers: [5, 25, 80], unit: '처치', per: '별마다 이 감염자에게 피해 +3%', keys: () => Object.keys(D.ENEMIES), of: (k) => D.ENEMIES[k] },
     boss: { name: '우두머리', tiers: [1, 3, 6], unit: '처치', per: '별마다 이 우두머리에게 피해 +3%', keys: () => Object.keys(D.BOSSES), of: (k) => D.BOSSES[k] },
     arm: { name: '무기', tiers: [1, 4, 10], unit: '획득', per: '별마다 이 무기의 피해 +2%', keys: () => Object.keys(D.MELEE).concat(Object.keys(D.GUN)), of: (k) => D.MELEE[k] || D.GUN[k] },
-    wear: { name: '장비', tiers: [1, 3, 7], unit: '획득', per: '별이 모이면 아래 보상을 받는다', keys: () => ['HEAD', 'ARMOR', 'HANDS', 'LEGS', 'FEET', 'CHARM'].flatMap((t) => Object.keys(D[t])), of: (k) => D.HEAD[k] || D.ARMOR[k] || D.HANDS[k] || D.LEGS[k] || D.FEET[k] || D.CHARM[k] },
+    wear: { name: '장비', tiers: [1, 3, 7], unit: '획득', per: '별이 모이면 아래 보상을 받는다', keys: () => ['HEAD', 'ARMOR', 'HANDS', 'LEGS', 'FEET', 'CHARM'].flatMap((t) => Object.keys(D[t]).filter((k) => !D[t][k].who)), of: (k) => D.HEAD[k] || D.ARMOR[k] || D.HANDS[k] || D.LEGS[k] || D.FEET[k] || D.CHARM[k] },
     uniq: { name: '전설', tiers: [1], unit: '획득', per: '하나가 별 하나', keys: () => Object.keys(D.UNIQUES), of: (k) => D.UNIQUES[k] },
     skill: { name: '스킬', tiers: [2, 5, 10], unit: '레벨', per: '레벨 2·5·10에 별 하나씩', keys: () => Object.keys(D.SKILLS), of: (k) => D.SKILLS[k] },
     secret: { name: '비밀 방', tiers: [1], unit: '발견', per: '하나가 별 하나', keys: () => Object.keys(D.SECRETS), of: (k) => D.SECRETS[k] },
@@ -112,5 +112,55 @@
     walker: '아직 어디론가 출근하는 중이다. 느리지만 멈추지 않는다.', runner: '마지막 버스를 놓친 사람들. 먼저 달려들고 먼저 넘어진다.', crawler: '다리를 잃고도 바닥을 긴다. 구석에 엎드려 기다린다.', spitter: '위산을 멀리 뱉는다. 가까이 붙으면 뒤로 물러난다.', screamer: '비명으로 무리를 부른다. 먼저 잡아야 조용해진다.', bloater: '부푼 배가 터진다. 쓰러뜨린 뒤 두 걸음 물러설 것.', riot: '방패를 놓지 않은 진압대. 뒤가 비어 있다.',
     manager: '손님이 다가오면 물러나며 물건을 던진다. 바코드 불빛은 아래면 뛰고, 위면 가만히 선다.', butcher: '피를 볼수록 빨라진다. 던진 칼은 되돌아온다.', driver: '가만히 서 있는 법이 없다. 끝에서 끝까지 달리며 뒤에 차표를 흘린다.', nurse: '가까이 가면 사라져 등 뒤에 나타난다. 주사기 사이의 틈으로 피한다.', captain: '앞은 방패, 뒤는 사람. 섬광탄이 터질 때는 등을 돌린다.', chorus: '제자리에서 노래한다. 빛나지 않는 자리만 안전하다.',
   };
+  // ───────── 인물 전용 장비: 그 사람만 얻고, 여섯 부위를 모을수록 몸에 밴 일솜씨가 살아난다. as 는 같은 버릇을 가진 공용 장비
+  const own = (T, k, w, name, as, o) => { D[T][k] = Object.assign({ name, who: w, as }, o); D.PERK[k] = D.PERK[as]; };
+  own('HEAD', 'scoot', 'hajun', '배달 헬멧', 'goggles', { st: { hp: 5, spd: 0.02 } }); own('ARMOR', 'courier', 'hajun', '반사 배달복', null, { hp: 15, armor: 0.04 }); own('HANDS', 'halfg', 'hajun', '반손가락 장갑', 'leather', { st: { aspd: 0.04 } }); own('LEGS', 'tights', 'hajun', '러닝 타이츠', 'cargo', { st: { spd: 0.03, bag: 1 } }); own('FEET', 'aircush', 'hajun', '에어 러닝화', 'sneakers', { st: { spd: 0.045 } }); own('CHARM', 'invoice', 'hajun', '송장 뭉치', null, { st: { luck: 0.14 } });
+  own('HEAD', 'rescue', 'soyul', '구조 헬멧', 'gasmask', { st: { hp: 6, crit: 0.015 } }); own('ARMOR', 'medcoat', 'soyul', '구급대 롱코트', null, { hp: 12, armor: 0.055 }); own('HANDS', 'latex', 'soyul', '의료 장갑', 'tactical', { st: { crit: 0.035 } }); own('LEGS', 'resq', 'soyul', '구조대 바지', 'denim', { st: { hp: 13 } }); own('FEET', 'duty', 'soyul', '구급 단화', 'soft', { st: { stam: 8, hush: 0.05 } }); own('CHARM', 'steth', 'soyul', '청진기', null, { st: { cdr: 0.07 } });
+  own('HEAD', 'weld', 'taesik', '용접 마스크', 'hardhat', { st: { armor: 0.03 } }); own('ARMOR', 'plate', 'taesik', '철판 앞치마', null, { hp: 28, armor: 0.03 }); own('HANDS', 'iron', 'taesik', '철근 건틀릿', 'work', { st: { atk: 0.05 } }); own('LEGS', 'chaps', 'taesik', '용접 바지', 'knee', { st: { armor: 0.02, hp: 6 } }); own('FEET', 'steelt', 'taesik', '철심 안전화', 'boots', { st: { hp: 10, armor: 0.01 } }); own('CHARM', 'tape', 'taesik', '줄자', null, { st: { hpPct: 0.07 } });
+  // 전용 장비 3벌 · 6벌
+  D.SET = {
+    hajun: { name: '당일 배송', color: '#2fe0c0', two: { spd: 0.06, gun: 0.1 }, all: { aspd: 0.1, gun: 0.15 }, d2: '이동 +6%, 총 피해 +10%', d6: '공격 속도 +10%, 총 피해 +15%' },
+    soyul: { name: '출동 태세', color: '#ff5a5a', two: { crit: 0.05, leech: 2 }, all: { cdmg: 0.25, leech: 3 }, d2: '치명타 +5%, 처치 회복 +2', d6: '치명 피해 +25%, 처치 회복 +3' },
+    taesik: { name: '현장 소장', color: '#ffa23a', two: { armor: 0.04, fin: 0.1 }, all: { hpPct: 0.12, fin: 0.15 }, d2: '피해 감소 +4%, 마무리 피해 +10%', d6: '체력 +12%, 마무리 피해 +15%' },
+  };
+  // 첫 화면에 보이는 성격: 속도 · 힘 · 맷집 · 거리 (5점)
+  Object.assign(D.CHARS.hajun, { job: '택배 기사', style: '달리며 쏜다', bars: [5, 2, 2, 5], kit: ['scoot', 'courier', 'aircush'], why: '트럭에서 사라진 상자 하나. 받는 사람은 일곱 살 지우다.', go: '배달을 끝내려고' });
+  Object.assign(D.CHARS.soyul, { job: '응급구조사', style: '파고들어 급소를 벤다', bars: [4, 3, 2, 2], kit: ['rescue', 'medcoat', 'latex'], why: '7분이면 간다고 했다. 만삭의 신고자에게 아직 도착하지 못했다.', go: '늦은 출동을 마치려고' });
+  Object.assign(D.CHARS.taesik, { job: '철거 기사', style: '버티고 한 방에 부순다', bars: [2, 5, 5, 1], kit: ['weld', 'plate', 'iron'], why: '북쪽 다리를 끊은 건 나다. 건너편에 누가 있었는지 모른다.', go: '끊은 길을 다시 내려고' });
+  D.CHARS.hajun.base.spd = 1.16; D.CHARS.taesik.base.hp = 126; D.CHARS.taesik.base.spd = 0.92;
+  Object.assign(D.CHARS.hajun.look, { coat: '#1fb5a2', coat2: '#ffd52e', pants: '#23222e', hair: '#2a1c22', scarf: '#ffd52e', back: null, pack: 'box', build: [1, 0.96, 0.92] });
+  Object.assign(D.CHARS.soyul.look, { coat: '#f6f3ee', coat2: '#e4332f', pants: '#1f2a48', hair: '#8a2f24', scarf: '#e4332f', pack: 'medbag', build: [0.96, 0.86, 0.82] });
+  Object.assign(D.CHARS.taesik.look, { coat: '#d9641c', coat2: '#5b636e', pants: '#4a3a2c', skin: '#c98a60', hair: '#3a3230', scarf: '#7a2a1e', pack: 'tank', build: [1.1, 1.24, 1.42], bare: 1 });
+  // ───────── 송신탑까지의 길. x 는 앞으로 간 만큼, y 는 북쪽(-1)과 남쪽(1). 갈림길(sp)에서 고른 것은 끝까지 남는다
+  D.WAY = {
+    home: { x: 0, y: 0, to: ['alley'], name: '은신처' }, alley: { x: 1, y: 0, z: 0, to: ['gas', 'bus', 'stairs'] },
+    gas: { x: 2, y: -1, sp: 1, to: ['mart'] }, bus: { x: 2, y: 0, sp: 1, to: ['mart', 'metro'] }, stairs: { x: 2, y: 1, sp: 1, to: ['metro'] },
+    mart: { x: 3, y: -0.6, z: 1, to: ['roof', 'bridge'] }, metro: { x: 3, y: 0.6, z: 2, to: ['bridge', 'flood'] },
+    roof: { x: 4, y: -1, sp: 1, to: ['hospital'] }, bridge: { x: 4, y: 0, sp: 1, to: ['hospital', 'police'] }, flood: { x: 4, y: 1, sp: 1, to: ['police'] },
+    hospital: { x: 5, y: -0.6, z: 3, to: ['heli', 'van'] }, police: { x: 5, y: 0.6, z: 4, to: ['van', 'truck'] },
+    heli: { x: 6, y: -1, sp: 1, to: ['tower'] }, van: { x: 6, y: 0, sp: 1, to: ['tower'] }, truck: { x: 6, y: 1, sp: 1, to: ['tower'] }, tower: { x: 7, y: 0, z: 5, to: [] },
+  };
+  // 구역 한 줄 소개: 어느 길인지 고를 때 읽는다
+  D.WAYTX = { alley: '모든 길이 시작되는 곳. 첫 부품이 여기 있다', mart: '넓고 물건이 많다. 진열대를 넘어뜨려 싸운다', metro: '어둡고 빠른 적이 많다. 정비차를 피해 발판을 탄다', hospital: '약품이 넉넉하다. 불이 꺼지면 서로 안 보인다', police: '총과 탄약이 있다. 방패 든 적이 앞을 막는다', tower: '마지막 목적지. 모든 길이 여기서 만난다' };
+  const P1 = (label, res, o) => Object.assign({ label, res }, o);
+  D.SPOTS = {
+    gas: { name: '불 꺼진 주유소', text: '기름 냄새가 아직 난다. 사무실 안쪽에서 무언가 유리를 긁고 있다.', pick: [P1('기름을 뺀다', '통 두 개를 채웠다. 불이 필요한 날이 올 것이다.', { items: { molotov: 2 }, mats: { chem: 4 }, st: { burn: 0.06 } }), P1('사무실 문을 연다', '점장의 금고는 열려 있었다. 안에 쓸 만한 것이 있다.', { gear: 2, st: { luck: 0.06 } })], who: { hajun: P1('배달 오토바이를 고친다', '시동이 한 번에 걸렸다. 역시 배달은 두 바퀴다.', { st: { spd: 0.06, bag: 3 } }), soyul: P1('쓰러진 직원을 살핀다', '숨이 붙어 있었다. 그가 구급함 열쇠를 건넸다.', { items: { bandage: 2 }, mats: { meds: 3 }, st: { leech: 1 } }), taesik: P1('용접기에 가스를 채운다', '파란 불꽃이 다시 살아났다.', { st: { atk: 0.05, fin: 0.08 } }) } },
+    bus: { name: '멈춘 스쿨버스', text: '노란 버스가 길을 막고 서 있다. 창문마다 손자국이 있고, 지붕에서는 양쪽 길이 다 보인다.', pick: [P1('지붕에 올라 길을 살핀다', '마트 쪽도 지하철 쪽도 갈 수 있겠다. 위험한 곳을 적어 두었다.', { rr: 2, st: { crit: 0.03 } }), P1('가방을 뒤진다', '도시락과 체육복. 주인은 무사할까.', { mats: { food: 4, water: 4, cloth: 6 } })], who: { hajun: P1('명단에서 지우를 찾는다', '‘오지우, 결석’. 다행히 그날 버스에 없었다.', { tp: 1, st: { luck: 0.05 } }), soyul: P1('남은 아이를 달랜다', '아이가 웃었다. 근처 어른들이 데려가며 약을 나눠 주었다.', { mats: { meds: 4 }, st: { hpPct: 0.05 } }), taesik: P1('버스를 밀어 길을 낸다', '어깨로 밀었다. 버스가 밀렸다.', { st: { hpPct: 0.06, armor: 0.02 } }) } },
+    stairs: { name: '지하상가 계단', text: '셔터가 반쯤 내려온 계단이다. 아래에서 찬 바람과 라디오 소리가 올라온다.', pick: [P1('조용히 내려간다', '발소리를 죽이는 법을 익혔다.', { st: { hush: 0.12, crit: 0.03 } }), P1('셔터를 뜯는다', '요란했지만 고철과 부품이 한 아름이다.', { mats: { scrap: 8, parts: 4 } })], who: { hajun: P1('지름길로 달린다', '상가 배달은 매일 하던 일이다. 뒷문 위치도 안다.', { st: { spd: 0.04, aspd: 0.04 } }), soyul: P1('어둠 속 신음을 따라간다', '다리를 다친 상인을 묶어 주었다. 답례로 칼을 갈아 주었다.', { st: { crit: 0.05, cdmg: 0.1 } }), taesik: P1('기둥을 받쳐 둔다', '무너질 곳은 보면 안다. 먼저 지나간 사람들이 고맙다고 남겨 둔 것이 있다.', { own: 2 }) } },
+    roof: { name: '옥상 텃밭', text: '누군가 옥상에서 상추를 키우고 있다. 물통 옆에 ‘한 줌씩만’이라고 적혀 있다.', pick: [P1('한 줌만 받는다', '오랜만에 신선한 것을 먹었다.', { mats: { food: 5, water: 5 }, st: { hpPct: 0.05 } }), P1('물건과 바꾼다', '주인은 솜씨 좋은 수선공이었다.', { gear: 2, st: { armor: 0.02 } })], who: { hajun: P1('이웃에게 배달해 준다', '옥상 다섯 곳을 돌았다. 주소가 늘었다.', { rr: 1, st: { luck: 0.08, spd: 0.03 } }), soyul: P1('약초를 배운다', '붕대만으로 안 되는 상처가 있다.', { items: { bandage: 2 }, st: { leech: 2 } }), taesik: P1('물탱크를 고친다', '주인이 창고 문을 열어 주었다.', { own: 2 }) } },
+    bridge: { name: '고가도로 검문소', text: '버려진 검문소에서 병원과 경찰서가 모두 내려다보인다. 무전기에서 짧은 신호가 반복된다.', pick: [P1('신호를 받아 적는다', '송신탑의 주파수다. 가까워지고 있다.', { tp: 1, st: { cdr: 0.04 } }), P1('초소를 뒤진다', '군용 상자 하나를 찾았다.', { gear: 3 })], who: { hajun: P1('난간에 기대 쏜다', '스무 발을 쏴서 열여덟 발을 맞혔다.', { mats: { ammo: 16 }, st: { gun: 0.1 } }), soyul: P1('구급차 무전을 켠다', '아직 응답하는 대원이 있었다. 서로 요령을 나눴다.', { st: { aspd: 0.05, leech: 1 } }), taesik: P1('차단벽을 부순다', '세 번 만에 갈라졌다. 자세가 돌아온다.', { st: { fin: 0.14, atk: 0.03 } }) } },
+    flood: { name: '물에 잠긴 통로', text: '허리까지 물이 찼다. 건너편에 파란 비상등이 돌고, 물 밑으로 무언가 지나간다.', pick: [P1('물길을 따라 빠르게', '숨이 찼지만 아무것도 따라오지 못했다.', { st: { stam: 14, spd: 0.03 } }), P1('배전함을 되살린다', '물속의 것들이 떠올랐다. 부품도 건졌다.', { mats: { parts: 7 }, st: { shock: 0.07 } })], who: { hajun: P1('상자를 머리에 이고 건넌다', '물건은 한 방울도 젖지 않았다.', { own: 2 }), soyul: P1('떠내려온 구급 가방을 건진다', '동료의 이름이 적혀 있었다. 이어서 쓰기로 한다.', { own: 2 }), taesik: P1('벽을 뚫어 물을 뺀다', '강 쪽으로 물이 빠졌다. 길이 드러났다.', { st: { hpPct: 0.05, atk: 0.04 } }) } },
+    heli: { name: '구급 헬기장', text: '헬기는 날지 못하지만 무전 장비는 멀쩡하다. 병원 옥상 너머로 송신탑이 보인다.', pick: [P1('조명탄을 챙긴다', '밤이 와도 겁나지 않는다.', { items: { molotov: 3 }, st: { burn: 0.08, atk: 0.03 } }), P1('응급 상자를 연다', '마지막 싸움에 쓸 만큼은 된다.', { items: { bandage: 3 }, mats: { meds: 6 } })], who: { hajun: P1('화물칸을 연다', '수취인 없는 상자. 이번만 내가 받는다.', { gear: 3 }), soyul: P1('조종석에 남은 동료의 자리에 앉는다', '이륙 허가를 불러 보았다. 손이 떨리지 않는다.', { st: { crit: 0.06, hpPct: 0.05 } }), taesik: P1('로터를 떼어 낸다', '이만한 쇳덩이는 드물다.', { own: 3 }) } },
+    van: { name: '라디오 방송차', text: '안테나가 부러진 방송차다. 마이크 옆에 ‘살아 있으면 노래 한 곡’이라고 적혀 있다.', pick: [P1('노래 한 곡을 튼다', '골목마다 창문이 하나씩 열렸다.', { rr: 2, st: { luck: 0.08, cdr: 0.04 } }), P1('장비를 뜯는다', '무전기에 맞는 부품이 잔뜩 나왔다.', { mats: { parts: 10, scrap: 8 } })], who: { hajun: P1('“미배송 1건, 지금 갑니다.”', '답은 없었다. 그래도 속도가 붙었다.', { st: { gun: 0.08, spd: 0.04 } }), soyul: P1('“출동 중입니다. 조금만 버텨요.”', '말하고 나니 정말 그럴 수 있을 것 같았다.', { st: { cdmg: 0.18, leech: 1 } }), taesik: P1('“다리 끊은 사람, 여기 있습니다.”', '숨기지 않기로 했다. 몸이 가벼워졌다.', { st: { hpPct: 0.08, fin: 0.06 } }) } },
+    truck: { name: '무기 수송 트럭', text: '경찰서에서 나가던 트럭이 전봇대에 박혀 있다. 짐칸 자물쇠는 아직 잠겨 있다.', pick: [P1('자물쇠를 부순다', '포장도 뜯지 않은 새것이다.', { gear: 3 }), P1('탄약만 챙긴다', '무거운 것은 두고 간다.', { mats: { ammo: 24 }, st: { gun: 0.05 } })], who: { hajun: P1('송장을 확인한다', '받는 곳, 북쪽 송신탑. 그럼 내가 배달하면 된다.', { mats: { ammo: 12 }, own: 3 }), soyul: P1('운전사의 상처를 본다', '방탄 천을 덧대는 법을 배웠다.', { st: { armor: 0.03, crit: 0.04 } }), taesik: P1('짐칸을 통째로 뜯는다', '문짝 하나는 방패로 쓸 만하다.', { st: { armor: 0.04, atk: 0.04 } }) } },
+  };
+  Object.assign(D.STAT, { gun: '총 피해', fin: '마무리 피해', cdmg: '치명 피해', leech: '처치 회복' });
+  // 고른 길에 따라 달라지는 이야기: 앞 구역을 들르지 않았을 때
+  D.STORY2 = {
+    hajun: { hospital: { no: 'metro', t: '접수대에 상자가 맡겨져 있었다. 받는 사람, 오지우. “아저씨가 먼저 열어 봐도 돼요.” 손바닥만 한 라디오와 쪽지가 들어 있었다. ‘아빠 목소리 듣고 싶을 때 켜.’' }, metro: { no: 'mart', t: '분실물 보관함에 상자가 있었다. 무전기에서 아이 목소리가 났다. “택배 아저씨예요? 저 지우예요. 그거 제 생일 선물이에요.” 보낸 곳은 송신탑 야간 근무실.' } },
+    taesik: { hospital: { no: 'metro', t: '“다리 앞에 섰던 버스, 내가 몰았소. 스물셋 다 걸어서 돌아갔지. 당신이 끊어서 놈들도 못 건너왔고. 이제 우리가 건너야 하는데, 길 낼 줄 아시오?”' } },
+  };
+  // 엔딩에 남는 한 줄: 지나온 길이 어떻게 되었나
+  D.AFTER = { mart: '대형마트에는 매주 장이 선다.', metro: '지하철 선로로 사람들이 오간다.', hospital: '병원 3층에 불이 켜졌다.', police: '경찰서 문이 안에서 열렸다.' };
   if (typeof module !== 'undefined' && module.exports) module.exports = D;
 })(typeof window !== 'undefined' ? window : globalThis);
