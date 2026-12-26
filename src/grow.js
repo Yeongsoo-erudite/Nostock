@@ -2,11 +2,11 @@
 (function (root) {
   const D = typeof module !== 'undefined' && module.exports ? require('./data.js') : root.GD;
   // ───────── 무기 갈래와 숙련
-  D.CLS = { knife: 'blade', machete: 'blade', axe: 'blade', crowbar: 'blunt', bat: 'blunt', hammer: 'blunt', pistol: 'gun', shotgun: 'gun', crossbow: 'gun', nailgun: 'gun' };
+  D.CLS = { knife: 'blade', machete: 'blade', axe: 'blade', crowbar: 'blunt', bat: 'blunt', hammer: 'blunt', pistol: 'gun', shotgun: 'gun', crossbow: 'gun', nailgun: 'gun', glock: 'gun', deagle: 'gun', mp5: 'gun', k1a: 'gun', k2: 'gun', m4: 'gun', ak47: 'gun', benelli: 'gun', k14: 'gun', k3: 'gun', m79: 'gun' };
   D.CLASS = {
     blade: { name: '날붙이', color: '#ff5a72', icon: 'swift', list: '식칼 · 정글도 · 소방도끼', perks: [{ lv: 3, name: '깊은 상처', desc: '때리면 피가 난다. 다섯 겹까지 쌓인다' }, { lv: 6, name: '급소를 안다', desc: '치명타 +8%, 치명 피해 +25%' }, { lv: 10, name: '잔상 베기', desc: '마무리 타격이 40% 세기로 한 번 더 벤다' }] },
     blunt: { name: '둔기', color: '#ffb13d', icon: 'fist', list: '쇠지렛대 · 야구방망이 · 해머', perks: [{ lv: 3, name: '중심 무너뜨리기', desc: '자세를 35% 더 빨리 무너뜨린다' }, { lv: 6, name: '울리는 타격', desc: '마무리 타격이 주변까지 울린다(피해 35%)' }, { lv: 10, name: '무너진 곳을 친다', desc: '비틀거리는 적에게 피해 +25%' }] },
-    gun: { name: '총', color: '#7fd0ff', icon: 'gun', list: '권총 · 산탄총 · 석궁 · 네일건', perks: [{ lv: 3, name: '아껴 쏘기', desc: '20% 확률로 탄약을 쓰지 않는다' }, { lv: 6, name: '꿰뚫는 탄', desc: '총알이 적 하나를 더 뚫는다' }, { lv: 10, name: '조준 사격', desc: '1.2초 쉬었다 쏘는 첫 발은 반드시 치명타, 피해 +60%' }] },
+    gun: { name: '총', color: '#7fd0ff', icon: 'gun', list: '권총 · 소총 · 산탄총 · 저격총', perks: [{ lv: 3, name: '아껴 쏘기', desc: '20% 확률로 탄약을 쓰지 않는다' }, { lv: 6, name: '꿰뚫는 탄', desc: '총알이 적 하나를 더 뚫는다' }, { lv: 10, name: '조준 사격', desc: '1.2초 쉬었다 쏘는 첫 발은 반드시 치명타, 피해 +60%' }] },
   };
   D.MASTER = { max: 10, dmg: 0.03, spec: 1.7, specDmg: 0.08, hit: 1, kill: 7, elite: 24, boss: 70, need: (l) => Math.round(42 * Math.pow(l, 1.25)) };
   Object.assign(D.CHARS.hajun, { spec: 'gun', jobs: ['gunner', 'runner', 'scav'], trait: '총 전문. 마무리 타격으로 탄약을 얻는다', start: { gun: 'pistol', ammo: 14 } });

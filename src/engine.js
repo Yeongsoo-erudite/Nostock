@@ -71,7 +71,7 @@
   E.gearSt = (g) => { const m = E.gearPower(g), st = D[E.SLOTS[g.slot]][g.base].st, o = {}; for (const k in st) o[k] = k === 'hp' ? Math.round(st[k] * m) : k === 'bag' || k === 'stam' ? Math.round(st[k] * Math.sqrt(m)) : st[k] * Math.sqrt(m); return o; };
   E.makeGear = function (p, R, slot, base, rar, il) {
     const table = D[E.SLOTS[slot]];
-    if (!base) { const ks = Object.keys(table); base = ks[(R() * ks.length) | 0]; if (slot === 'melee' && D.CLS[base] !== D.CHARS[p.char].spec && R() < 0.35) { const l = ks.filter((k) => D.CLS[k] === D.CHARS[p.char].spec); if (l.length) base = l[(R() * l.length) | 0]; } } // 전문 무기가 조금 더 자주 나온다
+    if (!base) { const ks = Object.keys(table); if (slot === 'gun') { const l = ks.filter((k) => D.GUN[k].lv <= il + 1); if (l.length) { const hi = l.filter((k) => D.GUN[k].lv >= il - 6); base = R() < 0.6 && hi.length ? hi[(R() * hi.length) | 0] : l[(R() * l.length) | 0]; } } else base = ks[(R() * ks.length) | 0]; if (slot === 'melee' && D.CLS[base] !== D.CHARS[p.char].spec && R() < 0.35) { const l = ks.filter((k) => D.CLS[k] === D.CHARS[p.char].spec); if (l.length) base = l[(R() * l.length) | 0]; } } // 전문 무기가 조금 더 자주 나온다
     const g = { id: p.gid++, slot, base, rar, il: Math.max(1, Math.round(il)), plus: 0, aff: [] };
     const pool = D.AFFIX.slice();
     for (let i = 0; i < (E.small(slot) ? Math.ceil(D.RARITY[rar].aff / 2) : D.RARITY[rar].aff); i++) {
@@ -108,7 +108,7 @@
   E.gearScore = function (g) {
     let s = E.gearPower(g) * 100;
     if (g.slot === 'melee') { const b = D.MELEE[g.base]; s *= (b.dmg * b.spd) / 14; }
-    if (g.slot === 'gun') { const b = D.GUN[g.base]; s *= (b.dmg * b.pellets * 0.8) / 40; }
+    if (g.slot === 'gun') { const b = D.GUN[g.base]; s *= (D.gunHit(b) * 0.8) / (40 * Math.sqrt(Math.max(0.1, b.cd) / 0.42)); }
     return Math.round(s + g.aff.length * 12);
   };
   E.gearOf = (p, slot) => p.gear.find((g) => g.id === p.eq[slot]) || null;
@@ -120,7 +120,7 @@
       aspd: 1, cdmg: 0.6, armor: 0, stam: 100, streg: 1, search: 1, sxp: 1, leech: 0, hush: 0, sneak: 0, counter: 0.3,
       burn: 0, shock: 0, boom: 0, saver: 0, gun: 1, cdr: 0, reach: 1, fin: 1, hpPct: 0, ward: 0, cut: 0, charge: 0, focus: 0, back: 0, skl: 0, bladeD: 0, bluntD: 0, gunD: 0 };
     const add = (st, n) => { for (const k in st) s[k] = (s[k] || 0) + st[k] * n; };
-    for (const c in p.cards) add(D.CARDS[c].st, p.cards[c]);
+    for (const c in p.cards) add(D.CARDS[c].st, E.cardN(p, c));
     for (const j of p.jobs) add(D.JOBS[j].st, 1);
     for (const id in p.tree) if (D.NODE[id] && D.NODE[id].st) add(D.NODE[id].st, p.tree[id]);
     for (const i of p.dexGot) if (D.DEXREW[i] && D.DEXREW[i].st) add(D.DEXREW[i].st, 1);
@@ -142,12 +142,14 @@
   // ───── 스킬 트리. 칸 이름: 몸 f1·s2 …, 스킬 q/e/r + p(위력) c(숙련) s(범위) a·b(갈림길)
   // 장비를 바꿨다고 치고 능력을 센다. 원래 것은 건드리지 않는다
   E.withGear = (p, g) => { const q = Object.assign({}, p); q.eq = Object.assign({}, p.eq, { [g.slot]: g.id }); q.gear = p.gear.includes(g) ? p.gear : p.gear.concat(g); return q; };
-  E.withCard = (p, c, evo) => { const q = Object.assign({}, p); if (evo) q.evos = p.evos.concat(evo); else q.cards = Object.assign({}, p.cards, { [c]: (p.cards[c] || 0) + 1 }); return q; };
+  E.cardN = (p, c) => (p.cards[c] || 0) + ((p.cg && p.cg[c]) || 0);
+  E.withCard = (p, c, evo, gr) => { const q = Object.assign({}, p); if (evo) q.evos = p.evos.concat(evo); else { q.cards = Object.assign({}, p.cards, { [c]: (p.cards[c] || 0) + 1 }); q.cg = Object.assign({}, p.cg || {}, { [c]: ((p.cg && p.cg[c]) || 0) + D.GRADE[gr || 0].b }); } return q; };
+  E.rollGrade = (p, R) => { const s = E.stats(p), up = 1 + p.lv * 0.035 + s.luck * 0.8, w = D.GRADE.map((g, i) => g.w * (i ? Math.pow(up, i * 0.6 + 0.4) : 1)); let r = R() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; } return 0; };
   // 싸움에 쓰는 값 한 장: 이름, 값, 적는 법(n 정수, p 백분율, x 소수)
   E.sheet = function (p) {
     const s = E.stats(p), w = E.gearOf(p, 'melee'), gn = E.gearOf(p, 'gun'), b = w ? D.MELEE[w.base] : { dmg: 0, spd: 1, range: 0 }, o = [];
     const add = (id, name, v, f, k) => o.push({ id, name, v, f: f || 'p', k: k || 1 });
-    add('dmg', '근접 피해', w ? b.dmg * E.gearPower(w) * s.atk * E.armMul(p, s, w) : 0, 'n', 9); add('spd1', '공격 속도', b.spd * s.aspd, 'x', 8); if (gn) { const q = D.GUN[gn.base]; add('gun', '총 피해', q.dmg * q.pellets * E.gearPower(gn) * s.atk * s.gun * E.armMul(p, s, gn), 'n', 5); add('gspd', '총 연사', (1 + (s.aspd - 1) * 0.6) / q.cd, 'x', 4); }
+    add('dmg', '근접 피해', w ? b.dmg * E.gearPower(w) * s.atk * E.armMul(p, s, w) : 0, 'n', 9); add('spd1', '공격 속도', b.spd * s.aspd, 'x', 8); if (gn) { const q = D.GUN[gn.base]; add('gun', '총 피해', D.gunHit(q) * E.gearPower(gn) * s.atk * s.gun * E.armMul(p, s, gn), 'n', 5); add('gspd', '총 연사', (1 + (s.aspd - 1) * 0.6) / q.cd, 'x', 4); }
     add('hp', '체력', s.hp, 'n', 9); add('armor', '피해 감소', s.armor, 'p', 8); add('crit', '치명타', s.crit, 'p', 7); add('cdmg', '치명 피해', s.cdmg, 'p', 5); add('cdr', '재사용 감소', s.cdr, 'p', 6); add('skl', '스킬 피해', 1 + s.skl, 'p', 5); add('leech', '처치 회복', s.leech, 'n', 4); add('burn', '발화', s.burn, 'p', 5); add('shock', '감전', s.shock, 'p', 5); add('boom', '시체 폭발', s.boom, 'p', 5);
     add('spd', '이동 속도', s.spd, 'p', 4); add('reach', '사거리', b.range * s.reach, 'n', 3); add('stam', '기력', s.stam, 'n', 2); add('streg', '기력 회복', s.streg, 'p', 2); add('luck', '행운', s.luck, 'p', 3); add('bag', '가방', s.bag, 'n', 3); add('search', '수색 속도', s.search, 'p', 2); add('hush', '소음 감소', s.hush, 'p', 1); add('counter', '회피 뒤 첫 타', s.counter, 'p', 3); add('fin', '마무리 피해', s.fin, 'p', 4); return o;
   };
@@ -157,7 +159,7 @@
   // 전투력: 주는 피해와 버티는 힘을 곱한 것. 같은 자리의 장비를 견주는 데만 쓴다. 1.10 은 열에 하나쯤 세다는 뜻
   E.power = function (p) {
     const s = E.stats(p), w = E.gearOf(p, 'melee'), gn = E.gearOf(p, 'gun'), b = w ? D.MELEE[w.base] : { dmg: 1, spd: 1 }, has = (k) => Object.values(p.eq).some((id) => id && (p.gear.find((g) => g.id === id) || {}).base === k);
-    const gk = D.CHARS[p.char].spec === 'gun' ? 2.2 : 1; let off = (w ? b.dmg * E.gearPower(w) * E.armMul(p, s, w) : 1) * s.atk * b.spd * s.aspd * (1 + s.crit * s.cdmg) * (1 + 0.55 * s.burn + 0.35 * s.shock + 0.12 * s.boom); off *= 0.68 + 0.32 * (1 + s.skl) / (1 - Math.min(0.5, s.cdr)); if (gn) { const q = D.GUN[gn.base]; off += 0.18 * gk * q.dmg * Math.min(3, q.pellets) * E.gearPower(gn) * E.armMul(p, s, gn) * s.atk * s.gun / Math.max(0.3, q.cd) * 0.6; }
+    const gk = D.CHARS[p.char].spec === 'gun' ? 2.2 : 1; let off = (w ? b.dmg * E.gearPower(w) * E.armMul(p, s, w) : 1) * s.atk * b.spd * s.aspd * (1 + s.crit * s.cdmg) * (1 + 0.55 * s.burn + 0.35 * s.shock + 0.12 * s.boom); off *= 0.68 + 0.32 * (1 + s.skl) / (1 - Math.min(0.5, s.cdr)); if (gn) { const q = D.GUN[gn.base]; off += 0.18 * gk * q.dmg * Math.min(3, q.pellets) * (q.burst || 1) * (q.boom ? 1.4 : 1) * E.gearPower(gn) * E.armMul(p, s, gn) * s.atk * s.gun / Math.max(0.08, q.cd) * 0.6; }
     let ehp = (s.hp / (1 - s.armor)) * (1 + 0.012 * s.leech); let m = 1 + 0.12 * (s.spd - 1) + 0.04 * s.luck + 0.0012 * s.bag + 0.0004 * s.stam + 0.02 * s.streg + 0.03 * s.hush; for (const k in PV) if (has(k)) m *= 1 + PV[k]; for (const k in p.eq) { const g = E.gearOf(p, k); if (g && g.u) m *= 1.12; }
     return off * Math.pow(ehp, 0.9) * m;
   };
@@ -255,12 +257,12 @@
       pool[c] = r > 0 ? 1.7 : 1; // 이미 고른 카드가 더 자주 나와 빌드가 모인다
       if (E.evoHints(p, c).some((h) => h.mate)) pool[c] = C.evoWeight; // 짝이 준비됐으면 마지막 조각이 잘 나온다
     }
-    while (out.length < 3 && Object.keys(pool).length) { const c = wpick(R, pool); delete pool[c]; out.push({ card: c }); }
+    while (out.length < 3 && Object.keys(pool).length) { const c = wpick(R, pool); delete pool[c]; out.push({ card: c, gr: E.rollGrade(p, R) }); }
     return out;
   };
   E.pickCard = function (p, c) {
     if (p.pend <= 0) return;
-    if (c.evo) p.evos.push(c.evo); else p.cards[c.card] = (p.cards[c.card] || 0) + 1;
+    if (c.evo) p.evos.push(c.evo); else { p.cards[c.card] = (p.cards[c.card] || 0) + 1; if (c.gr) { if (!p.cg) p.cg = {}; p.cg[c.card] = (p.cg[c.card] || 0) + D.GRADE[c.gr].b; } }
     p.pend--;
   };
   // 되돌리기: 카드 전부를 다시 고른다
@@ -268,7 +270,7 @@
   E.respec = function (p, jobsToo) {
     const c = E.respecCost(p); if (!E.canPay(p, c)) return false; E.pay(p, c);
     let n = p.evos.length; for (const k in p.cards) n += p.cards[k];
-    p.cards = {}; p.evos = []; p.pend += n; if (jobsToo) { p.jobs = []; p.minor = null; } return true;
+    p.cards = {}; p.cg = {}; p.evos = []; p.pend += n; if (jobsToo) { p.jobs = []; p.minor = null; } return true;
   };
   E.canPay = (p, c) => { for (const k in c) if ((p.mats[k] || 0) < c[k]) return false; return true; };
   E.pay = (p, c) => { for (const k in c) p.mats[k] -= c[k]; };
@@ -691,6 +693,7 @@
       if (p.flurry) { const f = p.flurry; f.t -= dt; if (f.t <= 0) { f.t = 0.085; f.n--; let tot = 0; for (const e of this.foes) if (!e.dead && !e.charm) { const dx = (e.x - p.x) * p.dir; if (dx > -20 && dx < 105 + e.w / 2 && Math.abs(e.y - p.y) < 80) tot += this.hitFoe(e, f.dmg, { kx: p.dir * 20, poise: 12, src: 'skill' }) || 0; } this.heal(tot * f.leech, true); this.emit('swing', { x: p.x, y: p.y, d: p.dir, c: 1 + (f.n % 3), fast: true }); if (f.n <= 0) p.flurry = null; } }
       if (p.blink) { const b = p.blink; b.t -= dt; p.inv = Math.max(p.inv, 0.2); if (b.t <= 0) { b.t = 0.11; b.n--; const c = this.foes.filter((e) => this.canAim(e) && Math.abs(e.x - p.x) < 430); if (c.length) { const e = c[(this.R() * c.length) | 0]; this.emit('blink', { x: p.x, y: p.y, x2: e.x, y2: e.y }); p.dir = this.R() < 0.5 ? 1 : -1; p.x = clamp(e.x - p.dir * 34, this.gate ? this.arena + 10 : 14, this.len - 14); p.y = e.y; p.vy = 0; this.hitFoe(e, b.dmg, { kx: 0, poise: 20, src: 'skill' }); } else b.n = 0; if (b.n <= 0) p.blink = null; } }
       // 총
+      if (p.bst) { const b = p.bst; b.t -= dt; if (!this.gun || p.dodgeT > 0 || p.use > 0) p.bst = null; else if (b.t <= 0) { b.t += b.g.gap; this.fireGun(b.g, b.dmg, b.cost, b.calm); if (--b.n <= 0) p.bst = null; } }
       if ((inp.gun || B.gun > 0) && this.gun && p.gunCd <= 0 && p.dodgeT <= 0 && p.use <= 0 && !p.flurry) { B.gun = 0; this.shoot(); }
       // 스킬
       SK.forEach((k, i) => { if (B[k] > 0 && this.castSkill(i) !== false) B[k] = 0; });
@@ -738,15 +741,20 @@
     heal(n, quiet) { if (n <= 0) return; const p = this.pl; if (p.sick > 0) n *= 0.5; if (this.T.lvk) n *= 0.7; const h = Math.min(n, this.cap() - p.hp); if (h <= 0) return; p.hp += h; if (!quiet || h > 4) this.emit('heal', { x: p.x, y: p.y, n: Math.round(h) }); }
     shoot() {
       const p = this.pl, g = D.GUN[this.gun.base]; const m = this.p.mats;
-      const free = (this.st.charge && p.chg >= 3) || (this.ml.gun >= 3 && this.R() < 0.2); if (m.ammo <= 0 && !free) { if (!p.dry) { this.emit('dry'); p.dry = true; } p.gunCd = 0.4; return; } p.dry = false;
-      const cost = { on: false }, low = this.uq.laststock && m.ammo < 5 ? 1.8 : 1; const calm = this.ml.gun >= 10 && this.t - (p.shotAt || -9) > 1.2, load = p.load > 0 ? p.loadK : 1; p.shotAt = this.t; if (p.load > 0) p.load--; const full = this.st.charge && p.chg >= 3; if (free) { if (full) p.chg = 0; } else { p.gunN++; if (p.gunN % (g.ammoEvery || 1) === 0) { m.ammo--; cost.on = true; } }
-      p.gunCd = g.cd / (1 + (this.st.aspd - 1) * 0.6); p.shootT = 0.18; p.search = null;
-      // 가까운 적을 향해 자동 조준
-      let ang = 0, bd = g.reach ? g.reach + 60 : 520, tgt = null;
-      for (const e of this.foes) { if (!this.canAim(e) || e.st === 'lurk') continue; const dx = (e.x - p.x) * p.dir; if (dx > 0 && dx < bd && Math.abs(e.y - p.y) < 170) { bd = dx; tgt = e; } }
-      if (tgt) ang = clamp(Math.atan2(tgt.y - tgt.h * 0.6 - (p.y - 42), Math.abs(tgt.x - p.x)), -0.75, 0.75);
+      const need = g.cost || 1, free = (this.st.charge && p.chg >= 3) || (this.ml.gun >= 3 && this.R() < 0.2); if (m.ammo <= 0 && !free) { if (!p.dry) { this.emit('dry'); p.dry = true; } p.gunCd = 0.4; return; } p.dry = false;
+      const cost = { on: false }, low = this.uq.laststock && m.ammo < 5 ? 1.8 : 1; const gap = this.t - (p.shotAt || -9), calm = this.ml.gun >= 10 && gap > 1.2, load = p.load > 0 ? p.loadK : 1; p.heat = Math.max(0, (p.heat || 0) - gap * 2.4); p.spin = gap < 0.4 ? Math.min(1, (p.spin || 0) + (g.spin ? 0.05 : 0)) : 0; p.shotAt = this.t; if (p.load > 0) p.load--; const full = this.st.charge && p.chg >= 3; if (free) { if (full) p.chg = 0; } else { p.gunN++; if (p.gunN % (g.burst ? 1 : g.ammoEvery || 1) === 0) { m.ammo = Math.max(0, m.ammo - need); cost.on = true; } }
+      p.gunCd = (g.cd * (1 - (g.spin || 0) * p.spin)) / (1 + (this.st.aspd - 1) * 0.6); p.search = null;
       const dmg = g.dmg * E.gearPower(this.gun) * (this.st.atk + this.buff('atk')) * this.st.gun * this.kg * low * load * (calm ? 1.6 : 1) * (p.aimed ? 1 + this.tw.m : 1) * (full ? 1 + D.CARD_VAL.charge(this.st.charge) / 100 : 1);
-      for (let i = 0; i < g.pellets; i++) { const a = ang + (this.R() - 0.5) * 2 * g.spread; this.shots.push({ x: p.x + p.dir * 22, y: p.y - 42, vx: Math.cos(a) * 980 * p.dir, vy: Math.sin(a) * 980, life: (g.reach || 560) / 980, dmg, own: 1, kind: g.look === 'crossbow' ? 'bolt' : 'bullet', pierce: (g.pierce || 0) + (this.ml.gun >= 6 ? 1 : 0), hit: new Set(), r: 5, cost, crit: calm, gx: 1 / g.pellets }); if (this.tw.id === 'dual') this.shots.push({ x: p.x + p.dir * 10, y: p.y - 34, vx: Math.cos(a + 0.05) * 980 * p.dir, vy: Math.sin(a + 0.05) * 980, life: (g.reach || 560) / 980, dmg: dmg * this.tw.m, own: 1, kind: g.look === 'crossbow' ? 'bolt' : 'bullet', pierce: 0, hit: new Set(), r: 5, gx: 0 }); } p.aimed = false;
+      p.aimed = false; this.fireGun(g, dmg, cost, calm); if (g.burst) p.bst = { n: g.burst - 1, t: g.gap, g, dmg, cost, calm };
+    }
+    // 한 번 격발: 가까운 적을 향해 자동 조준하고, 총마다 다른 탄을 낸다
+    fireGun(g, dmg, cost, calm) {
+      const p = this.pl; p.shootT = 0.18; let ang = 0, bd = g.reach ? g.reach + 60 : 520, tgt = null;
+      for (const e of this.foes) { if (!this.canAim(e) || e.st === 'lurk') continue; const dx = (e.x - p.x) * p.dir; if (dx > 0 && dx < bd && Math.abs(e.y - p.y) < 170) { bd = dx; tgt = e; } }
+      if (tgt) ang = clamp(Math.atan2(tgt.y - tgt.h * 0.6 - (p.y - 48), Math.abs(tgt.x - p.x)), -0.75, 0.75);
+      const sp = g.spread + (p.heat || 0) * 0.12; p.heat = Math.min(1.6, (p.heat || 0) + (g.heat || 0)); const kind = g.boom ? 'nade' : g.look === 'crossbow' ? 'bolt' : 'bullet', life = (g.reach || 560) / 980, pierce = (g.pierce || 0) + (this.ml.gun >= 6 && !g.boom ? 1 : 0);
+      if (g.boom) { const dist = tgt ? Math.max(60, Math.abs(tgt.x - p.x)) : 260, T = Math.max(0.3, dist / 620), ty = tgt ? tgt.y - tgt.h * 0.4 : -10; this.shots.push({ x: p.x + p.dir * 22, y: p.y - 48, vx: (dist / T) * p.dir, vy: (ty - (p.y - 48) - 0.5 * 900 * T * T) / T, ty: p.y, g: 900, life: 2.5, dmg, own: 1, kind, boom: g.boom, hit: new Set(), r: 7, cost }); }
+      else for (let i = 0; i < g.pellets; i++) { const a = ang + (this.R() - 0.5) * 2 * sp - (p.heat || 0) * 0.02; this.shots.push({ x: p.x + p.dir * 22, y: p.y - 48, vx: Math.cos(a) * 980 * p.dir, vy: Math.sin(a) * 980, life, dmg, own: 1, kind, gun: g.look, kb: g.kb || 1, poise: g.poise, pierce, hit: new Set(), r: 5, cost, crit: calm, gx: 1 / g.pellets }); if (this.tw.id === 'dual') this.shots.push({ x: p.x + p.dir * 10, y: p.y - 40, vx: Math.cos(a + 0.05) * 980 * p.dir, vy: Math.sin(a + 0.05) * 980, life, dmg: dmg * this.tw.m, own: 1, kind, pierce: 0, hit: new Set(), r: 5, gx: 0 }); }
       this.emit('shot', { x: p.x + p.dir * 26, y: p.y - 42, d: p.dir, look: g.look }); this.noise(p.x, g.noise);
     }
     // ───── 피해 처리
@@ -1049,9 +1057,10 @@
         const d = s.own ? dt : sdt; s.life -= d; if (s.g) s.vy += s.g * d; s.x += s.vx * d; s.y += s.vy * d;
         if (s.own) {
           if (s.kind === 'molotov') { let hit = s.y >= 0, gy = null; for (const e of this.foes) if (!e.dead && !e.charm && Math.abs(e.x - s.x) < e.w / 2 + 8 && s.y > e.y - e.h && s.y < e.y) { hit = true; gy = this.floorAt(e.x, e.y); } for (const q of this.plats) if (s.vy > 0 && !(q.y < s.ty - 10) && s.x > q.x && s.x < q.x + q.w && Math.abs(s.y - q.y) < 10) hit = true; if (hit) { s.life = 0; this.blast(s.x, s.y, 80, s.dmg * 1.1 + 14, { src: 'echo' }); this.clouds.push({ x: s.x, y: gy === null ? this.floorAt(s.x, s.y) : gy, r: 80, t: 4.5, dmg: s.dmg * 0.5 + 6, own: 1, fire: true, color: '#ff8a3a', tick: 0 }); this.emit('boom', { x: s.x, y: s.y, r: 80, fire: 1 }); this.noise(s.x, 260); } continue; }
+          if (s.kind === 'nade') { const hit = s.y >= -4 || this.plats.some((q) => s.vy > 0 && !(q.y < s.ty - 10) && s.x > q.x && s.x < q.x + q.w && Math.abs(s.y - q.y) < 12) || this.foes.some((f) => !f.dead && !f.charm && Math.abs(f.x - s.x) < f.w / 2 + 8 && s.y > f.y - f.h && s.y < f.y + 6); if (hit) { s.life = 0; this.blast(s.x, s.y, s.boom, s.dmg, { src: 'shot' }); this.emit('boom', { x: s.x, y: s.y, r: s.boom }); this.noise(s.x, 500); } continue; }
           if (s.kind === 'flask') { if (s.y >= 0 || this.plats.some((q) => s.vy > 0 && !(q.y < s.ty - 10) && s.x > q.x && s.x < q.x + q.w && Math.abs(s.y - q.y) < 10) || this.foes.some((e) => !e.dead && Math.abs(e.x - s.x) < e.w / 2 + 8 && s.y > e.y - e.h && s.y < e.y)) { s.life = 0; this.clouds.push({ x: s.x, y: this.floorAt(s.x, s.y), r: s.cr, t: s.dur, dmg: s.dmg, own: 1, color: s.color, tick: 0 }); this.emit('splash', { x: s.x, y: s.y, color: s.color }); } continue; }
           if (s.kind !== 'wave') this.hitProps((q) => Math.abs(q.x - s.x) < q.w / 2 && s.y > -q.h && s.y < 0 && !s.pr && (s.pr = 1), sign(s.vx));
-          for (const e of this.foes) if (!e.dead && !e.charm && !(s.hit && s.hit.has(e.id)) && Math.abs(e.x - s.x) < e.w / 2 + s.r + 4 && s.y > e.y - e.h - 6 && s.y < e.y + 8) { if (s.hit) s.hit.add(e.id); if (this.uq.onemore && s.cost && s.cost.on && this.isOpen(e)) { s.cost.on = false; this.p.mats.ammo++; } this.hitFoe(e, s.dmg, { kx: sign(s.vx) * 90, poise: 9, src: s.src || (s.kind === 'wave' ? 'echo' : 'shot'), crit: s.crit, gx: s.gx }); if (!s.src && s.kind !== 'wave') this.ricochet(e, s); if (!(s.pierce-- > 0)) { s.life = 0; break; } }
+          for (const e of this.foes) if (!e.dead && !e.charm && !(s.hit && s.hit.has(e.id)) && Math.abs(e.x - s.x) < e.w / 2 + s.r + 4 && s.y > e.y - e.h - 6 && s.y < e.y + 8) { if (s.hit) s.hit.add(e.id); if (this.uq.onemore && s.cost && s.cost.on && this.isOpen(e)) { s.cost.on = false; this.p.mats.ammo++; } this.hitFoe(e, s.dmg, { kx: sign(s.vx) * 90 * (s.kb || 1), poise: s.poise || 9, src: s.src || (s.kind === 'wave' ? 'echo' : 'shot'), crit: s.crit, gx: s.gx }); if (!s.src && s.kind !== 'wave') this.ricochet(e, s); if (!(s.pierce-- > 0)) { s.life = 0; break; } }
         } else {
           if (!s.past && Math.abs(p.x - s.x) < 14 + s.r && s.y > p.y - PH && s.y < p.y + (s.kind === 'wave' ? 6 : 10)) { if (this.hurt(s.dmg, s.x - s.vx, s.src)) { s.life = 0; if (s.by) s.by.did = true; } }
           if (s.kind !== 'wave' && s.y >= 0) { s.life = 0; if (s.kind === 'acid') { this.clouds.push({ x: s.x, y: 0, r: 34, t: 2.4, dmg: s.dmg * 0.45, own: 0, color: '#b9e04a', tick: 0.4, src: s.src }); this.emit('splash', { x: s.x, y: 0, color: '#b9e04a' }); } }

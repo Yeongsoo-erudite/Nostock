@@ -33,12 +33,25 @@
     hammer: { name: '해머', dmg: 23, spd: 0.6, range: 56, poise: 30, wt: 1.6, cut: 0, kb: 1.55, look: 'hammer' },
     machete: { name: '정글도', dmg: 15, spd: 1.08, range: 56, poise: 9, wt: 0.95, cut: 1, kb: 0.65, look: 'machete' },
   };
+  // 실제 총기. lv: 이 레벨 이상 물건부터 나온다 · mode: 쏘는 방식 · burst 점사 · heat 연사할수록 벌어짐 · kb 밀어냄 · boom 폭발
   D.GUN = {
-    pistol: { name: '권총', dmg: 26, cd: 0.42, pellets: 1, spread: 0.02, noise: 420, look: 'pistol' },
-    shotgun: { name: '산탄총', dmg: 15, cd: 0.95, pellets: 6, spread: 0.2, noise: 620, reach: 280, look: 'shotgun' },
-    crossbow: { name: '석궁', dmg: 52, cd: 1.05, pellets: 1, spread: 0, pierce: 2, noise: 60, look: 'crossbow' },
-    nailgun: { name: '네일건', dmg: 11, cd: 0.14, pellets: 1, spread: 0.06, noise: 160, ammoEvery: 3, look: 'nailgun' },
+    pistol: { name: 'K5', cls: '권총', cal: '9mm', mode: '단발', tip: '반동이 작고 다루기 쉽다', dmg: 26, cd: 0.42, pellets: 1, spread: 0.02, noise: 420, look: 'pistol', lv: 1, mz: 0.8, kick: 3 },
+    glock: { name: '글록 17', cls: '권총', cal: '9mm', mode: '속사', tip: '누르는 만큼 빨리 나간다', dmg: 17, cd: 0.22, pellets: 1, spread: 0.04, noise: 380, ammoEvery: 2, look: 'glock', lv: 1, mz: 0.7, kick: 2.4 },
+    deagle: { name: '데저트 이글', cls: '권총', cal: '.50 AE', mode: '강한 단발', tip: '한 발이 무겁다. 맞은 적이 밀려난다', dmg: 62, cd: 0.74, pellets: 1, spread: 0.02, noise: 620, pierce: 1, kb: 3.2, poise: 30, look: 'deagle', lv: 6, mz: 1.3, kick: 8 },
+    mp5: { name: 'MP5', cls: '기관단총', cal: '9mm', mode: '연사', tip: '반동 없이 흩뿌린다. 가까울수록 좋다', dmg: 8.5, cd: 0.095, pellets: 1, spread: 0.05, heat: 0.05, noise: 300, ammoEvery: 4, auto: 1, reach: 420, look: 'mp5', long: 1, lv: 2, mz: 0.6, kick: 1.2 },
+    k1a: { name: 'K1A', cls: '기관단총', cal: '5.56mm', mode: '연사', tip: '짧고 빠르다. 쏘면서 물러나기 좋다', dmg: 11, cd: 0.115, pellets: 1, spread: 0.06, heat: 0.07, noise: 420, ammoEvery: 3, auto: 1, look: 'k1a', long: 1, lv: 4, mz: 0.85, kick: 1.8 },
+    k2: { name: 'K2 소총', cls: '돌격소총', cal: '5.56mm', mode: '3점사', tip: '한 번에 세 발. 멀리서도 모인다', dmg: 18, cd: 0.56, pellets: 1, burst: 3, gap: 0.065, spread: 0.014, noise: 520, ammoEvery: 3, reach: 640, look: 'k2', long: 1, lv: 5, mz: 1, kick: 2.6 },
+    m4: { name: 'M4A1', cls: '돌격소총', cal: '5.56mm', mode: '연사', tip: '고르게 모여 맞는 연사', dmg: 12, cd: 0.125, pellets: 1, spread: 0.02, heat: 0.035, noise: 500, ammoEvery: 3, auto: 1, reach: 620, look: 'm4', long: 1, lv: 8, mz: 0.9, kick: 1.7 },
+    ak47: { name: 'AK-47', cls: '돌격소총', cal: '7.62mm', mode: '강한 연사', tip: '세지만 오래 쏘면 튄다. 끊어 쏘자', dmg: 19, cd: 0.16, pellets: 1, spread: 0.03, heat: 0.12, noise: 600, ammoEvery: 2, auto: 1, pierce: 1, kb: 1.6, look: 'ak47', long: 1, lv: 9, mz: 1.15, kick: 3.4 },
+    shotgun: { name: '레밍턴 870', cls: '산탄총', cal: '12게이지', mode: '펌프', tip: '가까이서 여섯 알을 한꺼번에', dmg: 15, cd: 0.95, pellets: 6, spread: 0.2, noise: 620, reach: 280, kb: 2.4, look: 'shotgun', long: 1, lv: 1, mz: 1.35, kick: 9 },
+    benelli: { name: '베넬리 M4', cls: '산탄총', cal: '12게이지', mode: '자동 산탄', tip: '펌프질 없이 연달아 쏜다', dmg: 10, cd: 0.54, pellets: 6, spread: 0.24, noise: 600, reach: 250, kb: 1.8, look: 'benelli', long: 1, lv: 10, mz: 1.25, kick: 7 },
+    k14: { name: 'K14', cls: '저격소총', cal: '7.62mm', mode: '저격', tip: '화면 끝까지 줄지은 적을 꿰뚫는다', dmg: 140, cd: 1.5, pellets: 1, spread: 0, pierce: 6, cost: 2, noise: 760, reach: 900, kb: 3, poise: 40, look: 'k14', long: 1, lv: 11, mz: 1.5, kick: 11 },
+    k3: { name: 'K3', cls: '경기관총', cal: '5.56mm', mode: '제압 사격', tip: '오래 쏠수록 빨라진다', dmg: 9.5, cd: 0.125, pellets: 1, spread: 0.055, heat: 0.02, spin: 0.45, noise: 640, ammoEvery: 4, auto: 1, reach: 600, look: 'k3', long: 1, lv: 12, mz: 1.05, kick: 2 },
+    m79: { name: 'M79', cls: '유탄발사기', cal: '40mm', mode: '폭발', tip: '포물선으로 날아가 터진다', dmg: 88, cd: 1.7, pellets: 1, spread: 0, boom: 92, cost: 3, noise: 800, reach: 460, look: 'm79', long: 1, lv: 13, mz: 1, kick: 8 },
+    crossbow: { name: '석궁', cls: '석궁', cal: '볼트', mode: '조용한 관통', tip: '소리가 거의 없다. 두 명을 꿰뚫는다', dmg: 52, cd: 1.05, pellets: 1, spread: 0, pierce: 2, noise: 60, look: 'crossbow', long: 1, lv: 1, mz: 0, kick: 3 },
+    nailgun: { name: '네일건', cls: '공구', cal: '못', mode: '연사', tip: '조용하고 못이 싸다', dmg: 11, cd: 0.14, pellets: 1, spread: 0.06, noise: 160, ammoEvery: 3, auto: 1, look: 'nailgun', lv: 1, mz: 0.5, kick: 1.4 },
   };
+  D.gunHit = (q) => q.dmg * q.pellets * (q.burst || 1) * (q.boom ? 1.3 : 1);
   D.ARMOR = {
     jacket: { name: '작업 재킷', hp: 16, armor: 0.03 },
     vest: { name: '방검 조끼', hp: 8, armor: 0.08 },
@@ -107,6 +120,9 @@
   };
   // 두 카드를 각각 need 단계까지 올리면 등장하는 진화
   // 단계에 따라 달라지는 값 (n: 고른 뒤 단계)
+  D.GRADE = [{ name: '일반', color: '#c9c2d2', b: 0, w: 58 }, { name: '희귀', color: '#5fb4ff', b: 0.5, w: 27 }, { name: '영웅', color: '#c98bff', b: 1, w: 11 }, { name: '전설', color: '#ffb13d', b: 2, w: 4 }];
+  // 갈래와 하는 일(수치 없이). 수치는 등급에 따라 달라 화면에서 계산해 보여 준다
+  D.CARDK = { heavy: ['공격'], quick: ['공격'], vital: ['공격'], cruel: ['공격'], tough: ['생존'], thick: ['방어', '6초 동안 안 맞으면 보호막이 생긴다'], light: ['기동', '회피하면서 공격하면 달려가며 벤다'], breath: ['기동'], rummage: ['탐색'], lucky: ['탐색', '좋은 물건이 더 잘 나온다'], pack: ['탐색'], feast: ['생존', '쓰러뜨릴 때마다 회복한다'], hush: ['기동', '발소리가 작아지고 기습이 세진다'], counter: ['공격', '회피 직후 첫 타격이 세진다'], flame: ['원소', '때리면 불이 붙는다'], volt: ['원소', '때리면 번개가 옮겨 간다'], boom: ['원소', '쓰러진 적이 터진다'], saver: ['사격', '세 번 때리면 다음 한 발은 공짜로 세게 나간다'], focus: ['기술', '스킬로 처치하거나 빈틈을 맞히면 스킬이 빨리 돌아온다'], wide: ['공격', '세 번째 타격이 등 뒤까지 벤다'] };
   D.CARD_VAL = { ward: (n) => 2 + n, cut: (n) => 70 + 40 * n, charge: (n) => 60 + 70 * n, focus: (n) => 1 + n, boom: (n) => 25 * n };
   D.cardDesc = (c, n) => D.CARDS[c].desc.replace('{w}', D.CARD_VAL.ward(n)).replace('{c}', D.CARD_VAL.cut(n)).replace('{s}', D.CARD_VAL.charge(n)).replace('{f}', D.CARD_VAL.focus(n)).replace('{b}', D.CARD_VAL.boom(n));
   D.EVOS = {

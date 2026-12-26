@@ -7,6 +7,7 @@ KEYS({"mute"}),
 KEYS({"guard", "haste", "drain", "chain", "refund", "burn", "echo"}),
 KEYS({"till", "markdown", "hook", "chop", "train", "transfer", "lights", "drip", "wall", "gas", "voices"}),
 KEYS({"knife", "machete", "axe", "crowbar", "bat", "hammer"}),
+KEYS({"pistol", "glock", "deagle", "mp5", "k1a", "k2", "m4", "ak47", "shotgun", "benelli", "k14", "k3", "m79", "nailgun"}),
 KEYS({"radio", "downed", "rose", "wound", "steps", "chaser", "saved", "fork", "forkHit", "perk", "hitSoft", "blocked", "after", "cog", "deal", "pass", "sig", "voice", "tillBreak", "boxFall", "hook", "gasPop", "ivBreak", "vanish", "sick", "swing", "hit", "wallHit", "last", "kill", "hurt", "jump", "land", "dodge", "perfect", "alert", "search", "loot", "mat", "gearDrop", "gear", "job", "part", "ending", "level", "shot", "tshot", "boom", "slam", "zap", "thunder", "pillar", "snipe", "aim", "wispPop", "summoned", "grab", "hexed", "trick", "flashPop", "beamHit", "horn", "fade", "dex", "sklv", "heal", "scream", "boss", "rage", "tele", "skill", "bossDown", "open", "dusk", "swap", "tired", "evo", "night", "ult", "chain", "halo", "ward", "wardHit", "charged", "focus", "held", "cut", "deny", "carAlarm", "tilt", "wobble", "rackDown", "cartWarn", "cartGo", "flicker", "lightsOff", "lightsOn", "wire", "windWarn", "gust", "fixed", "event", "broken", "armory", "dry", "ui"})
 }
 _M.ac = nil
@@ -297,12 +298,25 @@ return forEach(ARR({[0] = 0, 4, 7, (12)}, 4), function(n, i)
 return _M.T_((392 * Mpow(2, (n / 12))), (392 * Mpow(2, (n / 12))), 0.35, 0.2, "triangle", (i * 0.08))
 end)
 end, shot = function(e)
+local q
 if T(e.soft) then
 do
 return _M.N(1700, 0.6, 0.07, 0.34, "lowpass", 300)
 end
 end
-_M.N(((e.look == "crossbow") and 2400 or 1500), 0.5, ((e.look == "shotgun") and 0.3 or 0.14), ((e.look == "crossbow") and 0.2 or 0.75), "lowpass", 200)
+if (e.look == "crossbow") then
+_M.N(2400, 0.5, 0.14, 0.2, "lowpass", 200)
+do return end
+end
+do
+local _t12 = (OBJ({pistol = ARR({[0] = 1500, 0.14, 0.7, (150)}, 4), glock = ARR({[0] = 1900, 0.1, 0.55, (180)}, 4), deagle = ARR({[0] = 1000, 0.3, 0.95, (90)}, 4), mp5 = ARR({[0] = 2300, 0.07, 0.42, (220)}, 4), k1a = ARR({[0] = 2000, 0.09, 0.55, (170)}, 4), k2 = ARR({[0] = 1750, 0.12, 0.7, (140)}, 4), m4 = ARR({[0] = 1950, 0.1, 0.6, (160)}, 4), ak47 = ARR({[0] = 1250, 0.15, 0.85, (110)}, 4), shotgun = ARR({[0] = 1300, 0.32, 0.85, (90)}, 4), benelli = ARR({[0] = 1450, 0.24, 0.8, (100)}, 4), k14 = ARR({[0] = 1100, 0.55, 1, (70)}, 4), k3 = ARR({[0] = 1650, 0.1, 0.65, (130)}, 4), m79 = ARR({[0] = 420, 0.2, 0.8, (80)}, 4), nailgun = ARR({[0] = 2600, 0.05, 0.35, (260)}, 4)}, _K[5]))[e.look]
+if not T(_t12) then
+_t12 = ARR({[0] = 1500, 0.14, 0.7, (150)}, 4)
+end
+q = _t12
+end
+_M.N(q[0], 0.5, q[1], q[2], "lowpass", 180)
+_M.T_(q[3], (q[3] * 0.4), (q[1] * 0.8), (q[2] * 0.5))
 end, tshot = function()
 return _M.N(1800, 0.8, 0.05, 0.18)
 end, boom = function()
@@ -511,18 +525,18 @@ end, dry = function()
 return _M.T_(1200, 900, 0.04, 0.12, "square")
 end, ui = function()
 return _M.T_(520, 640, 0.05, 0.1, "triangle")
-end}, _K[5])
+end}, _K[6])
 _M.A.play = function(t, e)
 if (T(_M.A.mute) or (not T(_M.S_[t]))) then
 do return end
 end
 root.SYN.begin()
 do
-local _t12 = e
-if not T(_t12) then
-_t12 = OBJ({}, nil)
+local _t13 = e
+if not T(_t13) then
+_t13 = OBJ({}, nil)
 end
-_M.S_[t](_t12)
+_M.S_[t](_t13)
 end
 root.SYN.play(t)
 end

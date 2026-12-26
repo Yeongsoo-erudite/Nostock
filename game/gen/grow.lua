@@ -3,7 +3,7 @@ require('js')
 local root = ROOT
 local _M = {}
 local _K = {
-KEYS({"knife", "machete", "axe", "crowbar", "bat", "hammer", "pistol", "shotgun", "crossbow", "nailgun"}),
+KEYS({"knife", "machete", "axe", "crowbar", "bat", "hammer", "pistol", "shotgun", "crossbow", "nailgun", "glock", "deagle", "mp5", "k1a", "k2", "m4", "ak47", "benelli", "k14", "k3", "m79"}),
 KEYS({"lv", "name", "desc"}),
 KEYS({"name", "color", "icon", "list", "perks"}),
 KEYS({"blade", "blunt", "gun"}),
@@ -100,8 +100,8 @@ _t1 = root.GD
 end
 _M.D = _t1
 end
-_M.D.CLS = OBJ({knife = "blade", machete = "blade", axe = "blade", crowbar = "blunt", bat = "blunt", hammer = "blunt", pistol = "gun", shotgun = "gun", crossbow = "gun", nailgun = "gun"}, _K[1])
-_M.D.CLASS = OBJ({blade = OBJ({name = "날붙이", color = "#ff5a72", icon = "swift", list = "식칼 · 정글도 · 소방도끼", perks = ARR({[0] = OBJ({lv = 3, name = "깊은 상처", desc = "때리면 피가 난다. 다섯 겹까지 쌓인다"}, _K[2]), OBJ({lv = 6, name = "급소를 안다", desc = "치명타 +8%, 치명 피해 +25%"}, _K[2]), (OBJ({lv = 10, name = "잔상 베기", desc = "마무리 타격이 40% 세기로 한 번 더 벤다"}, _K[2]))}, 3)}, _K[3]), blunt = OBJ({name = "둔기", color = "#ffb13d", icon = "fist", list = "쇠지렛대 · 야구방망이 · 해머", perks = ARR({[0] = OBJ({lv = 3, name = "중심 무너뜨리기", desc = "자세를 35% 더 빨리 무너뜨린다"}, _K[2]), OBJ({lv = 6, name = "울리는 타격", desc = "마무리 타격이 주변까지 울린다(피해 35%)"}, _K[2]), (OBJ({lv = 10, name = "무너진 곳을 친다", desc = "비틀거리는 적에게 피해 +25%"}, _K[2]))}, 3)}, _K[3]), gun = OBJ({name = "총", color = "#7fd0ff", icon = "gun", list = "권총 · 산탄총 · 석궁 · 네일건", perks = ARR({[0] = OBJ({lv = 3, name = "아껴 쏘기", desc = "20% 확률로 탄약을 쓰지 않는다"}, _K[2]), OBJ({lv = 6, name = "꿰뚫는 탄", desc = "총알이 적 하나를 더 뚫는다"}, _K[2]), (OBJ({lv = 10, name = "조준 사격", desc = "1.2초 쉬었다 쏘는 첫 발은 반드시 치명타, 피해 +60%"}, _K[2]))}, 3)}, _K[3])}, _K[4])
+_M.D.CLS = OBJ({knife = "blade", machete = "blade", axe = "blade", crowbar = "blunt", bat = "blunt", hammer = "blunt", pistol = "gun", shotgun = "gun", crossbow = "gun", nailgun = "gun", glock = "gun", deagle = "gun", mp5 = "gun", k1a = "gun", k2 = "gun", m4 = "gun", ak47 = "gun", benelli = "gun", k14 = "gun", k3 = "gun", m79 = "gun"}, _K[1])
+_M.D.CLASS = OBJ({blade = OBJ({name = "날붙이", color = "#ff5a72", icon = "swift", list = "식칼 · 정글도 · 소방도끼", perks = ARR({[0] = OBJ({lv = 3, name = "깊은 상처", desc = "때리면 피가 난다. 다섯 겹까지 쌓인다"}, _K[2]), OBJ({lv = 6, name = "급소를 안다", desc = "치명타 +8%, 치명 피해 +25%"}, _K[2]), (OBJ({lv = 10, name = "잔상 베기", desc = "마무리 타격이 40% 세기로 한 번 더 벤다"}, _K[2]))}, 3)}, _K[3]), blunt = OBJ({name = "둔기", color = "#ffb13d", icon = "fist", list = "쇠지렛대 · 야구방망이 · 해머", perks = ARR({[0] = OBJ({lv = 3, name = "중심 무너뜨리기", desc = "자세를 35% 더 빨리 무너뜨린다"}, _K[2]), OBJ({lv = 6, name = "울리는 타격", desc = "마무리 타격이 주변까지 울린다(피해 35%)"}, _K[2]), (OBJ({lv = 10, name = "무너진 곳을 친다", desc = "비틀거리는 적에게 피해 +25%"}, _K[2]))}, 3)}, _K[3]), gun = OBJ({name = "총", color = "#7fd0ff", icon = "gun", list = "권총 · 소총 · 산탄총 · 저격총", perks = ARR({[0] = OBJ({lv = 3, name = "아껴 쏘기", desc = "20% 확률로 탄약을 쓰지 않는다"}, _K[2]), OBJ({lv = 6, name = "꿰뚫는 탄", desc = "총알이 적 하나를 더 뚫는다"}, _K[2]), (OBJ({lv = 10, name = "조준 사격", desc = "1.2초 쉬었다 쏘는 첫 발은 반드시 치명타, 피해 +60%"}, _K[2]))}, 3)}, _K[3])}, _K[4])
 _M.D.MASTER = OBJ({max = 10, dmg = 0.03, spec = 1.7, specDmg = 0.08, hit = 1, kill = 7, elite = 24, boss = 70, need = function(l)
 return Mround((42 * Mpow(l, 1.25)))
 end}, _K[5])

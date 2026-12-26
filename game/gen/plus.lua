@@ -547,7 +547,7 @@ end
 end
 g = _M.D.GUN[self.gun.base]
 do
-return Mmax(self:wdmg(1), (((((Mmin(34, (g.dmg * Mmin(3, g.pellets))) * _M.E.gearPower(self.gun)) * (self.st.atk + self:buff("atk"))) * self.st.gun) * self.kg) * 0.8))
+return Mmax(self:wdmg(1), (((((Mmin(34, (g.dmg * Mmin(3, ((g.pellets * OR(g.burst, 1)) * (T(g.auto) and 2.4 or 1))))) * _M.E.gearPower(self.gun)) * (self.st.atk + self:buff("atk"))) * self.st.gun) * self.kg) * 0.8))
 end
 end, twist = function(self, tw, W, k)
 local p, on

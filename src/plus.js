@@ -56,7 +56,7 @@
       if (M.shoot) { const d = this.shotDmg() * 0.45, t = this.aims(480).find((e) => (e.x - p.x) * p.dir > 0), a = t ? clamp(Math.atan2(t.y - t.h * 0.6 - (p.y - 40), Math.abs(t.x - p.x)), -0.7, 0.7) : 0; for (let j = 0; j < M.shoot; j++) { const q = a + (j - 1) * 0.07; this.shots.push({ x: p.x + p.dir * 20, y: p.y - 40, vx: Math.cos(q) * 980 * p.dir, vy: Math.sin(q) * 980, life: 0.5, dmg: d, own: 1, src: 'shot', kind: 'bullet', pierce: 1, hit: new Set(), r: 5, gx: 0.5 }); } this.emit('shot', { x: p.x + p.dir * 26, y: p.y - 42, d: p.dir, look: 'pistol' }); }
     },
     // 총이 없으면 손에 든 무기로 어림한다
-    shotDmg() { if (!this.gun) return this.wdmg(1); const g = D.GUN[this.gun.base]; return Math.max(this.wdmg(1), Math.min(34, g.dmg * Math.min(3, g.pellets)) * E.gearPower(this.gun) * (this.st.atk + this.buff('atk')) * this.st.gun * this.kg * 0.8); },
+    shotDmg() { if (!this.gun) return this.wdmg(1); const g = D.GUN[this.gun.base]; return Math.max(this.wdmg(1), Math.min(34, g.dmg * Math.min(3, g.pellets * (g.burst || 1) * (g.auto ? 2.4 : 1))) * E.gearPower(this.gun) * (this.st.atk + this.buff('atk')) * this.st.gun * this.kg * 0.8); },
 
     // ───── 스킬 변형이 쓰는 순간에 하는 일
     twist(tw, W, k) {
