@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>재고 없음</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0a0810"><meta name="description" content="도트 횡스크롤 좀비 파밍 액션 게임">
+<style>html,body{margin:0;height:100%;background:#0a0810;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:sans-serif;color:#f7efe3}#canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);outline:0;visibility:hidden}#s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}#s b{font-size:44px;text-shadow:3px 3px 0 #c51f1a}#go{font:700 18px sans-serif;border:0;background:#ff4b36;color:#0a0810;padding:14px 34px}#r{display:none;position:absolute;inset:0;background:#0a0810;align-items:center;justify-content:center;font-size:18px;z-index:9}@media(orientation:portrait) and (pointer:coarse){#r{display:flex}}</style></head><body>
+<canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas><div id="s"><b>재고 없음</b><button id="go">시작하기</button><small id="t">약 8MB를 받습니다</small></div><div id="r">휴대폰을 가로로 돌려 주세요</div>
+<script>
+// 소리는 사람이 누른 뒤에만 낼 수 있다. 만들어진 소리 장치를 모아 두었다가 누를 때마다 깨운다
+const acs=[];for(const k of ['AudioContext','webkitAudioContext']){const O=window[k];if(O)window[k]=function(...a){const c=new O(...a);acs.push(c);return c;};}
+const wake=()=>{for(const c of acs)if(c.state!=='running')c.resume();};for(const e of ['touchend','mouseup','keydown'])addEventListener(e,wake,true);
+const cv=document.getElementById('canvas'),t=document.getElementById('t'),go=document.getElementById('go');let W=640;
+const fit=()=>{const w=innerWidth,h=innerHeight,k=Math.min(h/360,w/W);cv.style.width=W*k+'px';cv.style.height=360*k+'px';};
+addEventListener('resize',fit);addEventListener('keydown',(e)=>{if([32,37,38,39,40,9].includes(e.keyCode))e.preventDefault();});for(const e of ['touchmove','gesturestart'])document.addEventListener(e,(v)=>v.preventDefault(),{passive:false});
+const fail=(m)=>{t.textContent='실행하지 못했습니다. '+m;document.getElementById('s').style.display='flex';};
+go.onclick=()=>{go.style.display='none';t.textContent='준비하는 중';const a=Math.max(innerWidth,innerHeight)/Math.min(innerWidth,innerHeight);W=Math.round(Math.max(600,Math.min(840,360*a))/2)*2;fit();
+ try{const f=document.documentElement.requestFullscreen;if(f&&matchMedia('(pointer:coarse)').matches)f.call(document.documentElement).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});}catch(e){}
+ window.Module={arguments:['./game.love','web',String(W),matchMedia('(pointer:coarse)').matches?'touch':'mouse'].concat((location.search.slice(1)||'').split(',').filter(Boolean)),INITIAL_MEMORY:__MEM__,canvas:cv,print:(s)=>{if(s==='@ready'){cv.style.visibility='visible';document.getElementById('s').style.display='none';cv.focus();}else console.log(s);},printErr:(s)=>console.log('E '+s),onAbort:fail,totalDependencies:0,remainingDependencies:0,monitorRunDependencies(n){this.totalDependencies=Math.max(this.totalDependencies,n);},setStatus(s){const m=/\((\d+)\/(\d+)\)/.exec(s||'');if(m)t.textContent='받는 중 '+Math.round(100*m[1]/m[2])+'%';}};
+ cv.addEventListener('webglcontextlost',(e)=>{e.preventDefault();fail('화면이 끊겼습니다. 새로고침해 주세요');});
+ const add=(s,f)=>{const q=document.createElement('script');q.src=s;q.onload=f;q.onerror=()=>fail('파일을 받지 못했습니다');document.body.append(q);};add('game.js',()=>add('love.js',()=>Love(Module)));
+};
+// 저장: 게임이 쓴 파일을 브라우저 저장소로 옮긴다
+let busy=false;window.SYNC=()=>{const F=window.Module&&Module.FS_syncfs;if(!F||busy)return;busy=true;F(false,()=>{busy=false;});};document.addEventListener('visibilitychange',()=>document.hidden&&window.SYNC());
+</script></body></html>

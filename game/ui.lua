@@ -1,0 +1,5 @@
+local C, D, E, V, L = require('canvas'), ROOT.GD, ROOT.GE, ROOT.GV, ROOT.GK
+local cv = C.new(640, 360) V.init(cv) V.resize(640, 360, true) C.done()
+local n = 0 local r
+function love.load() local p = E.newProfile('hajun') p.lv = 12 p.stats.runs = 5 p.jobs = ARR({ [0] = 'gunner', 'tempest' }, 2) p.mats.ammo = 90 r = NEW(E.Run, p, tonumber(arg[2] or 0), 11, OBJ({}, nil)) V.setRun(r) r.pl.x = 330 for i, k in ipairs { 'walker', 'runner', 'riot' } do local e = r:spawn(k, 420 + i * 45, 0, OBJ({ aware = true }, { 'aware' })) e.hp = 9999 e.max = 9999 end C.done() end
+function love.draw() for i = 1, 3 do r:step(OBJ({ mx = 0, atk = n % 14 == 0, gun = n > 20 }, nil)) for j = 0, r.ev.n - 1 do V.event(r.ev[j]) end end local t = love.timer.getTime() V.draw(.05) local o = L.finish(cv) local dt = love.timer.getTime() - t love.graphics.draw(o, 0, 0, 0, 2, 2) n = n + 1 if n % 10 == 0 then print(n, math.floor(dt * 1000) .. 'ms') end if n == 40 then love.graphics.captureScreenshot('a.png') end if n > 41 then love.event.quit() end end
