@@ -7132,6 +7132,9 @@ end
 end
 _M.dmgNum = function(e)
 local dot, c, sz, old, n
+if T(_M.V.numOff) then
+do return end
+end
 dot = (e.src == "dot")
 c = (T(e.tox) and "#c3f06a" or (dot and "#ffb27a" or (T(e.open) and "#7dffe0" or (T(e.crit) and "#ffe14d" or (T(e.boss) and "#e2d6da" or "#fff")))))
 sz = ((dot and 14 or (T(e.crit) and 23 or 16)) + (T(e.open) and 5 or 0))
@@ -9386,7 +9389,7 @@ _M.dpr = Mmin(2, OR(root.devicePixelRatio, 1))
 _M.cv.width = (w_ * _M.dpr)
 _M.cv.height = (h * _M.dpr)
 _M.port = LT(w_, h)
-_M.S_ = 1.25
+_M.S_ = (1.25 * OR(_M.V.zoomK, 1))
 _M.light = G_document.createElement("canvas")
 _M.vgn = G_document.createElement("canvas")
 _M.vgn.width = _M.cv.width
@@ -9418,7 +9421,7 @@ _M.rsign = nil
 _M.V.room = function(dir)
 local q, o
 q = _M.run.room
-_M.S_ = ((q.kind == "boss") and 1.1 or 1.25)
+_M.S_ = (((q.kind == "boss") and 1.1 or 1.25) * OR(_M.V.zoomK, 1))
 _M.light = G_document.createElement("canvas")
 _M.tn = q.look
 _M.th = _M.themeOf(_M.tn, _M.run.z.theme)
@@ -12396,7 +12399,7 @@ sky:addColorStop(0.95, sm(_M.th.sky[2], "#ffd07a", "#3c4a80"))
 _M.g.fillStyle = sky
 _M.g:fillRect(0, 0, _M.W, _M.H)
 gy = Mround((vh * (T(_M.coarseLand) and 0.72 or 0.8)))
-sh = _M.shake
+sh = (T(_M.V.calm) and (_M.shake * 0.15) or _M.shake)
 _M.shake = (_M.shake * Mpow(0.002, dt))
 _M.ddt = dt
 if (not LT(0, _M.run.stop)) then
@@ -12404,7 +12407,7 @@ _M.kickX = (_M.kickX * Mpow(0.00002, dt))
 _M.kickY = (_M.kickY * Mpow(0.00002, dt))
 _M.zoom = (_M.zoom * Mpow(0.0006, dt))
 end
-mk2 = (T(_M.reduce_) and 0.2 or 1)
+mk2 = ((T(_M.reduce_) or T(_M.V.calm)) and 0.2 or 1)
 zm = (((_M.zoom * mk2) > 0.002) and (1 + (_M.zoom * mk2)) or 1)
 if (_M.V.zm ~= zm) then
 _M.V.zm = zm
