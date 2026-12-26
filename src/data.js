@@ -540,7 +540,6 @@
     salve: { name: '소독 붕대', cost: { meds: 4 }, max: 4, as: 'bandage', desc: '천이 없을 때 약품으로 만드는 붕대' },
     molotov: { name: '화염병', cost: { cloth: 1, chem: 1 }, max: 4, desc: '던진 자리에 불길이 남는다' },
     ammo: { name: '탄약 6발', cost: { scrap: 2, chem: 1 }, desc: '총을 쏠 때 쓴다' },
-    meal: { name: '든든한 한 끼', cost: { food: 4, water: 4 }, max: 1, desc: '다음 탐사 한 번, 최대 체력 +12%' },
     mind: { name: '맑은 정신', cost: { meds: 5 }, max: 5, desc: '능력 카드 다시 뽑기 +1' },
     crate: { name: '수상한 상자', cost: { scrap: 6, parts: 2 }, desc: '무작위 장비 1개. 7번 안에 걸작 이상이 반드시 나온다' },
   };

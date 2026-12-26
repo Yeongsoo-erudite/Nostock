@@ -1,7 +1,7 @@
 local WEB = love.system and love.system.getOS() == 'Web' io.stdout:setvbuf('no') local DEV = os.getenv('DEV')
 if DEV then function love.errorhandler(m) io.stderr:write('오류 ' .. debug.traceback(tostring(m), 2):sub(1, 1800) .. '\n') return function() return 1 end end end
 require('js') local C = require('canvas') require('syn')
-for _, f in ipairs { 'data', 'grow', 'engine', 'plus', 'look', 'render', 'audio' } do require('gen.' .. f) end require('gfx')
+for _, f in ipairs { 'data', 'grow', 'engine', 'plus', 'camp', 'look', 'render', 'audio' } do require('gen.' .. f) end require('gfx')
 local lg, lf, floor, max = love.graphics, love.filesystem, math.floor, math.max
 -- 저장: 이름마다 파일 하나. 새 파일을 다 쓴 뒤에 옛것을 남겨 둔다
 local function rd(n) if lf.getInfo(n) then return (lf.read(n)) end end

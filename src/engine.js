@@ -26,8 +26,8 @@
       v: 1, char, lv: 1, xp: 0, pend: 0, cards: {}, evos: [], jobs: [], rerolls: 2,
       mats: { scrap: 4, cloth: 4, parts: 0, chem: 1, food: 3, water: 3, meds: 0, ammo: 0 },
       gear: [], eq: E.noEq(), tree: {}, tv: 2, tp: 0, minor: null, wm: { blade: 0, blunt: 0, gun: 0 }, sk: {}, tw: {}, dex: { foe: {}, boss: {}, arm: {}, wear: {}, uniq: {}, secret: {} }, dexGot: [],
-      fac: { bench: 0, bed: 0, farm: 0, rain: 0, clinic: 0, radio: 0 },
-      items: { bandage: 2, molotov: 1, meal: 0 }, fed: false, day: 1, zones: {}, path: [], picks: {}, slot: {}, pity: 0, hungry: false, won: false, ended: false, coach: {}, intro: false, heard: {}, deep: { cur: 1, best: 0 }, away: null, gid: 1,
+      fac: { bench: 0, bed: 0, farm: 0, rain: 0, clinic: 0, radio: 0, kitchen: 0, door: 0 },
+      items: { bandage: 2, molotov: 1, meal: 0 }, fed: false, day: 1, zones: {}, path: [], picks: {}, slot: {}, larder: [{ k: 'ramen', d: 0 }, { k: 'choco', d: 0 }], pocket: [0, 0, 0, 0, 0, 0], sat: 80, hyd: 80, cook: {}, dish: '', folk: [], met: {}, guest: '', raid: { d: 3, n: 0 }, bar: 0, said: '', listen: 0, grave: 0, goals: 0, report: 0, pity: 0, hungry: false, won: false, ended: false, coach: {}, intro: false, heard: {}, deep: { cur: 1, best: 0 }, away: null, gid: 1,
       stats: { kills: 0, runs: 0, deaths: 0, loot: 0, bosses: 0, time: 0 },
     };
     for (const z of D.ZONES) p.zones[z.id] = { visits: 0, boss: false };
@@ -42,6 +42,7 @@
     if (!p.heard || typeof p.heard !== 'object') { p.heard = {}; p.intro = true; for (const z of D.ZONES) if (p.zones && p.zones[z.id] && p.zones[z.id].boss) p.heard[z.id] = 1; } // 이미 이긴 구역의 이야기는 능력 탭에서 읽는다
     const fill = (o, q) => { for (const k in q) { if (o[k] === undefined) o[k] = q[k]; else if (q[k] && typeof q[k] === 'object' && !Array.isArray(q[k]) && o[k] && typeof o[k] === 'object') fill(o[k], q[k]); } };
     const eq = d.eq, old = p.tv !== 2; d.eq = E.noEq(); if (old) for (const k of ['wm', 'sk', 'tw', 'dex', 'dexGot', 'tp', 'minor']) delete p[k]; d.dex = E.newDex(); fill(p, d); if (old) E.upgrade2(p);
+    if (p.items.meal > 0) { p.items.meal = 0; p.mats.food += 4; p.mats.water += 4; }
     if (oldWay) { const has = (k) => p.zones[k].boss, go = (k) => p.path.push(k); D.ZONES.forEach((z, i) => { if (has(z.id)) p.slot[z.id] = i; }); if (has('alley')) go('alley'); const m = has('metro') ? 'metro' : has('mart') ? 'mart' : null, h = has('police') ? 'police' : has('hospital') ? 'hospital' : null; if (m) { go('bus'); go(m); } if (h) { go('bridge'); go(h); } if (p.won) { go('van'); go('tower'); } for (const k of p.path) if (D.WAY[k].sp) p.picks[k] = -1; for (const k of D.CHARS[p.char].kit) { const sl = Object.keys(E.SLOTS).find((x) => D[E.SLOTS[x]][k]), q = E.makeGear(p, Math.random, sl, k, 1, E.lootLv(p)); p.gear.push(q); if (!E.gearOf(p, sl)) p.eq[sl] = q.id; } }
     if (!E.gearOf(p, 'melee')) { let g = p.gear.find((x) => x.slot === 'melee'); if (!g) { g = d.gear.find((x) => x.id === eq.melee); g.id = p.gid++; p.gear.push(g); } p.eq.melee = g.id; }
     for (const g of p.gear) if (g.rar >= 4 && !D.UNIQUES[g.u]) g.u = E.uniqueFor(g);
@@ -135,11 +136,12 @@
       if (slot === 'melee' && D.MELEE[g.base].crit) s.crit += D.MELEE[g.base].crit;
     }
     for (const id in p.picks) if (p.picks[id] >= 0) { const o = E.spotOf(p, id, p.picks[id]); if (o && o.st) add(o.st, 1); }
+    E.campSt(p, add);
     { const n = E.setN(p), S = D.SET[p.char]; if (n >= 3) add(S.two, 1); if (n >= 6) add(S.all, 1); }
     { const w = E.gearOf(p, 'melee'); if (w && D.CLS[w.base] === 'blade' && E.msLv(p, 'blade') >= 6) { s.crit += 0.08; s.cdmg += 0.25; } }
     s.hp += [0, 12, 26, 45][p.fac.bed]; s.luck += [0, 0.08, 0.16, 0.26][p.fac.radio];
-    s.hp = Math.round(s.hp * (1 + s.hpPct) * (p.fed ? 1 + C.meal : 1));
-    if (p.hungry) { s.hp = Math.round(s.hp * 0.8); s.atk *= 0.9; }
+    s.hp = Math.round(s.hp * (1 + s.hpPct) * E.satMul(p)[0]);
+    s.atk *= E.satMul(p)[1];
     s.armor = Math.min(0.6, s.armor); s.cdr = Math.min(0.5, s.cdr); s.hush = Math.min(0.75, s.hush); s.crit = Math.min(0.85, s.crit);
     return s;
   };
@@ -286,7 +288,7 @@
   // 남는 재료를 이웃과 바꾼다
   E.trade = (p, give, get) => { if (give === get || !D.MATS[give] || !D.MATS[get] || (p.mats[give] || 0) < D.TRADE) return false; p.mats[give] -= D.TRADE; p.mats[get] = (p.mats[get] || 0) + 1; return true; };
   E.craft = function (p, id, R) {
-    const c = D.CRAFTS[id]; if (!E.canPay(p, c.cost)) return null; if (c.as) id = c.as;
+    const c = D.CRAFTS[id]; if (!c || !E.canPay(p, c.cost)) return null; if (c.as) id = c.as;
     if (c.max && (id === 'mind' ? p.rerolls : p.items[id]) >= E.itemMax(p, id)) return null;
     E.pay(p, c.cost);
     if (id === 'ammo') { p.mats.ammo += 6; return true; } if (id === 'mind') { p.rerolls++; return true; }
@@ -315,7 +317,7 @@
   E.zoneOpen = (p, i) => { const id = D.ZONES[i].id; return !!(p.ended || p.zones[id].boss || p.path.includes(id) || E.wayNext(p).includes(id)); };
   E.slotOf = function (p, i) { const id = D.ZONES[i].id; if (p.slot[id] !== undefined) return p.slot[id]; let n = 0; for (const z of D.ZONES) if (p.zones[z.id].boss) n++; return Math.min(D.ZONES.length - 1, n); };
   // 구역의 난이도는 몇 번째로 만났는지로 정한다. 어느 길로 가도 같은 만큼 어렵다
-  E.zone = function (p, i) { const z = D.ZONES[i], n = E.slotOf(p, i), q = D.ZONES[n]; if (n === i) return z; const a = D.BOSSES[z.boss], b = D.BOSSES[q.boss]; const last = i === D.ZONES.length - 1 ? 1.2 : 1; return Object.assign({}, z, { lv: q.lv, hpK: q.hpK, dmgK: q.dmgK, dens: q.dens, bhp: (b.hp / a.hp) * last, bdmg: (b.dmg / a.dmg) * Math.sqrt(last), bxp: b.xp / a.xp }); };
+  E.zone = function (p, i) { const z0 = D.ZONES[i], n = E.slotOf(p, i), q = D.ZONES[n]; if (!n) return z0; const z = z0; const a = D.BOSSES[z.boss], b = D.BOSSES[q.boss]; const last = i === D.ZONES.length - 1 ? 1.2 : 1; return Object.assign({}, z, { lv: q.lv, hpK: q.hpK * D.TOUGH[0], dmgK: q.dmgK * D.TOUGH[1], dens: q.dens, bhp: (b.hp / a.hp) * last * D.TOUGH[0], bdmg: (b.dmg / a.dmg) * Math.sqrt(last) * D.TOUGH[1], bxp: b.xp / a.xp }); };
   E.spotOf = (p, id, k) => (k === 2 ? D.SPOTS[id].who[p.char] : D.SPOTS[id].pick[k]);
   E.takeSpot = function (p, id, k, R) {
     if (!E.wayNext(p).includes(id) || p.picks[id] !== undefined) return null; R = R || Math.random; const o = E.spotOf(p, id, k), out = { o, g: null }; p.picks[id] = k; p.path.push(id);
@@ -372,7 +374,7 @@
       this.bag = {}; this.bagN = 0; this.free = {}; this.swapped = {}; this.clear2(); this.gearGot = []; this.worn = []; this.kit = Object.values(p.eq).filter(Boolean); this.offer = null; this.eid = 1; this.hits = 0;
       this.log = { kills: 0, dmgTaken: 0, dmgDealt: 0, searched: 0, dodges: 0, perfect: 0, bandages: 0, skills: 0, xp: 0, levels: 0, idle: 0, by: {}, bossTime: 0, fullBag: 0, swaps: 0, bossMat: 0, bossMatGot: 0, contDay: 0, contNight: 0, gearDay: [], gearNight: [], opens: 0, rule: 0, ruleHit: 0, event: null };
       this.streak = 0; this.streakT = 0; this.bestStreak = 0;
-      this.build(); this.placeRule(); if (!this.deep) this.placeOrder(opt); this.placeEvent();
+      this.build(); this.placeRule(); if (!this.deep) this.placeOrder(opt); this.placeEvent(); this.placeCamp();
       this.pl = { x: 150, y: 0, vx: 0, vy: 0, dir: 1, ground: true, hp: this.st.hp, stam: this.st.stam, combo: 0, atkT: 0, atkDur: 0, atkHit: null, atkBuf: 0, comboT: 0, air: false,
         atkLock: 0, turn: 0, rip: 0, block: 0, acc: 0, accT: 0, pass: null, step: null, ward: 0, calm: 0, chg: 0, runD: 0, jumpBuf: 0, coyote: 0, dodgeT: 0, dodgeCd: 0, inv: 0, hurt: 0, cds: [0, 0, 0], gunCd: 0, gunN: 0, guard: 0, counter: 0, stealth: 0, buffs: [], bul: 0, bulStore: 0, fort: 0, wound: 0, finT: 0, echo: 0, dbl: false,
         search: null, use: 0, drop: 0, cast: 0, castKind: null, flurry: null, w: PW, h: PH, walkT: 0 };
@@ -634,7 +636,7 @@
       if (s.ward) { p.calm += dt; if (p.calm >= 6 && !p.wardOn) { p.wardOn = true; p.ward = (s.hp * D.CARD_VAL.ward(s.ward)) / 100; this.emit('ward', { x: p.x, y: p.y }); } }
       const od = this.buffOf('overdrive'); if (od) { p.runD += Math.abs(p.vx) * dt; if (p.runD > od.k.trail) { p.runD = 0; const b = this.foes.filter((e) => this.canAim(e) && e.st !== 'lurk' && Math.abs(e.x - p.x) < od.k.trailR && Math.abs(e.y - p.y) < 130).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]; if (b) { this.emit('zap', { x: p.x, y: p.y - 30, x2: b.x, y2: b.y - b.h * 0.6 }); this.hitFoe(b, this.wdmg() * od.k.trailMul, { src: 'skill', poise: 6 }); } } }
       p.stam = Math.min(s.stam, p.stam + 34 * s.streg * dt * (p.dodgeT > 0 ? 0 : 1));
-      const spd = 178 * (s.spd + this.buff('spd')) * (p.stealth > 0 ? 1.15 : 1) * (p.daze > 0 ? 0.6 : 1) * (p.snipe ? 0 : 1);
+      const spd = 178 * this.slowK() * (s.spd + this.buff('spd')) * (p.stealth > 0 ? 1.15 : 1) * (p.daze > 0 ? 0.6 : 1) * (p.snipe ? 0 : 1);
       const mx = clamp(inp.mx || 0, -1, 1);
       const busy = p.atkT > 0 || p.use > 0 || p.cast > 0 || p.flurry;
       // 회피
@@ -1174,5 +1176,5 @@
     sack() { return { safe: this.isSafe(), zone: this.zi, t: this.t, first: this.first, bag: Object.assign({}, this.bag), free: Object.assign({}, this.free), gear: this.gearGot.slice(), worn: this.worn.slice(), order: this.order ? { id: this.order.id, up: this.order.up, fee: this.order.up ? D.ORDER_FEE[this.zi] : 0 } : null }; }
   }
   E.Run = Run;
-  if (typeof module !== 'undefined' && module.exports) { module.exports = E; require('./plus.js'); } else root.GE = E;
+  if (typeof module !== 'undefined' && module.exports) { module.exports = E; require('./plus.js'); require('./camp.js'); } else root.GE = E;
 })(typeof window !== 'undefined' ? window : globalThis);
