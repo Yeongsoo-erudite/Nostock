@@ -27,7 +27,7 @@
       mats: { scrap: 4, cloth: 4, parts: 0, chem: 1, food: 3, water: 3, meds: 0, ammo: 0 },
       gear: [], eq: E.noEq(), tree: {}, tv: 2, tp: 0, minor: null, wm: { blade: 0, blunt: 0, gun: 0 }, sk: {}, tw: {}, dex: { foe: {}, boss: {}, arm: {}, wear: {}, uniq: {}, secret: {} }, dexGot: [],
       fac: { bench: 0, bed: 0, farm: 0, rain: 0, clinic: 0, radio: 0, kitchen: 0, door: 0 },
-      items: { bandage: 2, molotov: 1, meal: 0 }, fed: false, day: 1, zones: {}, path: [], picks: {}, slot: {}, larder: [{ k: 'ramen', d: 0 }, { k: 'choco', d: 0 }], pocket: [0, 0, 0, 0, 0, 0], sat: 80, hyd: 80, cook: {}, dish: '', folk: [], met: {}, guest: '', raid: { d: 3, n: 0 }, bar: 0, said: '', listen: 0, grave: 0, goals: 0, report: 0, pity: 0, hungry: false, won: false, ended: false, coach: {}, intro: false, heard: {}, deep: { cur: 1, best: 0 }, away: null, gid: 1,
+      items: { bandage: 2, molotov: 1, meal: 0 }, fed: false, day: 1, zones: {}, path: [], picks: {}, slot: {}, larder: [{ k: 'ramen', d: 0 }, { k: 'choco', d: 0 }], pocket: [0, 0, 0, 0, 0, 0], sat: 80, hyd: 80, cook: {}, dish: '', folk: [], met: {}, guest: '', raid: { d: 3, n: 0 }, bar: 0, said: '', listen: 0, grave: 0, goals: 0, report: 0, diff: 1, pass: {}, pal: '', past: [], pity: 0, hungry: false, won: false, ended: false, coach: {}, intro: false, heard: {}, deep: { cur: 1, best: 0 }, away: null, gid: 1,
       stats: { kills: 0, runs: 0, deaths: 0, loot: 0, bosses: 0, time: 0 },
     };
     for (const z of D.ZONES) p.zones[z.id] = { visits: 0, boss: false };
@@ -317,10 +317,10 @@
   E.zoneOpen = (p, i) => { const id = D.ZONES[i].id; return !!(p.ended || p.zones[id].boss || p.path.includes(id) || E.wayNext(p).includes(id)); };
   E.slotOf = function (p, i) { const id = D.ZONES[i].id; if (p.slot[id] !== undefined) return p.slot[id]; let n = 0; for (const z of D.ZONES) if (p.zones[z.id].boss) n++; return Math.min(D.ZONES.length - 1, n); };
   // 구역의 난이도는 몇 번째로 만났는지로 정한다. 어느 길로 가도 같은 만큼 어렵다
-  E.zone = function (p, i) { const z0 = D.ZONES[i], n = E.slotOf(p, i), q = D.ZONES[n]; if (!n) return z0; const z = z0; const a = D.BOSSES[z.boss], b = D.BOSSES[q.boss]; const last = i === D.ZONES.length - 1 ? 1.2 : 1; return Object.assign({}, z, { lv: q.lv, hpK: q.hpK * D.TOUGH[0], dmgK: q.dmgK * D.TOUGH[1], dens: q.dens, bhp: (b.hp / a.hp) * last * D.TOUGH[0], bdmg: (b.dmg / a.dmg) * Math.sqrt(last) * D.TOUGH[1], bxp: b.xp / a.xp }); };
+  E.zone = function (p, i) { const z0 = D.ZONES[i], n = E.slotOf(p, i), q = D.ZONES[n]; const T = E.tough(p, n); if (!n) return Object.assign({}, z0, { hpK: z0.hpK * T[0], dmgK: z0.dmgK * T[1], bhp: T[0], bdmg: T[1] }); const z = z0; const a = D.BOSSES[z.boss], b = D.BOSSES[q.boss]; const last = i === D.ZONES.length - 1 ? 1.2 : 1; return Object.assign({}, z, { lv: q.lv, hpK: q.hpK * T[0], dmgK: q.dmgK * T[1], dens: q.dens, bhp: (b.hp / a.hp) * last * T[0], bdmg: (b.dmg / a.dmg) * Math.sqrt(last) * T[1], bxp: b.xp / a.xp }); };
   E.spotOf = (p, id, k) => (k === 2 ? D.SPOTS[id].who[p.char] : D.SPOTS[id].pick[k]);
   E.takeSpot = function (p, id, k, R) {
-    if (!E.wayNext(p).includes(id) || p.picks[id] !== undefined) return null; R = R || Math.random; const o = E.spotOf(p, id, k), out = { o, g: null }; p.picks[id] = k; p.path.push(id);
+    if (!E.wayNext(p).includes(id) || p.picks[id] !== undefined || !p.pass[id]) return null; R = R || Math.random; const o = E.spotOf(p, id, k), out = { o, g: null }; p.picks[id] = k; p.path.push(id);
     for (const m in o.mats || {}) p.mats[m] = (p.mats[m] || 0) + o.mats[m]; for (const m in o.items || {}) p.items[m] = (p.items[m] || 0) + o.items[m]; if (o.rr) p.rerolls += o.rr; if (o.tp) p.tp += o.tp;
     if (o.gear || o.own) { let sl = E.rollSlot(R), b = null; if (o.own) { const l = []; for (const q in E.SLOTS) for (const c in D[E.SLOTS[q]]) if (D[E.SLOTS[q]][c].who === p.char) l.push([q, c]); const no = l.filter((q) => { const g = E.gearOf(p, q[0]); return !g || g.base !== q[1]; }), v = no.length ? no : l, a = v[(R() * v.length) | 0]; sl = a[0]; b = a[1]; } out.g = E.makeGear(p, R, sl, b, o.gear || o.own, E.lootLv(p) + 1); p.gear.push(out.g); E.dexGear(p, out.g); }
     return out;
@@ -336,7 +336,7 @@
 
   // 자루(sack: 가방·우두머리 재료·장비)를 은신처로 옮기고 하루를 넘긴다. how 가 dead 면 재료 40%와 장비 절반만 남는다
   E.settle = function (p, sack, how) {
-    const keep = how === 'dead' ? 0.4 : 1, bag = Object.assign({}, sack.bag), worn = sack.worn || [], all = sack.gear || [], got = all.filter((g) => !worn.includes(g.id)), res = { how, mats: {}, lost: {}, gear: got, gearLost: 0 };
+    const keep = how === 'dead' ? D.DIFF[p.diff].keep : 1, bag = Object.assign({}, sack.bag), worn = sack.worn || [], all = sack.gear || [], got = all.filter((g) => !worn.includes(g.id)), res = { how, mats: {}, lost: {}, gear: got, gearLost: 0 };
     for (const k in sack.free) bag[k] = (bag[k] || 0) + sack.free[k];
     p.fed = false; for (const k in bag) { const g = Math.floor(bag[k] * keep + 1e-6); res.mats[k] = g; if (bag[k] - g) res.lost[k] = bag[k] - g; p.mats[k] = (p.mats[k] || 0) + g; }
     if (how === 'dead') { p.stats.deaths++; res.gear = got.filter((g, i) => g.rar >= 3 || i % 2 === 0); res.gearLost = got.length - res.gear.length; }
@@ -365,11 +365,11 @@
     constructor(p, zoneIdx, seed, opt) { // opt: { order: E.offers 의 한 장, up: 웃돈 }
       opt = opt || {};
       if (p.items.meal > 0) { p.items.meal--; p.fed = true; } else p.fed = false;
-      this.p = p; this.zi = zoneIdx; this.z = opt.deep ? D.ZONES[zoneIdx] : E.zone(p, zoneIdx); this.deep = opt.deep || 0; this.dm = {}; if (this.deep) for (const k of E.deepMods(this.deep)) this.dm[k] = 1; this.R = E.rng(seed); this.seed = seed;
+      this.p = p; this.zi = zoneIdx; this.mini = opt.mini || ''; this.wx = E.wx(p, p.day); this.pal = E.palOf(p); this.z = this.mini ? E.miniZone(p, this.mini) : opt.deep ? D.ZONES[zoneIdx] : E.zone(p, zoneIdx); this.deep = opt.deep || 0; this.dm = {}; if (this.deep) for (const k of E.deepMods(this.deep)) this.dm[k] = 1; this.R = E.rng(seed); this.seed = seed;
       this.mod = {}; this.rule = this.z.rule; this.rs = {}; this.props = []; this.wires = []; this.ruleUi = null; this.order = null; this.evt = null;
       this.st = this.calc(); this.t = 0; this.time = this.z.time; this.night = false; this.dusk = false; this.first = p.stats.runs === 0; this.nightSpawn = 0;
       this.ev = []; this.over = null; this.stop = 0; this.slow = 0;
-      const visits = p.zones[this.z.id].visits; this.elv = this.deep ? D.DEEP.lv + D.DEEP.lvUp * this.deep : this.z.lv + Math.min(6, visits * 0.5); if (this.deep) this.time = this.dm.long ? 0.01 : D.DEEP.time; this.span = this.deep ? 90 : this.z.time;
+      const visits = this.mini ? 0 : p.zones[this.z.id].visits; this.elv = this.deep ? D.DEEP.lv + D.DEEP.lvUp * this.deep : this.z.lv + Math.min(6, visits * 0.5); if (this.deep) this.time = this.dm.long ? 0.01 : D.DEEP.time; this.span = this.deep ? 90 : this.z.time;
       this.plats = []; this.conts = []; this.foes = []; this.shots = []; this.clouds = []; this.bombs = []; this.traps = []; this.haz = []; this.blind = 0; this.turrets = []; this.drops = []; this.exits = []; this.deco = [];
       this.bag = {}; this.bagN = 0; this.free = {}; this.swapped = {}; this.clear2(); this.gearGot = []; this.worn = []; this.kit = Object.values(p.eq).filter(Boolean); this.offer = null; this.eid = 1; this.hits = 0;
       this.log = { kills: 0, dmgTaken: 0, dmgDealt: 0, searched: 0, dodges: 0, perfect: 0, bandages: 0, skills: 0, xp: 0, levels: 0, idle: 0, by: {}, bossTime: 0, fullBag: 0, swaps: 0, bossMat: 0, bossMatGot: 0, contDay: 0, contNight: 0, gearDay: [], gearNight: [], opens: 0, rule: 0, ruleHit: 0, event: null };
@@ -379,14 +379,16 @@
         atkLock: 0, turn: 0, rip: 0, block: 0, acc: 0, accT: 0, pass: null, step: null, ward: 0, calm: 0, chg: 0, runD: 0, jumpBuf: 0, coyote: 0, dodgeT: 0, dodgeCd: 0, inv: 0, hurt: 0, cds: [0, 0, 0], gunCd: 0, gunN: 0, guard: 0, counter: 0, stealth: 0, buffs: [], bul: 0, bulStore: 0, fort: 0, wound: 0, finT: 0, echo: 0, dbl: false,
         search: null, use: 0, drop: 0, cast: 0, castKind: null, flurry: null, w: PW, h: PH, walkT: 0 };
       this.wep = E.gearOf(p, 'melee'); this.gun = E.gearOf(p, 'gun');
-      p.zones[this.z.id].visits++; p.stats.runs++;
+      if (!this.mini) p.zones[this.z.id].visits++; p.stats.runs++;
     }
     emit(t, o) { o = Object.assign({}, o); o.t = t; this.ev.push(o); } // 사본에 이름을 달아 원래 객체의 t 를 덮지 않는다
     // ───── 구역 생성: 구역 하나는 방 여러 개로 이루어진 지도다. 가운데 줄, 위층, 아래층이 계단으로 이어지고 우두머리까지 길이 둘 이상이다
     layout() {
       const R = this.R, n = this.z.chunks, zi = this.zi, M = this.first ? 3 : n <= 7 ? 4 : n === 8 ? 4 + (R() < 0.5 ? 1 : 0) : 5, rooms = [], links = [];
       const at = (c, r) => rooms.find((q) => q.c === c && q.r === r), add = (c, r, kind) => { const q = { id: rooms.length, c, r, kind, visited: false, cleared: false, hot: false, t: 0, from: null, waves: 0 }; rooms.push(q); return q; }, link = (a, b, hid) => links.push({ a: a.id, b: b.id, hid: !!hid });
-      for (let c = 0; c <= M + 1; c++) add(c, 0, c === 0 ? 'start' : c === M ? 'exit' : c === M + 1 ? 'boss' : 'mid');
+      if (this.mini) { const a = add(0, 0, 'start'), b = add(1, 0, 'fight'), c = add(2, 0, 'elite'), d = add(3, 0, 'exit'), e = add(1, R() < 0.5 ? -1 : 1, 'store'); link(a, b); link(b, c); link(c, d); link(b, e); }
+      else for (let c = 0; c <= M + 1; c++) add(c, 0, c === 0 ? 'start' : c === M ? 'exit' : c === M + 1 ? 'boss' : 'mid');
+      if (!this.mini) {
       const u0 = 1 + ((R() * (M - 2)) | 0), u1 = Math.min(M - 1, u0 + 1 + (M > 4 && R() < 0.5 ? 1 : 0)); for (let c = u0; c <= u1; c++) add(c, -1, 'mid');
       let d0 = 0, d1 = 0; if (!this.first) { d0 = 1 + ((R() * (M - 1)) | 0); d1 = Math.min(M, d0 + 1); if (d1 < d0 + 1 || R() < 0.25) d1 = d0; for (let c = d0; c <= d1; c++) add(c, 1, 'mid'); }
       const cut = !this.first && R() < 0.6 ? u0 : -1; for (let c = 0; c <= M; c++) if (c !== cut) link(at(c, 0), at(c + 1, 0)); for (let c = u0; c < u1; c++) link(at(c, -1), at(c + 1, -1)); link(at(u0, 0), at(u0, -1)); link(at(u1, 0), at(u1, -1));
@@ -396,6 +398,7 @@
       const deck = this.first ? ['store', 'ambush'] : ['store', zi > 0 || this.deep || this.p.stats.runs > 2 ? 'elite' : 'ambush', 'ambush', 'fight', 'store']; side.forEach((q, i) => (q.kind = deck[i] || 'fight')); const d2 = ['ambush', 'fight', 'fight', 'store']; main.forEach((q, i) => (q.kind = d2[i] || 'fight'));
       // 비밀 방: 지도의 빈칸 하나(뒤쪽 구역은 둘). 금이 간 벽을 부수면 열린다
       for (let k = zi > 1 && !this.first ? 2 : 1; k > 0; k--) { const c = []; for (const q of mid) if (!links.some((l) => l.hid && (l.a === q.id || l.b === q.id))) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (q.c + dc > 0 && q.c + dc <= M + 1 && Math.abs(q.r + dr) < 3 && !at(q.c + dc, q.r + dr)) c.push([q, q.c + dc, q.r + dr]); if (!c.length) break; const [q, cc, rr] = c[(R() * c.length) | 0]; link(q, add(cc, rr, 'secret'), true); }
+      }
       const N = D.ROOMS[this.z.id], used = {}; for (const q of rooms) { const key = N[q.kind] ? q.kind : q.r < 0 ? 'up' : q.r > 0 ? 'down' : 'main', l = N[key]; if (used[key] === undefined) used[key] = (R() * l.length) | 0; const v = l[used[key]++ % l.length]; q.name = v[0]; q.look = v[1]; q.goods = v[2] ? v[2].split(',') : null; q.art = v[3] || 0; q.sign = v[4] ? v[4].split('|') : null; if (q.kind === 'secret') { const w = {}; for (const k in D.SECRETS) w[k] = D.SECRETS[k].w; q.sec = wpick(R, w); q.art = D.SECRETS[q.sec].art; } }
       this.rooms = rooms; this.links = links;
     }
@@ -487,7 +490,7 @@
     placeRule() {
       const r = this.rule, s = this.rs, X = (w) => this.freeX(120, this.len - 120, w);
       if (r.id === 'alarm') for (const q of this.spread(2, (a) => a.kind === 'fight')) this.into(q, () => this.props.push(Object.assign({ id: this.pid++, x: X(), y: 0, used: 0 }, q.look === 'alley' ? { k: 'car', w: 104, h: 52 } : { k: 'radio', w: 60, h: 62 })));
-      if (r.id === 'rack') { for (const q of this.spread(3, (a) => a.need)) this.into(q, () => this.props.push({ id: this.pid++, k: 'rack', x: X(true), y: 0, w: 40, h: 150, hp: 2, used: 0 })); this.into(this.rooms.find((q) => q.kind === 'boss'), () => this.props.push({ id: this.pid++, k: 'rack', x: 450, y: 0, w: 40, h: 150, hp: 2, used: 0 })); }
+      if (r.id === 'rack') { for (const q of this.spread(3, (a) => a.need)) this.into(q, () => this.props.push({ id: this.pid++, k: 'rack', x: X(true), y: 0, w: 40, h: 150, hp: 2, used: 0 })); if (!this.mini) this.into(this.rooms.find((q) => q.kind === 'boss'), () => this.props.push({ id: this.pid++, k: 'rack', x: 450, y: 0, w: 40, h: 150, hp: 2, used: 0 })); }
       if (r.id === 'cart') s.cd = r.first; if (r.id === 'dark' || r.id === 'gust') s.cd = r.every;
       if (r.id === 'wire') { this.spread(3).forEach((q, i) => this.into(q, () => this.wires.push({ x: X(true), low: i !== 1, done: false }))); this.into(this.rooms.find((q) => q.kind === 'exit'), () => (this.armory = this.addCont(X(), 0, 'armory'))); }
     }
@@ -886,7 +889,7 @@
       if (d >= this.st.hp * C.wound.at && p.hp > 0 && !this.uq.padded && !(this.zi === 0 && !this.deep && this.p.stats.runs <= 2)) { const w0 = p.wound; p.wound = Math.min(this.st.hp * C.wound.max, p.wound + d * C.wound.part, this.st.hp - p.hp); if (p.wound > w0) { this.log.wounds = (this.log.wounds || 0) + 1; this.emit('wound', { x: p.x, y: p.y }); } } p.inv = this.saved === true ? 1.5 : K.knee ? 0.9 : 0.65; if (K.rubber) { const f = this.foes.find((e) => !e.dead && !e.boss && e.type === src && Math.abs(e.x - x) < 40); if (f) { f.stagger = Math.max(f.stagger, 0.7); f.atk = null; if (f.st === 'wind') f.st = 'chase'; this.emit('zap', { x: p.x, y: p.y - 34, x2: f.x, y2: f.y - f.h * 0.5 }); } } if (this.saved) this.saved = 2; p.search = null; p.use = 0; if (!blk && !this.uq.stance) { p.hurt = 0.28; p.vx = sign(p.x - x) * 230; if (p.guard <= 0 && p.bul <= 0) { p.atkT = 0; p.pass = null; } }
       { const q = this.order; if (q && q.id === 'parcel' && !q.broken && ++q.hits >= 3) { q.broken = true; this.emit('broken'); } } this.log.dmgTaken += d; this.log.last = src; this.stop = Math.max(this.stop, 0.06); this.emit('hurt', { x: p.x, y: p.y, dmg: d, src, blk, from: x });
       if (p.hp <= 0 && this.T.s3 && !this.wind2) { this.wind2 = true; p.hp = this.st.hp * 0.25; p.wound = 0; p.inv = 2; this.emit('wind2', { x: p.x, y: p.y }); this.blast(p.x, p.y - 30, 120, 1, { src: 'echo', poise: 60 }); }
-      if (p.hp <= 0) { p.hp = 0; this.finish('dead'); } return true;
+      if (p.hp <= 0 && this.palSave()) p.inv = 2; if (p.hp <= 0) { p.hp = 0; this.finish('dead'); } return true;
     }
     // ───── 적
     stepFoe(e, dt) {
@@ -908,7 +911,7 @@
         if (e.lure > 0 && !e.aware) { e.lure -= dt; e.sus = 0; const lx = e.lureX - e.x; if (Math.abs(lx) > 26 + (e.id % 4) * 10) { e.dir = sign(lx); e.vx = e.dir * Math.max(90, sp * 1.5); } else e.vx = 0; if (e.plat && Math.abs(lx) < 140 && e.y < -20) { e.drop = 0.25; e.y += 2; } if (e.lure <= 0) e.home = e.x; }
         else if (e.st === 'idle' || e.st === 'lurk') {
           e.t -= dt; if (e.st === 'idle') { if (e.t <= 0) { e.t = 1.5 + R() * 2.5; e.wander = R() < 0.5 ? 0 : R() < 0.5 ? -1 : 1; if (Math.abs(e.x - e.home) > 90) e.wander = sign(e.home - e.x); if (e.wander) e.dir = e.wander; } e.vx = (e.wander || 0) * sp * 0.35; } else e.vx = 0;
-          const front = dx * e.dir > 0; let see = e.st === 'lurk' ? 74 : front ? 235 : 70; if (p.stealth > 0) see = 0; see *= 1 - this.st.hush * 0.5;
+          const front = dx * e.dir > 0; let see = e.st === 'lurk' ? 74 : front ? 235 : 70; if (p.stealth > 0) see = 0; see *= (1 - this.st.hush * 0.5) * this.seeK();
           if (adx < see && Math.abs(dy) < 130) { e.sus += dt * (adx < 90 ? 5 : 2.2); if (e.sus > 0.5) { e.aware = true; e.st = 'chase'; e.atkCd = e.b.lurk ? 0.05 : 0.35; this.emit('alert', { x: e.x, y: e.y - e.h }); } } else e.sus = Math.max(0, e.sus - dt);
         } else if (e.st === 'chase') {
           if (p.stealth > 0) { e.vx = 0; e.lost = (e.lost || 0) + dt; }

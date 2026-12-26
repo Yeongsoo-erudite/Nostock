@@ -2,7 +2,19 @@
 (function (root) {
   const node = typeof module !== 'undefined' && module.exports, D = node ? require('./data.js') : root.GD, E = node ? require('./engine.js') : root.GE, P0 = E.Run.prototype;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v), sign = (v) => (v < 0 ? -1 : 1);
-  D.TOUGH = [1.15, 1.25]; // 음식·이웃·도시락으로 강해진 만큼 적의 체력과 공격을 올린다(두 번째 구역부터)
+  // ───────── 난이도: 적 체력, 적 공격(첫 구역은 절반만), 습격 위협, 얻는 것
+  D.DIFF = [{ name: '쉬움', hp: 1.05, dmg: 1.3, raid: -2, luck: 0, desc: '이야기와 탐험을 편하게. 쓰러져도 물건의 60%를 지킨다', keep: 0.6 }, { name: '보통', hp: 1.35, dmg: 2.7, raid: 0, luck: 0.05, desc: '밥을 챙기고 준비해야 한다. 쓰러지면 40%만 남는다', keep: 0.4 }, { name: '어려움', hp: 1.6, dmg: 4, raid: 2, luck: 0.18, desc: '한 대가 아프다. 대신 좋은 물건이 잘 나온다', keep: 0.25 }];
+  E.tough = (p, n) => { const d = D.DIFF[p.diff === undefined ? 1 : p.diff], k = n ? 1 : p.stats.runs ? 0.5 : 0; return [1 + (d.hp - 1) * k, 1 + (d.dmg - 1) * k]; };
+  // ───────── 갈림길의 짧은 구역: z 는 배경을 빌리는 구역, cap 은 길목 대장
+  D.MINI = { gas: { z: 0, cap: '기름 묻은 자', type: 'bloater' }, bus: { z: 0, cap: '인솔 교사', type: 'screamer' }, stairs: { z: 2, cap: '상가 경비', type: 'riot' }, roof: { z: 1, cap: '옥상 관리인', type: 'walker' }, bridge: { z: 4, cap: '검문병', type: 'riot' }, flood: { z: 2, cap: '물에 불은 자', type: 'bloater' }, heli: { z: 3, cap: '정비사', type: 'runner' }, van: { z: 5, cap: '진행자', type: 'screamer' }, truck: { z: 4, cap: '호송병', type: 'riot' } };
+  E.miniZone = function (p, id) { const m = D.MINI[id], z = D.ZONES[m.z], c = Math.max(1, Math.min(4, E.cleared(p))), a = D.ZONES[c - 1], b = D.ZONES[c], T = E.tough(p, 1), mid = (k) => (a[k] + b[k]) / 2; return Object.assign({}, z, { name: D.SPOTS[id].name, lv: Math.round(mid('lv')), hpK: mid('hpK') * T[0], dmgK: mid('dmgK') * T[1] * 1.15, dens: Math.min(1.3, mid('dens')), time: 80 }); };
+  // ───────── 날씨: 하루에 하나
+  D.WX = {
+    clear: { name: '맑음', desc: '평범한 하루', w: 5 }, rain: { name: '비', desc: '발소리가 묻힌다. 소음 절반, 빗물 +2', w: 3 }, dark: { name: '정전', desc: '어둡다. 상자에서 물건이 더 나오고 적도 잘 못 본다', w: 2 }, fog: { name: '안개', desc: '적이 가까이 올 때까지 서로 모른다', w: 2 }, heat: { name: '폭염', desc: '목이 탄다. 수분이 더 줄고 기력 회복 -20%', w: 2 }, herd: { name: '무리 이동', desc: '적이 많다. 대신 경험치 +35%', w: 2 }, drop: { name: '구호품 투하', desc: '붉은 상자가 두 개 떨어졌다', w: 1.6 },
+  };
+  E.wx = function (p, day) { if (day <= 2) return 'clear'; const R = E.rng(day * 6151 + p.char.length * 97 + 11); let s = 0; for (const k in D.WX) s += D.WX[k].w; let r = R() * s; for (const k in D.WX) { r -= D.WX[k].w; if (r <= 0) return k; } return 'clear'; };
+  // ───────── 우두머리의 습관: 방에 있는 물건을 치면 옛 버릇이 나온다
+  D.BHAB = { manager: ['손님 종', '“어서 오세요.”'], butcher: ['저울 벨', '“근수 달아 드릴게요.”'], driver: ['정차 신호등', '“정차합니다.”'], nurse: ['호출 단추', '“몇 호실이세요.”'], captain: ['경례 나팔', '“…충성.”'], chorus: ['꺼진 마이크', '“아, 아. 마이크 시험.”'] };
   // ───────── 음식. d 는 며칠 가는지(0 은 안 상한다), eat 은 탐사 중에 먹었을 때
   const F1 = (name, d, desc, eat) => ({ name, d, desc, eat });
   D.GRUB = {
@@ -12,7 +24,7 @@
   };
   // 구역마다 나오는 음식이 다르다
   D.GRUBZ = { alley: { ramen: 4, egg: 3, milk: 3, kimchi: 2, choco: 1 }, mart: { ham: 3, rice: 3, tuna: 3, kimchi: 3, egg: 2, ramen: 2 }, metro: { coffee: 4, choco: 4, tuna: 2, milk: 1 }, hospital: { rice: 3, milk: 3, coffee: 2, egg: 2, choco: 1 }, police: { mre: 4, coffee: 3, ham: 2, ramen: 2 }, tower: { mre: 4, choco: 3, coffee: 3, tuna: 1 } };
-  D.GRUBC = { vending: 0.7, shelf: 0.5, box: 0.24, stashed: 0.9, locker: 0.2, car: 0.25, trash: 0.08, stash: 0.3 };
+  D.GRUBC = { vending: 0.7, shelf: 0.5, box: 0.24, stashed: 0.9, locker: 0.2, car: 0.25, trash: 0.08, stash: 0.3, relief: 1 };
   // 짝꿍: 도시락에서 맞닿으면 먹지 않고 지니는 동안 힘이 된다
   D.PAIRS = [
     ['ramen', 'kimchi', '국룰', { hpPct: 0.08 }, '체력 +8%'], ['ramen', 'egg', '계란 탁', { atk: 0.05 }, '공격 +5%'], ['rice', 'ham', '밥도둑', { armor: 0.04 }, '피해 감소 +4%'], ['rice', 'tuna', '참치마요', { spd: 0.05 }, '이동 +5%'], ['rice', 'kimchi', '집밥', { streg: 0.15 }, '기력 회복 +15%'], ['coffee', 'choco', '야근 세트', { aspd: 0.07 }, '공격 속도 +7%'],
@@ -40,6 +52,14 @@
     cheol: { name: '오철', age: 38, was: '전파사 주인', job: 'radio', look: { coat: '#5a5fae', coat2: '#ffb84a', pants: '#2c2c3a', skin: '#d8a47a', hair: '#1f1c26', scarf: '#ffb84a', extra: 'cap', build: [1, 1, 0.96] }, hi: '“당신 방송 들었습니다. 잡음이 심하던데, 고쳐 드리죠.”', say: ['“이 주파수, 매일 같은 시간에 누가 숨을 쉽니다.”', '“고장 난 건 버리는 게 아니라 아직 안 고친 겁니다.”', '“이제 북쪽까지 들립니다. 당신 목소리요.”'], aid: '“출력 최대! 귀 막으세요!”' },
     minjae: { name: '강민재', age: 22, was: '배달 아르바이트', job: 'bench', look: { coat: '#e0563a', coat2: '#2a2a34', pants: '#2a2a34', skin: '#e8b68c', hair: '#2a2028', scarf: '#ffffff', extra: 'cap', build: [0.97, 0.94, 0.92] }, hi: '“오토바이만 고치면 뭐든 구해 옵니다. 진짜로.”', say: ['“리뷰 별 다섯 개 부탁드려요. 농담이에요.”', '“골목은 제가 형보다 잘 알걸요.”', '“여기 주소 외웠어요. 우리 집이니까.”'], aid: '“배달 왔습니다! 받으세요!”' },
   };
+  // 엔딩을 본 사람은 다른 사람의 이웃으로 찾아온다
+  Object.assign(D.FOLK, {
+    hajun: { name: '서하준', age: 27, was: '배달을 마친 사람', job: 'radio', past: 1, look: {}, hi: '“배달 왔습니다. 받는 사람, 여기 사는 전부요.”', say: ['“지우는 잘 지내요. 생일도 지났고요.”', '“이 동네 주소, 이제 제가 다 외워요.”', '“다음 배달은 같이 가요.”'], aid: '“엎드려요! 제가 맞힐게요!”' },
+    soyul: { name: '한소율', age: 31, was: '출동을 마친 사람', job: 'clinic', past: 1, look: {}, hi: '“신고받고 왔어요. 이번엔 안 늦었죠?”', say: ['“윤서 씨 아기, 벌써 웃어요.”', '“맥박 좋네요. 겁도 좀 먹고요. 정상이에요.”', '“같이 돌아갈 사람이 있다는 게 제일 좋은 약이에요.”'], aid: '“붙잡아요! 안 놓쳐요!”' },
+    taesik: { name: '마태식', age: 46, was: '길을 낸 사람', job: 'door', past: 1, look: {}, hi: '“벽이 약해 보여서 왔소. 부수러 온 건 아니고.”', say: ['“다리 다시 놨소. 이번엔 튼튼하게.”', '“무너뜨리는 건 순서, 쌓는 건 정성이오.”', '“이 집은 안 무너지오. 내가 봤소.”'], aid: '“비키시오! 한 방이면 되오!”' },
+  });
+  // 함께 나가면: 특기에 따라 돕는다
+  D.PAL = { okja: '방을 비우면 체력 8% 회복', dongsu: '상자와 금고를 두 배 빨리 연다', seoyeon: '쓰러질 때 한 번 살려 낸다', haneul: '음식을 두 배로 찾는다', cheol: '20초마다 전파로 가까운 적을 멈춘다', minjae: '가방 +8, 이동 +6%', hajun: '멀리서 총으로 돕는다', soyul: '쓰러질 때 한 번 살려 내고 함께 벤다', taesik: '묵직한 한 방으로 적을 넘어뜨린다' };
   D.WORK = { kitchen: '요리 효과 +15%', farm: '매일 식량 +1', rain: '매일 물 +1', clinic: '이틀에 붕대 1개', bench: '매일 고철 +2', radio: '청취자 +1, 습격 날짜를 안다', door: '방어 +3', bed: '이웃 모두의 마음이 조금 더 는다' };
   // 밤 방송: 하루 한 번
   D.SAY = {
@@ -58,19 +78,20 @@
     taesik: { name: '막힌 벽', a: '금 간 벽을 부숴라', b: '벽이 하나 남았다', done: '길을 냈다', bad: '', st: { fin: 0.03 }, note: '벽이 무너지면 가까운 적이 깔린다', log: ['벽 너머에 아이 그림이 있었다. 다리 위에 사람 하나가 서 있었다.', '무너뜨릴 때마다 순서를 센다. 이번에는 사람을 먼저 세었다.', '동네 사람들이 내가 낸 길에 이름을 붙였다. ‘태식로’. 민망해서 지우라고 했다.'] },
   };
   D.GOALN = [1, 3, 6];
-  Object.assign(D.CONTAINERS, {
+  Object.assign(D.CONTAINERS, { relief: { name: '구호 상자', time: 1.2, rolls: [4, 5], gear: 0.5, tier: 1.4, only: ['food', 'water', 'meds', 'ammo'] },
     habit: { name: '스피커', time: 0.35, sp: 'habit', label: '켜기', tier: 1 }, gbox: { name: '깨지는 소포', time: 0.5, sp: 'goal', label: '소포 들기', tier: 2 }, gdoor: { name: '받는 집', time: 0.7, sp: 'goal', label: '문 앞에 두기', tier: 2 }, ghurt: { name: '다친 사람', time: 1.2, sp: 'goal', label: '업기', tier: 2 }, gwall: { name: '금 간 벽', time: 1.3, sp: 'goal', label: '부수기', tier: 2 },
   });
 
   // ═════════ 은신처 ═════════
   const has = (p, k) => p.folk.find((f) => f.k === k), at = (p, w) => p.folk.filter((f) => f.w === w);
   E.folkCap = (p) => 1 + p.fac.bed; E.folkAt = at;
-  E.workMul = (p, w) => { let n = 0; for (const f of at(p, w)) if (f.m >= 1) n += D.FOLK[f.k].job === w ? 2 : 1; return n; };
+  E.workMul = (p, w) => { let n = 0; for (const f of at(p, w)) if (f.m >= 1 && !(f.hurt > 0) && !f.out) n += D.FOLK[f.k].job === w ? 2 : 1; return n; };
   E.assign = function (p, k, w) { const f = has(p, k); if (!f) return; for (const o of p.folk) if (o !== f && o.w === w) o.w = f.w === w ? '' : f.w; f.w = f.w === w ? '' : w; };
   E.takeIn = function (p, k) { if (has(p, k) || p.folk.length >= E.folkCap(p)) return false; const j = D.FOLK[k].job; p.folk.push({ k, m: 3, w: at(p, j).length ? '' : j, s: 0 }); p.met[k] = 1; p.guest = ''; return true; };
+  E.palOf = (p) => { const f = p.pal && has(p, p.pal); return f && !(f.hurt > 0) ? { k: f.k, x: 110, y: 0, hp: 3, cd: 1, dir: 1, w: 0, act: 0, sk: 8 } : null; };
   E.defence = (p) => [0, 3, 6, 10][p.fac.door] + E.workMul(p, 'door') * 3 + Math.floor(p.lv / 5) + (p.bar ? 3 : 0);
   E.cleared = (p) => { let n = 0; for (const z of D.ZONES) if (p.zones[z.id].boss) n++; return n; };
-  E.threat = (p) => Math.max(1, 2 + E.cleared(p) * 2 + Math.min(5, p.raid.n) + (p.said === 'here' ? 2 : p.said === 'song' ? 1 : p.said === 'quiet' ? -2 : 0));
+  E.threat = (p) => Math.max(1, 2 + D.DIFF[p.diff].raid + E.cleared(p) * 2 + Math.min(5, p.raid.n) + (p.said === 'here' ? 2 : p.said === 'song' ? 1 : p.said === 'quiet' ? -2 : 0));
   E.raidKnown = (p) => p.fac.radio >= 1 || E.workMul(p, 'radio') > 0 || p.raid.d <= 1;
   E.barricade = function (p) { if (p.bar || !E.canPay(p, { scrap: 4 })) return false; E.pay(p, { scrap: 4 }); p.bar = 1; return true; };
   E.airSay = function (p, k) { if (p.said) return null; p.said = k; const n = D.SAY[k].listen + (k === 'quiet' ? 0 : E.workMul(p, 'radio')); p.listen += n; return n; };
@@ -94,12 +115,12 @@
   // 가진 것으로 짝이 가장 많이 맞게 담는다
   E.autoPack = function (p) { for (let i = 0; i < 6; i++) E.unpack(p, i); const order = [0, 1, 2, 5, 4, 3], take = (k) => { for (const i of order) if (!p.pocket[i]) { E.packGrub(p, k, i); return; } }, room = () => order.some((i) => !p.pocket[i]); for (let n = 0; n < 6 && room(); n++) { let last = null; for (const i of order) if (p.pocket[i]) last = p.pocket[i].k; const own = E.pairsOf(p).map((o) => o.q); let q = last && D.PAIRS.find((x) => !own.includes(x) && ((x[0] === last && E.grubN(p, x[1])) || (x[1] === last && E.grubN(p, x[0])))); if (q) { take(q[0] === last ? q[1] : q[0]); continue; } q = D.PAIRS.find((x) => !own.includes(x) && E.grubN(p, x[0]) && E.grubN(p, x[1])); if (q) { take(q[0]); if (room()) take(q[1]); continue; } if (p.larder.length) take(p.larder[0].k); else break; } };
   // 능력치에 더하기: 도시락 짝꿍, 오늘 먹은 요리, 이웃, 청취자, 사람마다의 일
-  E.campSt = function (p, add) { for (const o of E.pairsOf(p)) add(o.q[3], 1); if (p.dish && D.DISH[p.dish]) add(D.DISH[p.dish].st, E.dishMul(p, p.dish)); if (p.goals) add(D.GOAL[p.char].st, Math.min(6, p.goals)); const r = E.workMul(p, 'radio'); if (r) add({ luck: 0.04 }, r); if (p.listen >= 10) add({ luck: 0.05 }, 1); };
+  E.campSt = function (p, add) { for (const o of E.pairsOf(p)) add(o.q[3], 1); if (p.dish && D.DISH[p.dish]) add(D.DISH[p.dish].st, E.dishMul(p, p.dish)); if (p.goals) add(D.GOAL[p.char].st, Math.min(6, p.goals)); const r = E.workMul(p, 'radio'); if (r) add({ luck: 0.04 }, r); if (p.listen >= 10) add({ luck: 0.05 }, 1); if (D.DIFF[p.diff].luck) add({ luck: D.DIFF[p.diff].luck }, 1); if (p.past.length) add({ hpPct: 0.04, atk: 0.03 }, p.past.length); };
   E.satMul = (p) => { const l = Math.min(p.sat, p.hyd); return l < 12 ? [0.78, 0.9] : l < 30 ? [0.9, 0.96] : l >= 70 ? [1.06, 1.03] : [1, 1]; };
   // 하루가 간다. 밤사이 있었던 일을 적어 둔다
   E.nextDay = function (p) {
-    const R = Math.random, L = [], say = (t, c) => L.push({ t, c: c || 0 }), F = p.fac; p.day++; p.sat = Math.max(0, p.sat - 26); p.hyd = Math.max(0, p.hyd - 28);
-    const fo = F.farm + E.workMul(p, 'farm'), wa = F.rain + E.workMul(p, 'rain'); p.mats.food += fo; p.mats.water += wa; if (fo || wa) say(`텃밭과 빗물받이에서 ${fo ? `식량 ${fo}` : ''}${fo && wa ? ', ' : ''}${wa ? `물 ${wa}` : ''}`, 1);
+    const R = Math.random, L = [], say = (t, c) => L.push({ t, c: c || 0 }), F = p.fac; p.day++; p.sat = Math.max(0, p.sat - 26); p.hyd = Math.max(0, p.hyd - 28 - (E.wx(p, p.day - 1) === 'heat' ? 14 : 0));
+    const fo = F.farm + E.workMul(p, 'farm'), wa = F.rain + E.workMul(p, 'rain') + (E.wx(p, p.day - 1) === 'rain' ? 2 : 0); p.mats.food += fo; p.mats.water += wa; if (fo || wa) say(`텃밭과 빗물받이에서 ${fo ? `식량 ${fo}` : ''}${fo && wa ? ', ' : ''}${wa ? `물 ${wa}` : ''}`, 1);
     if (F.farm && (F.farm > 1 || p.day % 2 === 0)) { E.addGrubTo(p, 'lettuce'); say('상추를 한 줌 땄다', 1); }
     const b = E.workMul(p, 'clinic'); if (b && (b > 1 || p.day % 2 === 0) && p.items.bandage < E.itemMax(p, 'bandage')) { p.items.bandage++; say('의무실에서 붕대 1개를 만들었다', 1); } const s = E.workMul(p, 'bench'); if (s) { p.mats.scrap += s * 2; if (s > 1) p.mats.parts++; say(`작업대에서 고철 ${s * 2}개${s > 1 ? ', 부품 1개' : ''}`, 1); }
     // 상한 음식은 거름이 된다
@@ -110,20 +131,24 @@
     if (E.cleared(p) >= 1 && p.stats.runs >= 2) { p.raid.d--; if (p.raid.d <= 0) { const a = E.defence(p), t = E.threat(p); p.raid.n++; p.raid.d = 2 + ((R() * 2) | 0); if (a >= t) { p.mats.scrap += 3; p.mats.ammo += 4; p.listen += 2; for (const f of p.folk) f.m = Math.min(5, f.m + 0.4); say(`밤에 습격이 있었다. 막아 냈다 (방어 ${a}, 위협 ${t}). 고철 3, 탄약 4`, 1); } else { const f = Math.ceil(p.mats.food * 0.3), w = Math.ceil(p.mats.water * 0.3); p.mats.food -= f; p.mats.water -= w; let g = null; if (p.larder.length) { g = p.larder[(R() * p.larder.length) | 0]; p.larder.splice(p.larder.indexOf(g), 1); } for (const q of p.folk) q.m = Math.max(0.5, q.m - 0.6); say(`밤에 습격을 당했다 (방어 ${a}, 위협 ${t}). 식량 ${f}, 물 ${w}${g ? `, ${D.GRUB[g.k].name}` : ''}을 잃었다`, 2); } p.bar = 0; } else if (p.raid.d === 1) say('발소리가 가까워진다. 내일 밤 습격이 온다', 2); }
     // 방송의 답
     if (p.said === 'ask') { const n = 1 + Math.floor(p.listen / 8), ks = ['food', 'water', 'cloth', 'scrap', 'meds']; const got = {}; for (let i = 0; i < Math.min(7, n + 1); i++) { const k = ks[(R() * ks.length) | 0]; p.mats[k]++; got[k] = (got[k] || 0) + 1; } say(`방송을 들은 사람이 두고 갔다. ${Object.entries(got).map((q) => `${D.MATS[q[0]].name} ${q[1]}`).join(', ')}`, 1); } if (p.said === 'song') { for (const f of p.folk) f.m = Math.min(5, f.m + 0.8); say('노래가 끝나고도 한참 아무도 말이 없었다', 0); } if (p.said === 'quiet' && R() < 0.4) { p.rerolls++; say('잡음 속에서 쓸모 있는 말을 건졌다. 다시 뽑기 1', 1); }
-    const free = Object.keys(D.FOLK).filter((k) => !has(p, k)); if (free.length && p.stats.runs >= 1 && !p.guest && (p.said === 'here' || R() < 0.22 + Math.min(0.2, p.listen * 0.01) + (p.folk.length ? 0 : 0.25))) p.guest = free[(R() * free.length) | 0];
+    for (const f of p.folk) { if (f.hurt > 0) f.hurt--; f.out = 0; } const free = Object.keys(D.FOLK).filter((k) => !has(p, k) && (!D.FOLK[k].past || p.past.includes(k))), old = free.filter((k) => D.FOLK[k].past); if (free.length && p.stats.runs >= 1 && !p.guest && (old.length || p.said === 'here' || R() < 0.22 + Math.min(0.2, p.listen * 0.01) + (p.folk.length ? 0 : 0.25))) p.guest = old.length ? old[0] : free[(R() * free.length) | 0];
     p.said = ''; p.hungry = p.sat < 30 || p.hyd < 30; p.report = L;
   };
   // 마음이 차면 한마디씩 한다
   E.folkTalk = function (p) { for (const f of p.folk) { const n = f.m >= 5 ? 3 : f.m >= 4.2 ? 2 : f.m >= 3.5 ? 1 : 0; if (n > (f.s || 0)) { f.s = (f.s || 0) + 1; return { f, t: D.FOLK[f.k].say[f.s - 1], gift: f.s === 3 }; } } return null; };
 
   // ═════════ 탐사 ═════════
-  const settle0 = E.settle; E.settle = function (p, sack, how) { p.dish = ''; const dead = how === 'dead', gl = (sack.grub || []).filter((g, i) => !dead || i % 5 < 2), r = settle0(p, sack, how); for (const k of gl) E.addGrubTo(p, k); r.grub = gl; r.grubLost = (sack.grub || []).length - gl.length; return r; };
+  const settle0 = E.settle; E.settle = function (p, sack, how) { p.dish = ''; const dead = how === 'dead', kp = D.DIFF[p.diff].keep, gl = (sack.grub || []).filter((g, i) => !dead || i % 5 < kp * 5), r = settle0(p, sack, how); for (const k of gl) E.addGrubTo(p, k); r.grub = gl; r.grubLost = (sack.grub || []).length - gl.length; return r; };
   const sack0 = P0.sack; P0.sack = function () { const s = sack0.call(this); s.grub = (this.grub || []).slice(); return s; };
   const pickW = (R, t) => { let s = 0; for (const k in t) s += t[k]; let r = R() * s; for (const k in t) { r -= t[k]; if (r <= 0) return k; } return Object.keys(t)[0]; };
   Object.assign(P0, {
     placeCamp() {
       this.grub = []; this.goal = null; this.aidN = 0; const p = this.p, H = D.HABIT[this.z.id], X = () => this.freeX(120, this.len - 120);
       for (const q of this.spread(this.first ? 1 : 3, (a) => a.kind === 'fight' || a.kind === 'elite')) this.into(q, () => this.addCont(X(), 0, 'habit'));
+      if (this.wx === 'drop' && !this.first) for (const q of this.spread(2)) this.into(q, () => this.addCont(X(), 0, 'relief'));
+      if (this.wx === 'herd' && !this.first) for (const q of this.rooms) if (q.kind === 'fight') this.into(q, () => { this.placeFoe(pickW(this.R, this.z.foes), {}); if (this.R() < 0.5) this.placeFoe(pickW(this.R, this.z.foes), {}); });
+      if (this.boss) this.into(this.rooms.find((q) => q.kind === 'boss'), () => this.props.push({ id: this.pid++, k: 'bell', b: this.boss.type, x: 395, y: 0, w: 34, h: 66, hp: 1, used: 0, cd: 0, n: 3 }));
+      if (this.mini) { const m = D.MINI[this.mini], q = this.rooms.find((a) => a.kind === 'elite'); this.into(q, () => { const o = this.foes.find((e) => e.elite); if (o) o.dead = o.gone = true; this.foes = this.foes.filter((e) => e !== o); const e = this.placeFoe(m.type, { elite: true }); e.hp = e.max = Math.round((e.max * 2.4 * D.ENEMIES.walker.hp) / D.ENEMIES[m.type].hp); e.cap = m.cap; this.cap0 = e; }); return; }
       if (this.first || this.deep) return; const c = p.char, G = (this.goal = { id: c, n: 0, need: c === 'taesik' ? 2 : 1, hp: 3, t: 95, on: false, done: false, bad: false }), put = (q, k, o) => this.into(q, () => this.addCont(X(), 0, k, o)), l = this.spread(3, (a) => a.kind !== 'secret');
       if (c === 'hajun' && l.length > 1) { put(l[0], 'gbox'); put(l[1], 'gdoor', { lock: true }); G.at = l[0].id; G.to = l[1].id; } else if (c === 'soyul') { put(l[0], 'ghurt'); G.at = l[0].id; } else if (c === 'taesik') { put(l[0], 'gwall'); put(l[1] || l[0], 'gwall'); } else this.goal = null;
       const g = p.grave; if (g && g.zi === this.zi) { const q = this.spread(1, (a) => a.kind === 'fight')[0]; if (q) this.into(q, () => { const e = this.spawn(this.zi > 2 ? 'runner' : 'walker', clamp(this.freeX(200, this.len - 200), 200, this.len - 200), 0, { elite: true }); e.me = 1; e.hp = e.max = Math.round(e.max * 1.35); e.h = 82; e.room = q.id; this.mine = e; }); }
@@ -136,6 +161,19 @@
     tossGrub(i) { if (i < 0 || i >= this.grub.length) return; this.grub.splice(i, 1); this.bagN--; },
     // 도시락 꺼내 먹기: 싸우는 중에도 한 입은 된다
     eatPocket(i) { const g = this.p.pocket[i], p = this.pl; if (!g) return null; const f = D.GRUB[g.k], e = f.eat; this.p.pocket[i] = 0; if (e.wound) p.wound = 0; if (e.heal) this.heal(this.st.hp * e.heal); if (e.st) p.buffs.push({ t: e.t, st: e.st, id: 'grub' }); this.p.sat = clamp(this.p.sat + (e.sat || 0), 0, 100); this.p.hyd = clamp(this.p.hyd + (e.hyd || 0), 0, 100); this.p.hungry = this.p.sat < 30 || this.p.hyd < 30; this.refresh(); this.emit('ate', { k: g.k, x: p.x, y: p.y }); return f; },
+    seeK() { return this.wx === 'fog' ? 0.55 : this.wx === 'dark' ? 0.7 : 1; },
+    // 우두머리의 습관
+    ringBell(q) { const b = this.boss; q.wob = 0.3; if (!this.gate || !b || b.dead || q.cd > 0) return; q.n--; q.cd = 14; if (q.n <= 0) q.used = 1; b.stagger = Math.max(b.stagger, 2.6); b.atk = null; b.ch = false; b.run = null; b.st = 'chase'; b.bow = 2.6; this.shots = this.shots.filter((s) => s.own); this.log.bell = (this.log.bell || 0) + 1; this.emit('bell', { b: q.b, x: q.x, y: -60 }); },
+    // 함께 온 이웃
+    palSave() { const a = this.pal; if (!a || a.hp <= 0 || a.saved || (a.k !== 'seoyeon' && a.k !== 'soyul')) return false; a.saved = 1; const p = this.pl; p.hp = this.st.hp * 0.35; p.wound = 0; this.emit('palSave', { k: a.k, x: p.x, y: p.y }); return true; },
+    stepPal(dt) {
+      const a = this.pal, p = this.pl; if (!a || a.hp <= 0) return; if (a.rm !== this.room.id) { a.rm = this.room.id; a.x = p.x - p.dir * 40; a.y = p.y; }
+      const far = a.k === 'hajun' || a.k === 'cheol', big = a.k === 'taesik'; a.cd -= dt; if (a.act > 0) a.act -= dt; const f = this.foes.filter((e) => this.canAim(e) && e.aware && !e.b.lurk && Math.abs(e.x - p.x) < 330 && Math.abs(e.y - p.y) < 90).sort((m, n) => Math.abs(m.x - a.x) - Math.abs(n.x - a.x))[0], rg = far ? 260 : 54, tx = f && Math.abs(f.x - a.x) > rg * 0.8 ? f.x - sign(f.x - a.x) * rg * 0.7 : f ? a.x : p.x - p.dir * 46, d = tx - a.x, mv = Math.abs(d) > 14 ? sign(d) * Math.min(Math.abs(d) / dt, 190 + Math.max(0, Math.abs(d) - 160)) : 0;
+      if (!(a.act > 0.15)) { a.x = clamp(a.x + mv * dt, 20, this.len - 20); a.w += Math.abs(mv) * dt; a.run = mv ? 1 : 0; if (mv) a.dir = sign(mv); else a.dir = f ? sign(f.x - a.x) : p.dir; } a.y += (p.y - a.y) * Math.min(1, 7 * dt);
+      if (f && a.cd <= 0 && Math.abs(f.x - a.x) < rg + f.w / 2 + 8) { a.cd = big ? 2.1 : far ? 1.3 : 1.15; a.act = 0.35; a.dir = sign(f.x - a.x); if (far) this.emit('zap', { x: a.x + a.dir * 16, y: a.y - 36, x2: f.x, y2: f.y - f.h * 0.6 }); this.hitFoe(f, this.wdmg() * (big ? 0.95 : far ? 0.42 : a.k === 'soyul' ? 0.55 : 0.36), { src: 'echo', kx: a.dir * (big ? 240 : 60), poise: big ? 34 : 6 }); }
+      if (a.k === 'cheol' && f && (a.sk -= dt) <= 0) { a.sk = 20; for (const e of this.foes) if (this.canAim(e) && Math.abs(e.x - a.x) < 260) e.stagger = Math.max(e.stagger, e.boss ? 0.8 : 2); this.emit('slam', { x: a.x, y: a.y, r: 240 }); }
+      if (a.k === 'okja') { const hot = this.room.hot; if (a.hot && !hot && this.left() === 0) { this.heal(this.st.hp * 0.08); } a.hot = hot; }
+    },
     habit(c) {
       const H = D.HABIT[this.z.id], s = c.x > this.len / 2 ? -1 : 1; let i = 0; for (const e of this.foes.filter((q) => !q.dead && !q.boss && !(q.charm > 0) && !(q.down > 0)).sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x))) { e.lure = 8; e.lureX = clamp(c.x + s * (54 + i * 26), 30, this.len - 30); e.aware = false; e.st = 'idle'; e.sus = 0; e.hab = 8; e.hs = H.say[i % H.say.length]; e.atk = null; e.rageN = 0; i++; } this.log.habit = (this.log.habit || 0) + 1; this.emit('habit', { x: c.x, y: c.y, n: i });
     },
@@ -146,6 +184,7 @@
       else { G.n++; this.emit('slam', { x: c.x, y: 0, r: 230 }); this.noise(c.x, 420); for (const e of this.foes) if (!e.dead && !(e.charm > 0) && Math.abs(e.x - c.x) < 230) { this.rawHit(e, Math.max(this.wdmg() * 2.6, e.max * (e.elite ? 0.25 : 0.6))); if (!e.dead) e.stagger = Math.max(e.stagger, 1.2); } for (let i = 0; i < 3; i++) this.dropMat(c.x + (i - 1) * 20, -40, i < 2 ? 'scrap' : 'parts', 1, true); if (G.n >= G.need) this.goalWin(); else this.emit('goal', { s: D.GOAL.taesik.b, x: p.x, y: p.y }); }
     },
     stepCamp(dt) {
+      this.stepPal(dt); for (const q of this.props) if (q.k === 'bell') { if (q.cd > 0) q.cd -= dt; if (q.wob > 0) q.wob -= dt; } if (this.boss && this.boss.bow > 0) this.boss.bow -= dt;
       const G = this.goal, p = this.pl, b = this.boss; for (const e of this.foes) if (e.hab > 0) { e.hab -= dt; if (e.aware || e.dead || !(e.lure > 0)) e.hab = 0; }
       if (G && G.id === 'soyul' && G.on && !G.done && !G.bad) { G.t -= dt; if (G.t <= 0) { G.bad = true; this.emit('goalBad', { s: D.GOAL.soyul.bad }); } }
       // 마지막 싸움: 마음을 연 이웃과 방송을 듣던 사람들이 돕는다
@@ -159,13 +198,16 @@
   });
   // 끼워 넣기
   const openSp0 = P0.openSp; P0.openSp = function (c, k) { if (k.sp === 'habit') this.habit(c); else if (k.sp === 'goal') this.goalAct(c); else openSp0.call(this, c, k); };
-  const openCont0 = P0.openCont; P0.openCont = function (c) { const r = D.GRUBC[c.k]; openCont0.call(this, c); if (r && this.R() < r) { const k = pickW(this.R, D.GRUBZ[this.z.id]), n = this.addGrub(k); this.emit('grub', { k, n, x: c.x, y: c.y }); } };
+  const openCont0 = P0.openCont; P0.openCont = function (c) { const r = D.GRUBC[c.k]; openCont0.call(this, c); if (this.wx === 'dark' && !D.CONTAINERS[c.k].sp && this.R() < 0.6) { const m = pickW(this.R, this.roomLoot()); if (this.addMat(m, 1)) this.emit('mat', { id: m, n: 1, x: c.x, y: c.y - 20 }); } if (r && this.R() < r * (this.pal && this.pal.hp > 0 && this.pal.k === 'haneul' ? 2 : 1)) { const k = pickW(this.R, D.GRUBZ[this.z.id]), n = this.addGrub(k); this.emit('grub', { k, n, x: c.x, y: c.y }); } };
+  const hitProp0 = P0.hitProp; P0.hitProp = function (q, d) { if (q.k === 'bell') this.ringBell(q); else hitProp0.call(this, q, d); };
+  const calc0 = P0.calc; P0.calc = function () { const s = calc0.call(this), a = this.pal; if (this.wx === 'heat') s.streg *= 0.8; if (a && a.hp > 0) { if (a.k === 'minjae') { s.bag += 8; s.spd += 0.06; } if (a.k === 'dongsu') s.search *= 2; } return s; };
+  const gain0 = P0.gainXp; P0.gainXp = function (n, x, y) { gain0.call(this, this.wx === 'herd' ? n * 1.35 : n, x, y); };
   const step0 = P0.step; P0.step = function (inp) { step0.call(this, inp); if (!this.over && !this.evt && !(this.stop > 0)) this.stepCamp(1 / 60); };
-  const noise0 = P0.noise; P0.noise = function (x, r) { noise0.call(this, x, r * [1, 1.2, 1.45][this.heavy()]); };
-  const hurt0 = P0.hurt; P0.hurt = function (dmg, x, src, o) { const h = this.pl.hp, r = hurt0.call(this, dmg, x, src, o), G = this.goal; if (G && G.id === 'hajun' && G.on && !G.done && !G.bad && this.pl.hp < h - 0.5) { G.hp--; if (G.hp <= 0) { G.bad = true; this.emit('goalBad', { s: D.GOAL.hajun.bad }); } else this.emit('crack', { x: this.pl.x, y: this.pl.y, n: G.hp }); } return r; };
+  const noise0 = P0.noise; P0.noise = function (x, r) { noise0.call(this, x, r * [1, 1.2, 1.45][this.heavy()] * (this.wx === 'rain' ? 0.5 : 1)); };
+  const hurt0 = P0.hurt; P0.hurt = function (dmg, x, src, o) { const h = this.pl.hp, r = hurt0.call(this, dmg, x, src, o), G = this.goal, a = this.pal; if (a && a.hp > 0 && !this.over && this.pl.hp < h - 0.5 && Math.abs(a.x - this.pl.x) < 130 && this.R() < 0.3) { a.hp--; this.emit('palHurt', { k: a.k, n: a.hp }); if (a.hp <= 0) this.refresh(); } if (G && G.id === 'hajun' && G.on && !G.done && !G.bad && this.pl.hp < h - 0.5) { G.hp--; if (G.hp <= 0) { G.bad = true; this.emit('goalBad', { s: D.GOAL.hajun.bad }); } else this.emit('crack', { x: this.pl.x, y: this.pl.y, n: G.hp }); } return r; };
   const kill0 = P0.kill; P0.kill = function (e, o) { const was = e.dead; kill0.call(this, e, o); if (e.me && e.dead && !was && this.p.grave) { const g = this.p.grave; this.p.grave = 0; for (const q of g.gear) this.drops.push({ x: e.x, y: e.y - 30, vx: (this.R() - 0.5) * 200, vy: -360, kind: 'gear', g: q, t: 0 }); for (const k in g.mats) for (let i = 0; i < Math.min(8, g.mats[k]); i++) this.dropMat(e.x, e.y - 30, k, 1, true); this.log.grave = 1; this.emit('grave', { x: e.x, y: e.y - 60 }); } };
   const finish0 = P0.finish; P0.finish = function (how) {
-    if (this.over) return; const p = this.p, k = this.load01(), full = how === 'extract' && !this.first && k >= 0.9, sk = this.sack(), G = this.goal, first = this.first; if (G && how === 'extract' && G.id === 'soyul' && G.on && !G.bad) this.goalWin(); finish0.call(this, how); const r = this.over; if (!r) return;
+    if (this.over) return; const p = this.p, k = this.load01(), full = how === 'extract' && !this.first && k >= 0.9, sk = this.sack(), G = this.goal, first = this.first; if (G && how === 'extract' && G.id === 'soyul' && G.on && !G.bad) this.goalWin(); const a = this.pal, f0 = a && has(p, a.k); if (f0) { f0.out = 1; if (a.hp <= 0) f0.hurt = 3; else f0.m = Math.min(5, f0.m + 0.4); } finish0.call(this, how); const r = this.over; if (!r) return; if (this.mini && r.how === 'extract' && this.cap0 && this.cap0.dead) { p.pass[this.mini] = 1; r.mini = this.mini; }
     if (full) { r.full = {}; for (const m in this.bag) { const n = Math.floor(this.bag[m] * 0.25 + 0.5); if (n) { r.full[m] = n; p.mats[m] += n; } } }
     if (r.how === 'dead' && !this.deep && !first) { const gear = sk.gear.filter((g) => !p.gear.includes(g)).sort((a, b) => b.rar - a.rar).slice(0, 5); p.grave = { zi: this.zi, gear, mats: r.lost, day: p.day }; r.grave = 1; }
     if (G && G.done && how === 'extract') { p.goals = (p.goals || 0) + 1; p.mats.parts += 2; p.mats.food += 2; p.listen++; r.goal = { ok: 1, n: p.goals }; const i = D.GOALN.indexOf(p.goals); if (i >= 0) r.goal.log = D.GOAL[G.id].log[i]; if (p.goals % 3 === 0) { const l = []; for (const s in E.SLOTS) for (const c in D[E.SLOTS[s]]) if (D[E.SLOTS[s]][c].who === p.char) l.push([s, c]); const a = l[(this.R() * l.length) | 0], g = E.makeGear(p, this.R, a[0], a[1], 3, this.elv + 1); p.gear.push(g); E.dexGear(p, g); r.goal.g = g; r.gear.push(g); } } else if (G) r.goal = { ok: 0, bad: G.bad };
