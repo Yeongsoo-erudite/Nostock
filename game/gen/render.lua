@@ -112,6 +112,11 @@ KEYS({"x", "r"}),
 KEYS({"x", "y", "h"}),
 KEYS({"gun", "gunA"}),
 KEYS({"ready", "wep"}),
+KEYS({"b", "type", "h", "w", "id", "vx", "walkT", "st", "aware", "t", "tot", "charm", "stagger"}),
+KEYS({"combo", "lunge", "dodge", "upper", "air", "dive", "bowl", "exe", "sneak", "open"}),
+KEYS({"ph", "run"}),
+KEYS({"x", "y", "r", "st", "d"}),
+KEYS({"b", "type", "h", "w", "id", "vx", "walkT", "st", "atk", "aware", "t", "tot", "charm", "stagger", "boss", "phase"}),
 KEYS({"r", "rim", "sh"}),
 KEYS({"look"}),
 KEYS({"base", "slot", "id", "rar"}),
@@ -16739,20 +16744,501 @@ _M.ink(_t584, _t585, _t586, Object_assign(OBJ({ph = 0, run = 0, t = _t583, wep =
 end
 end
 _M.POSE = OBJ({hajun = OBJ({gun = "pistol", gunA = 0}, _K[108]), soyul = OBJ({ready = 1, wep = "knife"}, _K[109]), taesik = OBJ({ready = 1, wep = "hammer"}, _K[109])}, _K[46])
+_M.TF = OBJ({}, nil)
+_M.techFoe = function(st)
+local cv, c, b, e
+if T(_M.TF[st]) then
+do
+return _M.TF[st]
+end
+end
+cv = _M.K2.cv(160, 200)
+c = cv:getContext("2d")
+b = _M.D.ENEMIES.walker
+e = OBJ({b = b, type = "walker", h = b.h, w = b.w, id = 4, vx = 0, walkT = 4, st = st, aware = true, t = ((st == "wind") and 0.12 or 0), tot = 0.5, charm = 0, stagger = ((st == "hit") and 0.3 or 0)}, _K[110])
+c:translate(80, 180)
+c:scale(2, 2)
+_M.K2.sprite(c, 2, (b.h * 1.6), (b.h * 1.75), 16, function(q)
+return _M.zombie(q, e, 1)
+end, OBJ({ink = "#08050d", r = 1.8, rim = "#ffb184", sh = "rgba(30,10,58,.6)"}, _K[18]))
+do
+_M.TF[st] = cv
+local _t587 = _M.TF[st]
+return _t587
+end
+end
+_M.V.tech = function(canvas, id, char, look, t)
+local w_, h, c, B, G, P2, q, cl, seg, m, hx, hy, hd, o, fs, F0, fx, at, arc
+w_ = canvas.width
+h = canvas.height
+c = canvas:getContext("2d")
+B = function(x, y, a, b, q)
+c.fillStyle = q
+c:fillRect(Mround(x), Mround(y), Mround(a), Mround(b))
+end
+c:setTransform(1, 0, 0, 1, 0, 0)
+c.globalAlpha = 1
+B(0, 0, w_, h, "#5a4a78")
+B(0, (h * 0.5), w_, (h * 0.5), "#7a5a80")
+do
+local i
+i = 0
+while true do
+if not LT(i, 8) then break end
+do
+local bh
+bh = (26 + MOD((i * 37), 34))
+B(((i * (w_ / 8)) + 4), ((h - 14) - bh), ((w_ / 8) - 6), bh, "#463a62")
+end
+i = i + 1
+end
+end
+G = (h - 14)
+B(0, G, w_, 14, "#35293f")
+B(0, G, w_, 2, "#9b86a4")
+P2 = (OBJ({combo = 1.9, lunge = 1.5, dodge = 2.1, upper = 2, air = 2.6, dive = 1.7, bowl = 2, exe = 2, sneak = 2.2, open = 2.2}, _K[111]))[id]
+q = MOD(t, P2)
+cl = function(a)
+return Mmax(0, Mmin(1, a))
+end
+seg = function(a, b)
+return cl(((q - a) / (b - a)))
+end
+m = (w_ / 2)
+hx = (m - 34)
+hy = 0
+hd = 1
+o = OBJ({ph = 0, run = 0}, _K[112])
+fs = ARR({[0] = OBJ({x = (m + 14), y = 0, r = 0, st = "idle", d = (-1)}, _K[113])}, 1)
+F0 = fs[0]
+fx = ARR({}, 0)
+at = function(k, a, d)
+if (LE(a, q) and LT(q, (a + d))) then
+o.atk = OBJ({c = k, q = ((q - a) / d)}, _K[10])
+do
+return true
+end
+end
+do
+return false
+end
+end
+arc = function(a, d, H)
+local k
+k = seg(a, (a + d))
+do
+return ((LT(0, k) and LT(k, 1)) and (((H * 4) * k) * (1 - k)) or 0)
+end
+end
+if (id == "combo") then
+local k
+forEach(ARR({[0] = ARR({[0] = 1, 0.2, (0.3)}, 3), ARR({[0] = 2, 0.55, (0.3)}, 3), (ARR({[0] = 3, 0.95, (0.45)}, 3))}, 3), function(a, i)
+local k
+at(a[0], a[1], a[2])
+k = ((q - a[1]) - (a[2] * 0.45))
+if ((k > 0) and (k < 0.14)) then
+F0.st = "hit"
+F0.x = (F0.x + (LT(i, 2) and 3 or 0))
+push(fx, ARR({[0] = (m + 12), (G - 34), (LT(i, 2) and 14 or 26), ((k / 0.14))}, 4))
+end
+end)
+k = seg(1.15, 1.6)
+F0.x = (F0.x + (k * 60))
+F0.y = arc(1.15, 0.45, 26)
+F0.r = (k * 1.4)
+if LT(0, k) then
+F0.st = "hit"
+end
+end
+if (id == "lunge") then
+local k
+k = seg(0.35, 0.5)
+hx = ((m - 96) + (k * 58))
+if (LT(0, k) and LT(k, 1)) then
+o.run = 1
+o.ph = 1.2
+push(fx, ARR({[0] = "line", (hx - 30), (G - 30), (34)}, 4))
+end
+at(1, 0.4, 0.4)
+if ((q > 0.6) and (q < 0.78)) then
+F0.st = "hit"
+F0.x = (F0.x + 5)
+push(fx, ARR({[0] = (m + 12), (G - 34), 18, (((q - 0.6) / 0.18))}, 4))
+end
+end
+if (id == "dodge") then
+local k
+if ((q > 0.25) and (q < 0.8)) then
+F0.st = "wind"
+end
+k = seg(0.62, 0.95)
+hx = ((m - 30) + (k * 84))
+if (LT(0, k) and LT(k, 1)) then
+o.dodge = (1 - k)
+end
+if LE(1, k) then
+hd = (-1)
+end
+if ((q > 0.7) and (q < 1.1)) then
+push(fx, ARR({[0] = "txt", "완벽 회피", m, 20, ("#8feaff")}, 5))
+end
+at(3, 1.2, 0.45)
+if ((q > 1.4) and (q < 1.6)) then
+F0.st = "hit"
+F0.x = (F0.x - 6)
+push(fx, ARR({[0] = (m + 8), (G - 34), 26, (((q - 1.4) / 0.2))}, 4))
+push(fx, ARR({[0] = "txt", "반격", m, 34, ("#8feaff")}, 5))
+end
+end
+if (id == "upper") then
+local k, y
+k = seg(0.2, 0.5)
+hx = ((m - 90) + (k * 58))
+if (LT(0, k) and LT(k, 1)) then
+o.dodge = (1 - k)
+end
+at(2, 0.6, 0.4)
+y = arc(0.76, 0.95, 52)
+F0.y = y
+if LT(0, y) then
+F0.st = "hit"
+F0.r = (0.3 + (seg(0.76, 1.7) * 1.1))
+else
+if (q > 1.7) then
+F0.r = 1.4
+F0.st = "hit"
+end
+end
+if ((q > 0.76) and (q < 0.95)) then
+push(fx, ARR({[0] = (m + 10), (G - 34), 24, (((q - 0.76) / 0.19))}, 4))
+end
+end
+if (id == "air") then
+local up, dn, Y
+up = seg(0.2, 0.55)
+dn = seg(1.75, 2)
+Y = (((34 * up) * (2 - up)) * (1 - (dn * dn)))
+hx = (m - 24)
+hy = Y
+o.air = (Y > 1)
+F0.x = (m + 18)
+F0.st = "hit"
+F0.r = 0.35
+F0.y = (Y + 4)
+forEach(ARR({[0] = 0.6, 0.9, 1.2, (1.5)}, 4), function(a, i)
+local k
+at(((i == 3) and 3 or (1 + MOD(i, 2))), a, 0.29)
+k = ((q - a) - 0.13)
+if ((k > 0) and (k < 0.13)) then
+push(fx, ARR({[0] = (m + 14), ((G - 34) - Y), ((i == 3) and 26 or 15), ((k / 0.13))}, 4))
+end
+end)
+if (q > 1.63) then
+local k
+k = seg(1.63, 1.75)
+F0.y = (38 * (1 - k))
+F0.r = 1.4
+if (LE(1, k) and (q < 2)) then
+push(fx, ARR({[0] = "wave", (m + 18), G, 40, (seg(1.75, 2))}, 5))
+end
+end
+if (q < 0.2) then
+F0.st = "idle"
+F0.r = 0
+F0.y = 0
+end
+end
+if (id == "dive") then
+local up, dn
+up = seg(0.15, 0.5)
+dn = seg(0.62, 0.74)
+hx = m
+hy = (((27 * up) * (2 - up)) * (1 - dn))
+o.air = LT(1, hy)
+if ((q > 0.55) and (q < 0.74)) then
+o.atk = OBJ({c = 3, q = 0.3}, _K[10])
+else
+if (LE(1, dn) and (q < 1.05)) then
+o.atk = OBJ({c = 3, q = 0.52}, _K[10])
+end
+end
+F0.x = (m + 40)
+push(fs, OBJ({x = (m - 40), y = 0, r = 0, st = "idle", d = 1}, _K[113]))
+if LE(1, dn) then
+local k
+k = seg(0.74, 1.3)
+forEach(fs, function(f, i)
+local s
+s = (T(i) and (-1) or 1)
+f.x = (f.x + ((s * k) * 26))
+f.y = arc(0.74, 0.5, 24)
+f.r = (((-k) * 1.4) * (-1))
+f.st = "hit"
+end)
+if (q < 1.05) then
+push(fx, ARR({[0] = "wave", m, G, 74, (seg(0.74, 1.05))}, 5))
+end
+end
+if ((q > 0.6) and (q < 0.74)) then
+push(fx, ARR({[0] = "drop", m, ((G - 60))}, 3))
+end
+end
+if (id == "bowl") then
+local k
+hx = (m - 70)
+F0.x = (m - 26)
+push(fs, OBJ({x = (m + 44), y = 0, r = 0, st = "idle", d = (-1)}, _K[113]))
+at(3, 0.3, 0.45)
+k = seg(0.5, 0.78)
+F0.x = (F0.x + (k * 54))
+F0.y = arc(0.5, 0.7, 20)
+if LT(0, k) then
+F0.st = "hit"
+F0.r = (0.3 + (seg(0.5, 1.2) * 1.1))
+end
+if (q > 0.78) then
+local j
+j = seg(0.78, 1.3)
+fs[1].x = (fs[1].x + (j * 34))
+fs[1].y = arc(0.78, 0.5, 16)
+fs[1].r = (j * 1.4)
+fs[1].st = "hit"
+if (q < 0.98) then
+push(fx, ARR({[0] = (m + 38), (G - 34), 28, (((q - 0.78) / 0.2))}, 4))
+end
+if (q < 1.2) then
+push(fx, ARR({[0] = "txt", "꽝", (m + 40), 24, ("#ffcf8a")}, 5))
+end
+end
+end
+if (id == "exe") then
+local k
+hx = ((m - 80) + (seg(0.7, 0.88) * 48))
+F0.st = "hit"
+if (q < 1.05) then
+push(fx, ARR({[0] = "txt", "처형", (m + 14), (G - 82), (((Msin((t * 16)) > 0) and "#ffffff" or "#ff4f5f"))}, 5))
+end
+if (q > 0.7) then
+o.atk = OBJ({c = 3, q = Mmin(0.95, (0.12 + ((q - 0.7) * 0.9)))}, _K[10])
+end
+k = seg(1.05, 1.5)
+F0.x = (F0.x + (k * 66))
+F0.y = arc(1.05, 0.45, 22)
+F0.r = (k * 1.5)
+if ((q > 1.05) and (q < 1.3)) then
+push(fx, ARR({[0] = (m + 14), (G - 34), 40, (((q - 1.05) / 0.25))}, 4))
+end
+if (q > 1.1) then
+push(fx, ARR({[0] = "txt", "체력 회복", (m - 34), 22, ("#7dffb0")}, 5))
+end
+end
+if (id == "sneak") then
+local k
+F0.d = 1
+F0.x = (m + 30)
+k = seg(0.1, 0.9)
+hx = ((m - 100) + (k * 88))
+if LT(k, 1) then
+o.run = 0.5
+o.ph = (q * 7)
+end
+at(3, 1, 0.45)
+if (q > 1.2) then
+F0.st = "hit"
+F0.x = (F0.x + (seg(1.2, 1.5) * 30))
+F0.r = (seg(1.2, 1.6) * 1.4)
+if (q < 1.42) then
+push(fx, ARR({[0] = (m + 28), (G - 34), 30, (((q - 1.2) / 0.22))}, 4))
+end
+if (q < 1.9) then
+push(fx, ARR({[0] = "txt", "기습", (m + 26), 24, ("#d7a6ff")}, 5))
+end
+end
+end
+if (id == "open") then
+local st, b, K, cv, z
+SETLEN(fs, 0)
+hx = (m - 46)
+st = ((q < 0.8) and "wind" or "rec")
+b = _M.D.BOSSES.manager
+K = ("B" .. S(st))
+if (not T(_M.TF[K])) then
+local cv, e, z
+cv = _M.K2.cv(260, 260)
+e = OBJ({b = b, type = "manager", h = b.h, w = b.w, id = 4, vx = 0, walkT = 4, st = st, atk = "slam", aware = true, t = 0.2, tot = 0.8, charm = 0, stagger = 0, boss = true, phase = 1}, _K[114])
+z = cv:getContext("2d")
+z:translate(130, 236)
+z:scale(1.6, 1.6)
+_M.K2.sprite(z, 1.6, (b.h * 1.42), (b.h * 1.75), 16, function(v)
+return _M.boss(v, e, 1)
+end, OBJ({ink = "#08050d", r = 1.8, rim = "#ffb184", sh = "rgba(30,10,58,.6)"}, _K[18]))
+_M.TF[K] = cv
+end
+cv = _M.TF[K]
+z = 0.56
+c:save()
+c:translate((m + 34), G)
+c:scale((-z), z)
+c:drawImage(cv, (-130), (-236))
+c:restore()
+if (q < 0.8) then
+hx = (m - 90)
+push(fx, ARR({[0] = "txt", "피한다", (m - 88), 24, ("#ffb0a0")}, 5))
+else
+hx = ((m - 90) + (seg(0.8, 0.95) * 44))
+do
+local _t588, _t589 = ITER(ARR({[0] = 0.95, 1.3, (1.65)}, 3)), 0
+while _t589 < _t588.n do
+local a
+a = _t588[_t589]
+_t589 = _t589 + 1
+do
+local k
+at((LT(1.5, a) and 3 or 1), a, 0.32)
+k = ((q - a) - 0.14)
+if ((k > 0) and (k < 0.15)) then
+push(fx, ARR({[0] = (m + 10), (G - 34), 20, ((k / 0.15))}, 4))
+end
+end
+end
+end
+push(fx, ARR({[0] = "txt", "빈틈!", (m + 40), 14, ("#7dffe0")}, 5))
+end
+end
+do
+local _t590, _t591 = ITER(fs), 0
+while _t591 < _t590.n do
+local f
+f = _t590[_t591]
+_t591 = _t591 + 1
+do
+c.fillStyle = "rgba(0,0,0,.35)"
+c:beginPath()
+c:ellipse(f.x, (G + 2), 15, 3, 0, 0, _M.TAU)
+fill(c)
+c:save()
+c:translate(f.x, (G - f.y))
+c:scale((-f.d), 1)
+if T(f.r) then
+c:translate(0, (-24))
+do
+local _t592
+if LT(f.d, 0) then
+_t592 = f.r
+else
+_t592 = (-f.r)
+end
+c:rotate(_t592)
+end
+c:translate(0, (24 - (Mmin(1, f.r) * 0)))
+end
+c:scale((f.d * f.d), 1)
+c:scale((-1), 1)
+c:drawImage(_M.techFoe(f.st), (-40), (-90), 80, 100)
+c:restore()
+end
+end
+end
+c.fillStyle = "rgba(0,0,0,.35)"
+c:beginPath()
+c:ellipse(hx, (G + 2), 15, 3, 0, 0, _M.TAU)
+fill(c)
+c:save()
+c:translate(hx, (G - hy))
+c:scale(hd, 1)
+_M.V.hero(c, char, 0, 0, 1, t, o, look)
+c:restore()
+do
+local _t593, _t594 = ITER(fx), 0
+while _t594 < _t593.n do
+local f
+f = _t593[_t594]
+_t594 = _t594 + 1
+do
+if (f[0] == "txt") then
+c.font = "16px \"Black Han Sans\", sans-serif"
+c.textAlign = "center"
+c.lineWidth = 4
+c.strokeStyle = "rgba(15,8,18,.95)"
+c:strokeText(f[1], f[2], f[3])
+c.fillStyle = f[4]
+c:fillText(f[1], f[2], f[3])
+else
+if (f[0] == "line") then
+do
+local i
+i = 0
+while true do
+if not LT(i, 3) then break end
+do
+B((f[1] - (i * 8)), ((f[2] + (i * 9)) - 12), f[3], 2, "rgba(255,240,220,.55)")
+end
+i = i + 1
+end
+end
+else
+if (f[0] == "drop") then
+do
+local i
+i = 0
+while true do
+if not LT(i, 4) then break end
+do
+B(((f[1] - 14) + (i * 9)), ((f[2] - 24) + (MOD(i, 2) * 8)), 2, 40, "rgba(255,240,220,.55)")
+end
+i = i + 1
+end
+end
+else
+if (f[0] == "wave") then
+c.strokeStyle = ("rgba(255,214,120," .. S((1 - f[4])) .. ")")
+c.lineWidth = 3
+c:beginPath()
+c:ellipse(f[1], f[2], (10 + (f[3] * f[4])), (3 + (7 * f[4])), 0, 0, _M.TAU)
+c:stroke()
+else
+local r
+r = (f[2] * (0.5 + (f[3] * 0.7)))
+c.strokeStyle = ("rgba(255,244,214," .. S((1 - f[3])) .. ")")
+c.lineWidth = 3
+do
+local i
+i = 0
+while true do
+if not LT(i, 6) then break end
+do
+local a
+a = ((i * 1.047) + 0.4)
+c:beginPath()
+c:moveTo((f[0] + ((Mcos(a) * r) * 0.4)), (f[1] + ((Msin(a) * r) * 0.4)))
+c:lineTo((f[0] + (Mcos(a) * r)), (f[1] + (Msin(a) * r)))
+c:stroke()
+end
+i = i + 1
+end
+end
+end
+end
+end
+end
+end
+end
+end
+end
 _M.V.hero = function(c, id, x, y, s, t, o, look)
 c:save()
 c:translate(x, y)
 c:scale(s, s)
 do
-local _t589 = c
-local _t590 = s
-local _t591 = id
-local _t588 = OBJ({ph = 0, run = 0, t = t, wep = _M.D.MELEE[_M.D.CHARS[id].weapon].look}, _K[17])
-local _t587 = o
-if not T(_t587) then
-_t587 = _M.POSE[id]
+local _t597 = c
+local _t598 = s
+local _t599 = id
+local _t596 = OBJ({ph = 0, run = 0, t = t, wep = _M.D.MELEE[_M.D.CHARS[id].weapon].look}, _K[17])
+local _t595 = o
+if not T(_t595) then
+_t595 = _M.POSE[id]
 end
-_M.ink(_t589, _t590, _t591, Object_assign(_t588, _t587), Object_assign(OBJ({r = 1.4, rim = "#ffe2c0", sh = "rgba(24,10,54,.5)"}, _K[110]), (T(look) and OBJ({look = look}, _K[111]) or nil)))
+_M.ink(_t597, _t598, _t599, Object_assign(_t596, _t595), Object_assign(OBJ({r = 1.4, rim = "#ffe2c0", sh = "rgba(24,10,54,.5)"}, _K[115]), (T(look) and OBJ({look = look}, _K[116]) or nil)))
 end
 c:restore()
 end
@@ -16763,15 +17249,15 @@ local C, w_
 C = _M.D.CHARS[id]
 w_ = OBJ({}, nil)
 do
-local _t592, _t593 = ITER(C.kit), 0
-while _t593 < _t592.n do
+local _t600, _t601 = ITER(C.kit), 0
+while _t601 < _t600.n do
 local k
-k = _t592[_t593]
-_t593 = _t593 + 1
+k = _t600[_t601]
+_t601 = _t601 + 1
 do
 local sl, f
 sl = (T(_M.D.HEAD[k]) and "head" or (T(_M.D.ARMOR[k]) and "armor" or (T(_M.D.HANDS[k]) and "hands" or "feet")))
-f = _M.fit(OBJ({base = k, slot = sl, id = 0, rar = 0}, _K[112]), id)
+f = _M.fit(OBJ({base = k, slot = sl, id = 0, rar = 0}, _K[117]), id)
 w_[sl] = f
 end
 end
@@ -16893,18 +17379,18 @@ end
 end
 end
 do
-local _t595 = c
-local _t596 = id
-local _t597 = (w_ * ((id == "hajun") and 0.62 or 0.66))
-local _t598 = (h - 8)
-local _t599 = ((h - 16) / ((id == "taesik") and 104 or 92))
-local _t594
+local _t603 = c
+local _t604 = id
+local _t605 = (w_ * ((id == "hajun") and 0.62 or 0.66))
+local _t606 = (h - 8)
+local _t607 = ((h - 16) / ((id == "taesik") and 104 or 92))
+local _t602
 if T(on) then
-_t594 = t
+_t602 = t
 else
-_t594 = 1.2
+_t602 = 1.2
 end
-_M.V.hero(_t595, _t596, _t597, _t598, _t599, _t594, nil, _M.V.kit(id))
+_M.V.hero(_t603, _t604, _t605, _t606, _t607, _t602, nil, _M.V.kit(id))
 end
 if (not T(on)) then
 c.fillStyle = "rgba(12,8,20,.42)"
@@ -16961,11 +17447,11 @@ local x
 G(ARR({[0] = "#2a1c4a", "#a8385a", ("#ffb05a")}, 3))
 c:drawImage(_M.skyline(0), (-40), (gy - 250), 1120, 336)
 do
-local _t600, _t601 = ITER(ARR({[0] = 0.22, 0.58, (0.83)}, 3)), 0
-while _t601 < _t600.n do
+local _t608, _t609 = ITER(ARR({[0] = 0.22, 0.58, (0.83)}, 3)), 0
+while _t609 < _t608.n do
 local x
-x = _t600[_t601]
-_t601 = _t601 + 1
+x = _t608[_t609]
+_t609 = _t609 + 1
 do
 do
 local i
@@ -17033,10 +17519,10 @@ end
 i = i + 1
 end
 end
-forEach(ARR({[0] = ARR({[0] = "#c8433a", (0.12)}, 2), ARR({[0] = "#3f7fb8", (0.36)}, 2), ARR({[0] = "#e0b03a", (0.7)}, 2), (ARR({[0] = "#8c94a0", (0.9)}, 2))}, 4), function(_t602, i)
+forEach(ARR({[0] = ARR({[0] = "#c8433a", (0.12)}, 2), ARR({[0] = "#3f7fb8", (0.36)}, 2), ARR({[0] = "#e0b03a", (0.7)}, 2), (ARR({[0] = "#8c94a0", (0.9)}, 2))}, 4), function(_t610, i)
 local q, x0
-q = _t602[0]
-x0 = _t602[1]
+q = _t610[0]
+x0 = _t610[1]
 local X, y
 X = (w_ * x0)
 y = ((gy + 12) + (MOD(i, 2) * 12))
@@ -17166,7 +17652,7 @@ end
 c.globalAlpha = 1
 end
 B((X + 54), (gy - 50), 10, 16, "#c9a45a")
-_M.V.hero(c, id, (w_ * 0.44), (gy + 34), 1.75, t, OBJ({run = 0, wep = "none"}, _K[113]), L)
+_M.V.hero(c, id, (w_ * 0.44), (gy + 34), 1.75, t, OBJ({run = 0, wep = "none"}, _K[118]), L)
 else
 if ((k == "why") and (id == "hajun")) then
 local X, Y, a, bx, by
@@ -17222,7 +17708,7 @@ c.font = "24px \"Black Han Sans\", sans-serif"
 c.textAlign = "center"
 c.fillStyle = "#ffe14d"
 c:fillText("?", (bx + 15), (by + 23))
-_M.V.hero(c, id, (w_ * 0.34), (gy + 26), 2.1, t, OBJ({ready = 0}, _K[114]), L)
+_M.V.hero(c, id, (w_ * 0.34), (gy + 26), 2.1, t, OBJ({ready = 0}, _K[119]), L)
 else
 if ((k == "why") and (id == "soyul")) then
 local bl, X, m, sg
@@ -17268,7 +17754,7 @@ c.font = "36px \"Black Han Sans\", sans-serif"
 c.textAlign = "center"
 c.fillStyle = (TN(m) and "#ff5148" or "#8a2a28")
 c:fillText((S(Mfloor((m / 60))) .. ":" .. S(((LEN(sg) < 2) and ("0" .. S(sg)) or sg))), (w_ * 0.5), 55)
-_M.V.hero(c, id, ((w_ * 0.27) + Mmin(30, (t * 7))), (gy + 26), 2.05, t, OBJ({run = 1, ph = (t * 9)}, _K[115]), L)
+_M.V.hero(c, id, ((w_ * 0.27) + Mmin(30, (t * 7))), (gy + 26), 2.05, t, OBJ({run = 1, ph = (t * 9)}, _K[120]), L)
 else
 if (k == "why") then
 local y, ex
@@ -17290,13 +17776,13 @@ end
 end
 y = (gy - 26)
 do
-local _t603, _t604 = ITER(ARR({[0] = ARR({[0] = (-10), ((w_ * 0.46))}, 2), (ARR({[0] = (w_ * 0.8), ((w_ * 0.3))}, 2))}, 2)), 0
-while _t604 < _t603.n do
+local _t611, _t612 = ITER(ARR({[0] = ARR({[0] = (-10), ((w_ * 0.46))}, 2), (ARR({[0] = (w_ * 0.8), ((w_ * 0.3))}, 2))}, 2)), 0
+while _t612 < _t611.n do
 local x, a
-local _t605 = _t603[_t604]
-x = _t605[0]
-a = _t605[1]
-_t604 = _t604 + 1
+local _t613 = _t611[_t612]
+x = _t613[0]
+a = _t613[1]
+_t612 = _t612 + 1
 do
 B(x, y, a, 13, "#6a6470")
 B(x, (y - 3), a, 4, "#a8a0a4")
@@ -17348,7 +17834,7 @@ if ((MOD(Mfloor((t * 2.2)), 5) < 3) and (MOD(Mfloor((t * 4.4)), 2) == 0)) then
 B((w_ * 0.93), (y - 34), 5, 6, "#fff3b0")
 glow(((w_ * 0.93) + 2), (y - 31), 34, "rgb(255,240,160)", 0.95)
 end
-_M.V.hero(c, id, (w_ * 0.27), (y + 4), 2, t, OBJ({ready = 1}, _K[114]), L)
+_M.V.hero(c, id, (w_ * 0.27), (y + 4), 2, t, OBJ({ready = 1}, _K[119]), L)
 else
 local X, Y
 G(ARR({[0] = "#141a3e", "#4a3a78", ("#ff9a6a")}, 3))
@@ -17427,11 +17913,11 @@ end
 c.strokeStyle = "#ffcf4a"
 c.lineWidth = 3
 do
-local _t606, _t607 = ITER(ARR({[0] = ARR({[0] = 0.42, ((-30))}, 2), (ARR({[0] = 0.52, (26)}, 2))}, 2)), 0
-while _t607 < _t606.n do
+local _t614, _t615 = ITER(ARR({[0] = ARR({[0] = 0.42, ((-30))}, 2), (ARR({[0] = 0.52, (26)}, 2))}, 2)), 0
+while _t615 < _t614.n do
 local q
-q = _t606[_t607]
-_t607 = _t607 + 1
+q = _t614[_t615]
+_t615 = _t615 + 1
 do
 do
 local i
@@ -17453,7 +17939,7 @@ end
 end
 end
 end
-_M.V.hero(c, id, (w_ * 0.24), (gy + 30), 1.95, t, OBJ({ready = 0}, _K[114]), L)
+_M.V.hero(c, id, (w_ * 0.24), (gy + 30), 1.95, t, OBJ({ready = 0}, _K[119]), L)
 end
 end
 end
@@ -17499,11 +17985,11 @@ B(20, (gy - 97), (w_ - 60), 5, "#fff4e0")
 B(36, (gy - 92), 8, 92, "#c8c4c0")
 B((w_ - 64), (gy - 92), 8, 92, "#c8c4c0")
 do
-local _t608, _t609 = ITER(ARR({[0] = (w_ * 0.48), ((w_ * 0.66))}, 2)), 0
-while _t609 < _t608.n do
+local _t616, _t617 = ITER(ARR({[0] = (w_ * 0.48), ((w_ * 0.66))}, 2)), 0
+while _t617 < _t616.n do
 local x
-x = _t608[_t609]
-_t609 = _t609 + 1
+x = _t616[_t617]
+_t617 = _t617 + 1
 do
 B(x, (gy - 50), 24, 50, "#f0c23a")
 B((x + 4), (gy - 44), 16, 13, "#22303a")
@@ -17696,17 +18182,17 @@ end
 end
 end
 do
-local _t611 = c
-local _t612 = id
-local _t613 = (w_ * 0.2)
-local _t614 = (h - 14)
-local _t615 = t
-local _t616 = OBJ({ready = 0}, _K[114])
-local _t610 = _M.V.nowLook
-if not T(_t610) then
-_t610 = _M.V.kit(id)
+local _t619 = c
+local _t620 = id
+local _t621 = (w_ * 0.2)
+local _t622 = (h - 14)
+local _t623 = t
+local _t624 = OBJ({ready = 0}, _K[119])
+local _t618 = _M.V.nowLook
+if not T(_t618) then
+_t618 = _M.V.kit(id)
 end
-_M.V.hero(_t611, _t612, _t613, _t614, 1.15, _t615, _t616, _t610)
+_M.V.hero(_t619, _t620, _t621, _t622, 1.15, _t623, _t624, _t618)
 end
 end
 _M.V.paper = function(canvas)
@@ -17745,11 +18231,11 @@ c.strokeStyle = "#a8ccd0"
 c.lineWidth = 6
 c:stroke()
 do
-local _t617, _t618 = ITER(ARR({[0] = 0.25, 0.5, (0.75)}, 3)), 0
-while _t618 < _t617.n do
+local _t625, _t626 = ITER(ARR({[0] = 0.25, 0.5, (0.75)}, 3)), 0
+while _t626 < _t625.n do
 local x
-x = _t617[_t618]
-_t618 = _t618 + 1
+x = _t625[_t626]
+_t626 = _t626 + 1
 do
 B((w_ * x), 0, 1, h, "rgba(90,60,30,.28)")
 B(((w_ * x) + 1), 0, 2, h, "rgba(255,250,230,.35)")
@@ -17768,11 +18254,11 @@ local id, L
 id = _M.run.p.char
 L = _M.V.kit(id)
 do
-return Object_assign(OBJ({}, nil), L, OBJ({skin = "#8fae7a", coat = (OBJ({hajun = "#2a6a5e", soyul = "#a89c94", taesik = "#7a4024"}, _K[46]))[id], hair = "#2a2c28"}, _K[116]))
+return Object_assign(OBJ({}, nil), L, OBJ({skin = "#8fae7a", coat = (OBJ({hajun = "#2a6a5e", soyul = "#a89c94", taesik = "#7a4024"}, _K[46]))[id], hair = "#2a2c28"}, _K[121]))
 end
 end
-_M.FC = OBJ({k = "#1c1420", w = "#ffffff", r = "#e8402c", R = "#a81f1c", o = "#ff9a3c", y = "#ffd23f", Y = "#d89a1c", g = "#6cc04a", G = "#3a8a34", b = "#4a90e0", B = "#24508f", n = "#8a5230", N = "#5a3420", p = "#ff9ab8", P = "#e0608a", s = "#c8d0da", S = "#8490a0", c = "#fff0cc", m = "#6a7a44", M = "#46522c"}, _K[117])
-_M.FA = OBJ({ramen = ARR({[0] = "................", "...rrrrrrrrrr...", "..rrwwrrrrwwrr..", "..rrrrrrrrrrrr..", "..RyyyyyyyyyyR..", "..RyoyyoyyoyyR..", "..RyyoyyoyyoyR..", "..RrrrrrrrrrrR..", "...RrwwwwwwrR...", "...RrwrwwrwrR...", "...RrwwwwwwrR...", "....RrrrrrrR....", "....RrrrrrrR....", (".....RRRRRR.....")}, 14), kimchi = ARR({[0] = "................", "....wwwwwwww....", "....wsssssww....", "...rrrrrrrrrr...", "..rroorrcrroor..", "..rcrrorrrrcrr..", "..rrrcrroorrrr..", "..roorrrrcrror..", "..rrrrcrrrrrrr..", "..RrorrroocrrR..", "..RrrrcrrrrrrR..", "...RRrrrrrrRR...", (".....RRRRRR.....")}, 13), ham = ARR({[0] = "................", "...ssssssssss...", "..swwwwwwwwwws..", "..bbbbbbbbbbbb..", "..byyyyyyyyyyb..", "..bppPppppPppb..", "..bpppppPppppb..", "..bpPppppppPpb..", "..byyyyyyyyyyb..", "..BbbbbbbbbbbB..", "..SssssssssssS..", ("...SSSSSSSSSS...")}, 12), egg = ARR({[0] = "................", "......cccc......", ".....cwwccc.....", "....cwwccccc....", "....cwcccccc....", "...cwcccccccc...", "...cccccccccc...", "...cccccccccY...", "...ccccccccYY...", "....ccccccYY....", (".....cYYYYY.....")}, 11), rice = ARR({[0] = "................", "................", "....wwwwwwww....", "..wwwwcwwwcwww..", "..wcwwwwwwwwcw..", "..rrrrrrrrrrrr..", "..rwwrwwwwrwwr..", "..rwwrwrrwrwwr..", "..RrrrrrrrrrrR..", "...RrrrrrrrrR...", ("....RRRRRRRR....")}, 11), tuna = ARR({[0] = "................", "................", "...ssssssssss...", "..swwsssssswws..", "..ssssSSSSssss..", "..bbbbbbbbbbbb..", "..bwwbbbbbwybb..", "..bbwwwwwwwwyb..", "..bwwbbbbbwybb..", "..BBBBBBBBBBBB..", ("...SSSSSSSSSS...")}, 11), coffee = ARR({[0] = ".....ssssss.....", "....ssssssss....", "....nnnnnnnn....", "....nNNNNNNn....", "....nNccccNn....", "....nNcNNcNn....", "....nNccccNn....", "....nyyyyyyn....", "....nNNNNNNn....", "....nNNNNNNn....", "....nnnnnnnn....", "....SssssssS....", (".....SSSSSS.....")}, 13), choco = ARR({[0] = "................", "..yy............", "..yyyrrrrrrrr...", "...yrrwwrwwrrr..", "...rrwrrwrrwrr..", "...rrrwwrwwrrr..", "...RrrrrrrrrrNN.", "....RRRRRRRRnNn.", ".........NnNnNN.", ("..........NNNN..")}, 10), milk = ARR({[0] = "......wwww......", ".....wwwwww.....", "....pppppppp....", "...pppppppppp...", "...pwwwwwwwwp...", "...pwrrwwrrwp...", "...pwrrrrrrwp...", "...pwwrrrrwwp...", "...pwwwrrwwwp...", "...pppppppppp...", "...pwpwpwpwpp...", "...PppppppppP...", ("...PPPPPPPPPP...")}, 13), mre = ARR({[0] = "................", "..mmmmmmmmmmmm..", "..mMmMmMmMmMmm..", "..mmmmmmmmmmmm..", "..mccccccccccm..", "..mckkckkckkcm..", "..mccccccccccm..", "..mckkkkkkckcm..", "..mccccccccccm..", "..mmmmmmmmmmmm..", "..MmMmMmMmMmMm..", ("..MMMMMMMMMMMM..")}, 12), lettuce = ARR({[0] = "................", ".....gggggg.....", "...ggggcggggg...", "..ggGggcggGggg..", "..gggGgcgGgggg..", ".gggggGcGgggggg.", ".ggGgggcgggGggg.", "..gggGgcgGgggg..", "..GgggGcGgggGG..", "...GGggcggGGG...", ".....GGcGG......", (".......c........")}, 12)}, _K[118])
+_M.FC = OBJ({k = "#1c1420", w = "#ffffff", r = "#e8402c", R = "#a81f1c", o = "#ff9a3c", y = "#ffd23f", Y = "#d89a1c", g = "#6cc04a", G = "#3a8a34", b = "#4a90e0", B = "#24508f", n = "#8a5230", N = "#5a3420", p = "#ff9ab8", P = "#e0608a", s = "#c8d0da", S = "#8490a0", c = "#fff0cc", m = "#6a7a44", M = "#46522c"}, _K[122])
+_M.FA = OBJ({ramen = ARR({[0] = "................", "...rrrrrrrrrr...", "..rrwwrrrrwwrr..", "..rrrrrrrrrrrr..", "..RyyyyyyyyyyR..", "..RyoyyoyyoyyR..", "..RyyoyyoyyoyR..", "..RrrrrrrrrrrR..", "...RrwwwwwwrR...", "...RrwrwwrwrR...", "...RrwwwwwwrR...", "....RrrrrrrR....", "....RrrrrrrR....", (".....RRRRRR.....")}, 14), kimchi = ARR({[0] = "................", "....wwwwwwww....", "....wsssssww....", "...rrrrrrrrrr...", "..rroorrcrroor..", "..rcrrorrrrcrr..", "..rrrcrroorrrr..", "..roorrrrcrror..", "..rrrrcrrrrrrr..", "..RrorrroocrrR..", "..RrrrcrrrrrrR..", "...RRrrrrrrRR...", (".....RRRRRR.....")}, 13), ham = ARR({[0] = "................", "...ssssssssss...", "..swwwwwwwwwws..", "..bbbbbbbbbbbb..", "..byyyyyyyyyyb..", "..bppPppppPppb..", "..bpppppPppppb..", "..bpPppppppPpb..", "..byyyyyyyyyyb..", "..BbbbbbbbbbbB..", "..SssssssssssS..", ("...SSSSSSSSSS...")}, 12), egg = ARR({[0] = "................", "......cccc......", ".....cwwccc.....", "....cwwccccc....", "....cwcccccc....", "...cwcccccccc...", "...cccccccccc...", "...cccccccccY...", "...ccccccccYY...", "....ccccccYY....", (".....cYYYYY.....")}, 11), rice = ARR({[0] = "................", "................", "....wwwwwwww....", "..wwwwcwwwcwww..", "..wcwwwwwwwwcw..", "..rrrrrrrrrrrr..", "..rwwrwwwwrwwr..", "..rwwrwrrwrwwr..", "..RrrrrrrrrrrR..", "...RrrrrrrrrR...", ("....RRRRRRRR....")}, 11), tuna = ARR({[0] = "................", "................", "...ssssssssss...", "..swwsssssswws..", "..ssssSSSSssss..", "..bbbbbbbbbbbb..", "..bwwbbbbbwybb..", "..bbwwwwwwwwyb..", "..bwwbbbbbwybb..", "..BBBBBBBBBBBB..", ("...SSSSSSSSSS...")}, 11), coffee = ARR({[0] = ".....ssssss.....", "....ssssssss....", "....nnnnnnnn....", "....nNNNNNNn....", "....nNccccNn....", "....nNcNNcNn....", "....nNccccNn....", "....nyyyyyyn....", "....nNNNNNNn....", "....nNNNNNNn....", "....nnnnnnnn....", "....SssssssS....", (".....SSSSSS.....")}, 13), choco = ARR({[0] = "................", "..yy............", "..yyyrrrrrrrr...", "...yrrwwrwwrrr..", "...rrwrrwrrwrr..", "...rrrwwrwwrrr..", "...RrrrrrrrrrNN.", "....RRRRRRRRnNn.", ".........NnNnNN.", ("..........NNNN..")}, 10), milk = ARR({[0] = "......wwww......", ".....wwwwww.....", "....pppppppp....", "...pppppppppp...", "...pwwwwwwwwp...", "...pwrrwwrrwp...", "...pwrrrrrrwp...", "...pwwrrrrwwp...", "...pwwwrrwwwp...", "...pppppppppp...", "...pwpwpwpwpp...", "...PppppppppP...", ("...PPPPPPPPPP...")}, 13), mre = ARR({[0] = "................", "..mmmmmmmmmmmm..", "..mMmMmMmMmMmm..", "..mmmmmmmmmmmm..", "..mccccccccccm..", "..mckkckkckkcm..", "..mccccccccccm..", "..mckkkkkkckcm..", "..mccccccccccm..", "..mmmmmmmmmmmm..", "..MmMmMmMmMmMm..", ("..MMMMMMMMMMMM..")}, 12), lettuce = ARR({[0] = "................", ".....gggggg.....", "...ggggcggggg...", "..ggGggcggGggg..", "..gggGgcgGgggg..", ".gggggGcGgggggg.", ".ggGgggcgggGggg.", "..gggGgcgGgggg..", "..GgggGcGgggGG..", "...GGggcggGGG...", ".....GGcGG......", (".......c........")}, 12)}, _K[123])
 _M.V.food = function(canvas, k)
 local a, c, z, ox, oy, at
 a = _M.FA[k]
@@ -17784,13 +18270,13 @@ z = Mmax(1, Mfloor((canvas.width / 16)))
 ox = Mfloor(((canvas.width - (16 * z)) / 2))
 oy = Mfloor(((canvas.height - (LEN(a) * z)) / 2))
 at = function(x, y)
-local _t619
+local _t627
 if (((LE(0, y) and LT(y, LEN(a))) and LE(0, x)) and LT(x, 16)) then
-_t619 = slice(a[y], x, (x + 1))
+_t627 = slice(a[y], x, (x + 1))
 else
-_t619 = "."
+_t627 = "."
 end
-return _t619
+return _t627
 end
 do
 local y
@@ -17825,32 +18311,32 @@ end
 end
 end
 _M.folkLook = function(k)
-local _t621
+local _t629
 if T(_M.D.FOLK[k]) then
-_t621 = _M.palLook(k)
+_t629 = _M.palLook(k)
 else
-local _t620 = _M.V.nowLook
-if not T(_t620) then
-_t620 = _M.V.kit("hajun")
+local _t628 = _M.V.nowLook
+if not T(_t628) then
+_t628 = _M.V.kit("hajun")
 end
-_t621 = _t620
+_t629 = _t628
 end
-return _t621
+return _t629
 end
 _M.V.folk = function(c, k, x, y, s, t, o)
-local _t624 = c
-local _t625 = x
-local _t626 = y
-local _t627 = s
-local _t628 = t
-local _t623 = OBJ({ph = 0, run = 0, wep = "none", ready = 0}, _K[119])
-local _t622
+local _t632 = c
+local _t633 = x
+local _t634 = y
+local _t635 = s
+local _t636 = t
+local _t631 = OBJ({ph = 0, run = 0, wep = "none", ready = 0}, _K[124])
+local _t630
 if ((k == "okja") or (k == "none")) then
-_t622 = nil
+_t630 = nil
 else
-_t622 = OR(o, nil)
+_t630 = OR(o, nil)
 end
-return _M.V.hero(_t624, "hajun", _t625, _t626, _t627, _t628, Object_assign(_t623, _t622), _M.folkLook(k))
+return _M.V.hero(_t632, "hajun", _t633, _t634, _t635, _t636, Object_assign(_t631, _t630), _M.folkLook(k))
 end
 _M.V.den = function(canvas, k, l, ks, t, me)
 local w_, h, c, B, out, gy, lit, G
@@ -17878,22 +18364,22 @@ g:addColorStop(0, "#2c2a5e")
 g:addColorStop(1, "#e8845a")
 c.fillStyle = g
 c:fillRect(0, 0, w_, h)
-c:drawImage(_M.skyline(0), (OBJ({farm = (-20), rain = (-200), radio = (-380)}, _K[120]))[k], (h - 104), 520, 156)
+c:drawImage(_M.skyline(0), (OBJ({farm = (-20), rain = (-200), radio = (-380)}, _K[125]))[k], (h - 104), 520, 156)
 B(0, gy, w_, 7, "#6a5a5c")
 B(0, gy, w_, 2, "#a88a7c")
 else
 local q
-q = (OBJ({bed = "#4a3a5e", clinic = "#3a5a62", kitchen = "#6a4a34", bench = "#46423e", door = "#3a3440", home = "#54403c"}, _K[121]))[k]
+q = (OBJ({bed = "#4a3a5e", clinic = "#3a5a62", kitchen = "#6a4a34", bench = "#46423e", door = "#3a3440", home = "#54403c"}, _K[126]))[k]
 do
-local _t630 = w_
-local _t631 = h
-local _t629
+local _t638 = w_
+local _t639 = h
+local _t637
 if T(lit) then
-_t629 = q
+_t637 = q
 else
-_t629 = _M.shade(q, (-0.4))
+_t637 = _M.shade(q, (-0.4))
 end
-B(0, 0, _t630, _t631, _t629)
+B(0, 0, _t638, _t639, _t637)
 end
 do
 local y
@@ -18239,11 +18725,11 @@ end
 f.r = nil
 L = _M.D.CHARS[id].look
 do
-local _t633 = OBJ({}, nil)
-local _t634 = L
-local _t632 = OBJ({}, nil)
-_t632[g0.slot] = f
-look = Object_assign(_t633, _t634, OBJ({w = _t632, pack = "", build = ARR({[0] = 1, L.build[1], (L.build[2])}, 3), scarf = "#3a3248"}, _K[122]))
+local _t641 = OBJ({}, nil)
+local _t642 = L
+local _t640 = OBJ({}, nil)
+_t640[g0.slot] = f
+look = Object_assign(_t641, _t642, OBJ({w = _t640, pack = "", build = ARR({[0] = 1, L.build[1], (L.build[2])}, 3), scarf = "#3a3248"}, _K[127]))
 end
 if ((g0.slot == "armor") and ((g0.base == "jacket") or (g0.base == "raincoat"))) then
 look.coat = f.a
@@ -18254,13 +18740,13 @@ if (g0.slot == "legs") then
 look.pants = f.a
 end
 do
-local _t635 = (OBJ({head = ARR({[0] = 1, (-70), (31)}, 3), armor = ARR({[0] = 0, (-38), (44)}, 3), hands = ARR({[0] = 13, (-36), (21)}, 3), legs = ARR({[0] = 0, (-16), (38)}, 3), feet = ARR({[0] = 3, (-3), (30)}, 3), charm = ARR({[0] = (-15), (-40), (26)}, 3)}, _K[123]))[g0.slot]
-if not T(_t635) then
-_t635 = ARR({[0] = 0, (-40), (60)}, 3)
+local _t643 = (OBJ({head = ARR({[0] = 1, (-70), (31)}, 3), armor = ARR({[0] = 0, (-38), (44)}, 3), hands = ARR({[0] = 13, (-36), (21)}, 3), legs = ARR({[0] = 0, (-16), (38)}, 3), feet = ARR({[0] = 3, (-3), (30)}, 3), charm = ARR({[0] = (-15), (-40), (26)}, 3)}, _K[128]))[g0.slot]
+if not T(_t643) then
+_t643 = ARR({[0] = 0, (-40), (60)}, 3)
 end
-cx = _t635[0]
-cy = _t635[1]
-z = _t635[2]
+cx = _t643[0]
+cy = _t643[1]
+z = _t643[2]
 end
 c:save()
 c:beginPath()
@@ -18274,7 +18760,7 @@ c:translate(17, (-7))
 _M.charm(c, f, 0, 0)
 else
 c:translate((-cx), (-cy))
-_M.ink(c, (w_ / z), id, OBJ({ph = 0, run = 0, t = 0, wep = nil, ready = 0}, _K[9]), OBJ({look = look}, _K[111]))
+_M.ink(c, (w_ / z), id, OBJ({ph = 0, run = 0, t = 0, wep = nil, ready = 0}, _K[9]), OBJ({look = look}, _K[116]))
 end
 c:restore()
 do
@@ -18298,14 +18784,14 @@ k = (_M.S_ * d)
 vw = (w_ / _M.S_)
 bt = sort(map(ARR({[0] = 2, 3, 4, 5, 6, 7, (8)}, 7), function(i)
 return ARR({[0] = i, (reduce(_M.tile(i).L, function(a, q)
-local _t637 = a
-local _t636
+local _t645 = a
+local _t644
 if LT(q.x, 330) then
-_t636 = q.k
+_t644 = q.k
 else
-_t636 = 0
+_t644 = 0
 end
-return (_t637 + _t636)
+return (_t645 + _t644)
 end, 0))}, 2)
 end), function(a, b)
 return (b[1] - a[1])
@@ -18330,11 +18816,11 @@ c:drawImage(_M.tile((bt + 1)), 520, (-232), 520, 420)
 end
 c.globalCompositeOperation = "lighter"
 do
-local _t638, _t639 = ITER(_M.tile(bt).L), 0
-while _t639 < _t638.n do
+local _t646, _t647 = ITER(_M.tile(bt).L), 0
+while _t647 < _t646.n do
 local q
-q = _t638[_t639]
-_t639 = _t639 + 1
+q = _t646[_t647]
+_t647 = _t647 + 1
 do
 c.globalAlpha = (0.5 * q.k)
 c:drawImage(_M.K2.glow(q.c), (q.x - q.w), ((q.y + 188) - (q.w * 0.8)), (q.w * 2), (q.w * 1.6))
@@ -18348,13 +18834,13 @@ c:fillRect(0, 188, vw, 30)
 c.fillStyle = _M.th.edge
 c:fillRect(0, 187, vw, 1.6)
 b = _M.D.BOSSES[_M.D.ZONES[z].boss]
-e = OBJ({b = b, h = b.h, w = b.w, id = 1, vx = 0, walkT = 0, st = "idle", aware = true, t = 0, tot = 1}, _K[124])
+e = OBJ({b = b, h = b.h, w = b.w, id = 1, vx = 0, walkT = 0, st = "idle", aware = true, t = 0, tot = 1}, _K[129])
 c:save()
 c:translate((vw - 86), 190)
 _M.K2.sprite(c, (k * 1.25), (b.h * 1.42), (b.h * 1.95), 16, function(q)
 q:scale((-1), 1)
 _M.boss(q, e, 1)
-end, OBJ({ink = "#08050d", r = 2.4, rim = _M.th.rim, rx = 3, sh = _M.th.sh}, _K[125]))
+end, OBJ({ink = "#08050d", r = 2.4, rim = _M.th.rim, rx = 3, sh = _M.th.sh}, _K[130]))
 c:restore()
 sd = c:createLinearGradient(0, 0, (vw * 0.62), 0)
 sd:addColorStop(0, "rgba(8,5,13,.62)")
@@ -18417,14 +18903,14 @@ x:beginPath()
 x:arc(sx, sy, 92, 0, _M.TAU)
 fill(x)
 do
-local _t640, _t641 = ITER(ARR({[0] = ARR({[0] = (vw * 0.44), 70, (120)}, 3), ARR({[0] = (vw * 0.86), 120, (90)}, 3), (ARR({[0] = (vw * 0.6), 160, (80)}, 3))}, 3)), 0
-while _t641 < _t640.n do
+local _t648, _t649 = ITER(ARR({[0] = ARR({[0] = (vw * 0.44), 70, (120)}, 3), ARR({[0] = (vw * 0.86), 120, (90)}, 3), (ARR({[0] = (vw * 0.6), 160, (80)}, 3))}, 3)), 0
+while _t649 < _t648.n do
 local cx0, cy0, cw
-local _t642 = _t640[_t641]
-cx0 = _t642[0]
-cy0 = _t642[1]
-cw = _t642[2]
-_t641 = _t641 + 1
+local _t650 = _t648[_t649]
+cx0 = _t650[0]
+cy0 = _t650[1]
+cw = _t650[2]
+_t649 = _t649 + 1
 do
 x.fillStyle = "rgba(255,255,255,.92)"
 x:fillRect(cx0, cy0, cw, 13)
@@ -18446,14 +18932,14 @@ x:fillRect(0, 430, vw, h)
 x.fillStyle = "#fff0cc"
 x:fillRect(0, 429, vw, 3)
 do
-local _t643, _t644 = ITER(ARR({[0] = ARR({[0] = (-30), 150, (300)}, 3), (ARR({[0] = (vw - 74), 160, (356)}, 3))}, 2)), 0
-while _t644 < _t643.n do
+local _t651, _t652 = ITER(ARR({[0] = ARR({[0] = (-30), 150, (300)}, 3), (ARR({[0] = (vw - 74), 160, (356)}, 3))}, 2)), 0
+while _t652 < _t651.n do
 local bx, bw, bh
-local _t645 = _t643[_t644]
-bx = _t645[0]
-bw = _t645[1]
-bh = _t645[2]
-_t644 = _t644 + 1
+local _t653 = _t651[_t652]
+bx = _t653[0]
+bw = _t653[1]
+bh = _t653[2]
+_t652 = _t652 + 1
 do
 x.fillStyle = "#b9826a"
 x:fillRect(bx, (430 - bh), bw, bh)
@@ -18519,19 +19005,19 @@ c:setTransform(1, 0, 0, 1, 0, 0)
 c:drawImage(_M.kb, 0, 0)
 c:setTransform(d, 0, 0, d, 0, 0)
 do
-local _t646
+local _t654
 if (id == "all") then
-_t646 = nil
+_t654 = nil
 else
-_t646 = OBJ({ph = 0, run = 0, t = t, wep = _M.D.MELEE[_M.D.CHARS[id].weapon].look}, _K[17])
+_t654 = OBJ({ph = 0, run = 0, t = t, wep = _M.D.MELEE[_M.D.CHARS[id].weapon].look}, _K[17])
 end
-o = _t646
+o = _t654
 end
 if (id == "all") then
-forEach(ARR({[0] = ARR({[0] = "hajun", (0.54)}, 2), ARR({[0] = "taesik", (0.72)}, 2), (ARR({[0] = "soyul", (0.88)}, 2))}, 3), function(_t647)
+forEach(ARR({[0] = ARR({[0] = "hajun", (0.54)}, 2), ARR({[0] = "taesik", (0.72)}, 2), (ARR({[0] = "soyul", (0.88)}, 2))}, 3), function(_t655)
 local q, x
-q = _t647[0]
-x = _t647[1]
+q = _t655[0]
+x = _t655[1]
 return _M.V.hero(c, q, (w_ * x), (gy + 6), (hs * 0.92), t, nil, _M.V.kit(q))
 end)
 else
@@ -18543,7 +19029,7 @@ c:scale(1, (-0.5))
 c.globalAlpha = 0.28
 _M.ink(c, ((hs * d) * 0.4), id, o)
 c:restore()
-_M.ink(c, (hs * d), id, o, OBJ({r = 1.5, rim = "#fff2cc", rx = 1.6, sh = "rgba(46,30,90,.42)", sh0 = "rgba(60,14,50,.12)"}, _K[126]))
+_M.ink(c, (hs * d), id, o, OBJ({r = 1.5, rim = "#fff2cc", rx = 1.6, sh = "rgba(46,30,90,.42)", sh0 = "rgba(60,14,50,.12)"}, _K[131]))
 c:restore()
 end
 do
@@ -18599,23 +19085,23 @@ gun = (not (not T(_M.D.GUN[look])))
 if gun then
 local gx, gy, gs, ga
 do
-local _t648 = (OBJ({pistol = ARR({[0] = 9, 21, (1.6)}, 3), glock = ARR({[0] = 10, 21, (1.6)}, 3), deagle = ARR({[0] = 9, 21, (1.35)}, 3), shotgun = ARR({[0] = 16, 27, (0.72)}, 3), crossbow = ARR({[0] = 16, 25, (0.8)}, 3), nailgun = ARR({[0] = 10, 26, (1.3)}, 3), mp5 = ARR({[0] = 17, 24, (0.82)}, 3), k1a = ARR({[0] = 17, 24, (0.78)}, 3), k2 = ARR({[0] = 16, 25, (0.68)}, 3), m4 = ARR({[0] = 16, 26, (0.72)}, 3), ak47 = ARR({[0] = 16, 25, (0.68)}, 3), benelli = ARR({[0] = 16, 26, (0.72)}, 3), k14 = ARR({[0] = 17, 27, (0.58)}, 3), k3 = ARR({[0] = 15, 26, (0.6)}, 3), m79 = ARR({[0] = 18, 26, (0.9)}, 3)}, _K[127]))[look]
-gx = _t648[0]
-gy = _t648[1]
-gs = _t648[2]
+local _t656 = (OBJ({pistol = ARR({[0] = 9, 21, (1.6)}, 3), glock = ARR({[0] = 10, 21, (1.6)}, 3), deagle = ARR({[0] = 9, 21, (1.35)}, 3), shotgun = ARR({[0] = 16, 27, (0.72)}, 3), crossbow = ARR({[0] = 16, 25, (0.8)}, 3), nailgun = ARR({[0] = 10, 26, (1.3)}, 3), mp5 = ARR({[0] = 17, 24, (0.82)}, 3), k1a = ARR({[0] = 17, 24, (0.78)}, 3), k2 = ARR({[0] = 16, 25, (0.68)}, 3), m4 = ARR({[0] = 16, 26, (0.72)}, 3), ak47 = ARR({[0] = 16, 25, (0.68)}, 3), benelli = ARR({[0] = 16, 26, (0.72)}, 3), k14 = ARR({[0] = 17, 27, (0.58)}, 3), k3 = ARR({[0] = 15, 26, (0.6)}, 3), m79 = ARR({[0] = 18, 26, (0.9)}, 3)}, _K[132]))[look]
+gx = _t656[0]
+gy = _t656[1]
+gs = _t656[2]
 end
 c:translate(gx, gy)
 c:scale(gs, gs)
 ga = ((math.pi / 2) - 0.2)
 c.shadowColor = "#fff3d6"
 do
-local _t649, _t650 = ITER(ARR({[0] = ARR({[0] = (-3), (0)}, 2), ARR({[0] = 3, (0)}, 2), ARR({[0] = 0, ((-3))}, 2), (ARR({[0] = 0, (3)}, 2))}, 4)), 0
-while _t650 < _t649.n do
+local _t657, _t658 = ITER(ARR({[0] = ARR({[0] = (-3), (0)}, 2), ARR({[0] = 3, (0)}, 2), ARR({[0] = 0, ((-3))}, 2), (ARR({[0] = 0, (3)}, 2))}, 4)), 0
+while _t658 < _t657.n do
 local x, y
-local _t651 = _t649[_t650]
-x = _t651[0]
-y = _t651[1]
-_t650 = _t650 + 1
+local _t659 = _t657[_t658]
+x = _t659[0]
+y = _t659[1]
+_t658 = _t658 + 1
 do
 c.shadowOffsetX = x
 c.shadowOffsetY = y
@@ -18648,11 +19134,11 @@ c = canvas:getContext("2d")
 J = _M.D.JOBS[jobs[(LEN(jobs) - 1)]]
 M = _M.D.MOVES[_M.D.JOBS[jobs[0]].move]
 do
-local _t652 = jobs[1]
-if T(_t652) then
-_t652 = _M.D.JOBS[jobs[1]].twist
+local _t660 = jobs[1]
+if T(_t660) then
+_t660 = _M.D.JOBS[jobs[1]].twist
 end
-tw = _t652
+tw = _t660
 end
 c:setTransform(d, 0, 0, d, 0, 0)
 c.fillStyle = "#0d0815"
@@ -18673,10 +19159,10 @@ while true do
 if not (LT(i, LEN(M.steps)) and LT((M.steps[i].t * 1.45), u)) then break end
 do
 do
-local _t654 = M.steps
-local _t653 = i
-i = _t653 + 1
-u = (u - (_t654[_t653].t * 1.45))
+local _t662 = M.steps
+local _t661 = i
+i = _t661 + 1
+u = (u - (_t662[_t661].t * 1.45))
 end
 end
 end
@@ -18718,17 +19204,17 @@ if ((not T(S_)) and T(slip)) then
 c:scale((-1), 1)
 end
 do
-local _t659 = c
-local _t660 = (s * d)
-local _t661 = char
-local _t656 = t
-local _t657 = _M.D.MELEE[_M.D.CHARS[char].weapon].look
-local _t658 = _M.D.JOBS[jobs[0]].color
-local _t655 = jobs[1]
-if T(_t655) then
-_t655 = J.color
+local _t667 = c
+local _t668 = (s * d)
+local _t669 = char
+local _t664 = t
+local _t665 = _M.D.MELEE[_M.D.CHARS[char].weapon].look
+local _t666 = _M.D.JOBS[jobs[0]].color
+local _t663 = jobs[1]
+if T(_t663) then
+_t663 = J.color
 end
-_M.ink(_t659, _t660, _t661, OBJ({ph = 0, run = 0, t = _t656, wep = _t657, job = _t658, job2 = _t655, atk = (T(S_) and OBJ({c = S_.pose, q = q}, _K[10]) or nil)}, _K[128]), OBJ({rim = J.color}, _K[129]))
+_M.ink(_t667, _t668, _t669, OBJ({ph = 0, run = 0, t = _t664, wep = _t665, job = _t666, job2 = _t663, atk = (T(S_) and OBJ({c = S_.pose, q = q}, _K[10]) or nil)}, _K[133]), OBJ({rim = J.color}, _K[134]))
 end
 c:restore()
 f = (T(S_) and ((q - 0.2) / 0.55) or (-1))
@@ -18736,22 +19222,22 @@ if (LE(0, f) and LT(f, 1)) then
 c:save()
 c:translate((10 + (T(slip) and 26 or 0)), (-34))
 do
-local _t664 = c
-local _t662 = _M.D.JOBS[jobs[0]].tier
-if T(_t662) then
-_t662 = jobs[0]
+local _t672 = c
+local _t670 = _M.D.JOBS[jobs[0]].tier
+if T(_t670) then
+_t670 = jobs[0]
 end
-local _t665 = _t662
-local _t666 = (i + 1)
-local _t667 = S_.fin
-local _t668 = f
-local _t663
+local _t673 = _t670
+local _t674 = (i + 1)
+local _t675 = S_.fin
+local _t676 = f
+local _t671
 if T(S_.fin) then
-_t663 = OR(S_.rng, 1.15)
+_t671 = OR(S_.rng, 1.15)
 else
-_t663 = 1
+_t671 = 1
 end
-_M.moveFx(_t664, _t665, _t666, _t667, _t668, (50 * _t663), nil)
+_M.moveFx(_t672, _t673, _t674, _t675, _t676, (50 * _t671), nil)
 end
 c:restore()
 if ((T(S_.fin) and T(M.blast)) and LT(0.4, f)) then
@@ -18767,13 +19253,13 @@ if T(tw) then
 local k
 k = ((T(S_) and T(S_.fin)) and ((q - 0.45) / 0.9) or ((not T(S_)) and (0.61 + ((u / 0.55) * 0.4)) or (-1)))
 do
-local _t669
+local _t677
 if (tw.id == "accel") then
-_t669 = S_
+_t677 = S_
 else
-_t669 = (LT(0, k) and LT(k, 1))
+_t677 = (LT(0, k) and LT(k, 1))
 end
-if T(_t669) then
+if T(_t677) then
 c:save()
 c:translate(0, (-34))
 _M.twistFx(c, tw.id, Mmax(0, Mmin(1, k)), (50 * OR(last.rng, 1.15)), t)
@@ -19009,15 +19495,15 @@ c.fillStyle = "rgba(5,3,8,.72)"
 c:fillRect(0, 0, w_, h)
 all = (not (not T(r.p.tree.l3)))
 vis = filter(r.rooms, function(q)
-local _t670 = (all or r:known(q.id))
-if not T(_t670) then
-_t670 = (q.kind == "boss")
+local _t678 = (all or r:known(q.id))
+if not T(_t678) then
+_t678 = (q.kind == "boss")
 end
-local _t671 = _t670
-if not T(_t671) then
-_t671 = (q.kind == "exit")
+local _t679 = _t678
+if not T(_t679) then
+_t679 = (q.kind == "exit")
 end
-return _t671
+return _t679
 end)
 C = (MmaxV(UNPACK(map(r.rooms, function(q)
 return q.c
@@ -19043,11 +19529,11 @@ end
 t = (G_performance.now() / 1000)
 c.lineWidth = 2
 do
-local _t672, _t673 = ITER(r.links), 0
-while _t673 < _t672.n do
+local _t680, _t681 = ITER(r.links), 0
+while _t681 < _t680.n do
 local l
-l = _t672[_t673]
-_t673 = _t673 + 1
+l = _t680[_t681]
+_t681 = _t681 + 1
 repeat
 do
 local a, b
@@ -19066,24 +19552,24 @@ until true
 end
 end
 do
-local _t674
+local _t682
 if (T(r.order) and (not T(r.order.done))) then
-_t674 = concat(map(filter(r.order.pts, function(a)
+_t682 = concat(map(filter(r.order.pts, function(a)
 return (not T(a.done))
 end), function(a)
 return a.room
 end), ((T(r.order.foe) and (not T(r.order.foe.dead))) and ARR({[0] = r.order.foe.room}, 1) or ARR({}, 0)))
 else
-_t674 = ARR({}, 0)
+_t682 = ARR({}, 0)
 end
-goal = _t674
+goal = _t682
 end
 do
-local _t675, _t676 = ITER(vis), 0
-while _t676 < _t675.n do
+local _t683, _t684 = ITER(vis), 0
+while _t684 < _t683.n do
 local q
-q = _t675[_t676]
-_t676 = _t676 + 1
+q = _t683[_t684]
+_t684 = _t684 + 1
 do
 local me, x, y, col
 me = (q == r.room)

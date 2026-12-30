@@ -470,7 +470,7 @@
     // 습격: 문이 잠기고, 잠깐 조짐이 보인 뒤 나타난다
     spring(n) { const q = this.room, p = this.pl, a = q.amb || (q.amb = { n }); a.on = true; a.n = n; a.t = a.t0 = D.AMBUSH; a.pts = []; if (!q.hot) { q.hot = true; q.from = null; } for (let i = 0; i < n; i++) { const s = i % 2 ? -1 : 1; let x = p.x + s * p.dir * (165 + i * 38 + this.R() * 40); if (x < 60 || x > this.len - 60) x = p.x - s * p.dir * (165 + i * 38); a.pts.push({ x: clamp(x, 50, this.len - 50), type: wpick(this.R, this.z.foes) }); } this.emit('ambush', { n, wave: !!q.wave, pts: a.pts }); }
     stepRoom(dt) {
-      const q = this.room, p = this.pl, a = q.amb; q.t += dt; if (this.lockT > 0) this.lockT -= dt;
+      if (this.dojo) return; const q = this.room, p = this.pl, a = q.amb; q.t += dt; if (this.lockT > 0) this.lockT -= dt;
       if (this.follow && (this.follow.t -= dt) <= 0) { const f = this.follow; this.follow = null; if (!this.gate && f.id === q.id) { f.e.x = clamp(f.x, 20, this.len - 24); f.e.y = 0; f.e.vy = 0; f.e.plat = null; f.e.aware = true; f.e.st = 'chase'; f.e.atkCd = 0.6; this.foes.push(f.e); this.emit('chaser', { x: f.e.x, y: -f.e.h }); } else if (!this.gate) { f.t = 1.2; f.id = q.id; f.x = q.exits[0].x; this.follow = f; } }
       if (a && !a.on && !q.cleared && q.t > 0.7 && (a.by === 'mid' ? Math.abs(p.x - this.len / 2) < 90 : p.search && p.search.prog > 0.45)) { p.search = null; this.spring(a.n); }
       if (a && a.on && a.t > 0 && (a.t -= dt) <= 0) { a.on = false; a.done = true; for (const s of a.pts) { const heavy = s.type === 'bloater' || s.type === 'riot' || s.type === 'crawler', e = this.spawn(s.type, s.x, heavy ? 0 : -270, { aware: true }); e.rm = 1; e.atkCd = 0.75; e.ground = heavy; e.dir = sign(p.x - e.x); this.emit('burst', { x: s.x, up: !heavy }); } a.n = 0; }
@@ -611,7 +611,7 @@
       { const k = this.pl.fk; if (k) { if (k.t > 0) k.t -= dt; if (k.cd > 0) k.cd -= dt; if (k.t <= 0) this.pl.fk = null; } } this.stepPlayer(inp, dt); if (this.over) return; this.stepRoom(dt); this.stepRule(dt); if (this.night) this.orderTick('night', dt);
       this.pressFoes(sdt); for (const e of this.foes) this.stepFoe(e, sdt); this.spread2(sdt);
       this.stepStuff(dt, sdt); this.stepHaz(dt, sdt); if (this.over) return;
-      this.foes = this.foes.filter((e) => !e.gone);
+      this.foes = this.foes.filter((e) => !e.gone); if (this.dojo) this.stepDojo(dt);
       if (this.boss && this.boss.aware && !this.boss.dead) this.log.bossTime += dt;
     }
     bufferInput(inp) {
@@ -819,7 +819,7 @@
           else if (e.launch && !e.ground && (e.jug || 0) < D.ACT.jug + 2 && (o.src === 'melee' || o.src === 'shot')) { e.jug = (e.jug || 0) + (o.src === 'shot' ? 0.25 : 0.5); e.vy = Math.min(e.vy, o.src === 'shot' ? -80 : -170); } }
         // 무거운 적은 버티다 세 번째에 되받아친다
         if (hv && !e.boss && o.src === 'melee' && !arm && e.hp > 0 && e.stagger <= 0 && e.st !== 'wind') { e.grit = (e.grit || 0) + 1; if (e.grit >= 3) { e.grit = 0; e.dir = sign(p.x - e.x); e.st = 'wind'; e.t = e.tot = Math.max(0.36, e.b.wind * 0.62); e.vx = 0; this.emit('wind', { id: e.id }); this.emit('grit', { x: e.x, y: e.y - e.h }); } }
-        if (!e.boss && !e.grogged && !hv && e.hp > 0 && (o.src === 'melee' || o.src === 'shot') && e.hp < e.max * D.ACT.exe.hp * (e.elite ? 0.55 : 1) && !e.b.burst) { e.grogged = 1; if (this.R() < D.ACT.exe.p) { e.grog = this.t + D.ACT.exe.t; e.stagger = Math.max(e.stagger, D.ACT.exe.t); if (e.st === 'wind') e.st = 'chase'; e.atk = null; this.emit('grog', { x: e.x, y: e.y - e.h, id: e.id }); } }
+        if (!e.boss && !e.grogged && !hv && e.hp > 0 && (o.src === 'melee' || o.src === 'shot') && e.hp < e.max * D.ACT.exe.hp * (e.elite ? 0.55 : 1) && !e.b.burst) { e.grogged = 1; if (this.dojo || this.R() < D.ACT.exe.p) { const gt = this.dojo ? 6 : D.ACT.exe.t; e.grog = this.t + gt; e.stagger = Math.max(e.stagger, gt); if (e.st === 'wind') e.st = 'chase'; e.atk = null; this.emit('grog', { x: e.x, y: e.y - e.h, id: e.id }); } }
         if (o.src === 'melee' || o.src === 'shot') {
           const pr = o.proc || 1; if (this.R() < (s.burn + 0) * pr) this.ignite(e, dmg);
           if (this.R() < (s.shock + this.buff('shock')) * pr) this.spark(e, dmg * 0.6), this.zap(e, dmg * 0.6, this.p.evos.includes('storm') ? 4 : 2);
@@ -859,7 +859,7 @@
       for (let i = 0; i < 6; i++) this.dropMat(e.x + (i - 3) * 14, e.y - 50, i < 2 ? 'parts' : wpick(this.R, this.z.loot), 2, true); this.log.bossMat += 12;
       this.emit('bossDown', { x: e.x, y: e.y, name: e.b.name, part: this.z.part, first: this.firstBoss, dark: this.nightShut }); if (this.zi === D.ZONES.length - 1 && !this.deep) this.p.won = true;
     }
-    gainXp(n, x, y) { n = Math.round(n); this.log.xp += n; const up = E.addXp(this.p, n); this.emit('xp', { x, y, n }); if (up) { this.log.levels += up; const h0 = this.st.hp; this.st = this.calc(); this.pl.wound *= 0.5; this.pl.hp = Math.min(Math.max(this.pl.hp, this.cap()), this.pl.hp + (this.st.hp - h0) + this.st.hp * C.lvHeal); this.emit('level', { lv: this.p.lv }); } }
+    gainXp(n, x, y) { if (this.dojo) return; n = Math.round(n); this.log.xp += n; const up = E.addXp(this.p, n); this.emit('xp', { x, y, n }); if (up) { this.log.levels += up; const h0 = this.st.hp; this.st = this.calc(); this.pl.wound *= 0.5; this.pl.hp = Math.min(Math.max(this.pl.hp, this.cap()), this.pl.hp + (this.st.hp - h0) + this.st.hp * C.lvHeal); this.emit('level', { lv: this.p.lv }); } }
     refresh() { const h0 = this.st.hp; this.st = this.calc(); this.wep = E.gearOf(this.p, 'melee'); this.gun = E.gearOf(this.p, 'gun'); this.pl.hp = clamp(this.pl.hp + Math.max(0, this.st.hp - h0), 1, Math.max(1, this.cap())); }
     dropMat(x, y, id, n, free) { this.drops.push({ x, y, vx: (this.R() - 0.5) * 180, vy: -260 - this.R() * 120, kind: 'mat', id, n, t: 0, free }); }
     dropGear(x, y, tier, minR, slots) { if (this.T.lok) tier += 0.7; const slot = slots ? slots[(this.R() * slots.length) | 0] : E.rollSlot(this.R, !this.gun); const rar = Math.max(minR || 0, E.rollRarity(this.R, this.st.luck, tier)); const g = E.makeGear(this.p, this.R, slot, null, rar, this.elv + this.R() * 1.5); this.drops.push({ x, y, vx: (this.R() - 0.5) * 220, vy: -380, kind: 'gear', g, t: 0 }); this.emit('gearDrop', { x, y, rar }); return rar; }
@@ -947,7 +947,23 @@
     // 적의 순번: 한꺼번에 치는 수를 정하고, 너무 조용하면 하나가 달려든다
     diffN() { return this.p.diff === undefined ? 1 : this.p.diff; }
     turnOk(e) { if (this.pl.exe) return false; let n = 0; for (const f of this.foes) if (!f.dead && !f.boss && f.st === 'wind' && !!f.b.ranged === !!e.b.ranged) n++; return n < D.ACT.turn.n[this.diffN()]; }
+    // 연습장: 다치지도 잃지도 않는 방에서 기술 하나씩 해 본다
+    toDojo(i) { this.dojo = { i, n: 0, t: 0, done: 0, wait: 0 }; this.wx = 'clear'; this.time = 9999; this.boss = null; this.order = null; this.evt = null; this.goal = null; this.conts = []; this.props = []; this.wires = []; this.exits = []; this.plats = []; this.haz = []; this.foes = []; const p = this.pl; p.x = this.len / 2; p.y = 0; p.vx = p.vy = 0; this.dojoFoes(); }
+    dojoFoes() {
+      const L = D.TECH[this.dojo.i].dr, p = this.pl, s0 = p.x > this.len * 0.6 ? -1 : p.x < this.len * 0.4 ? 1 : p.dir;
+      while (this.foes.filter((e) => !e.dead).length < L.foes) { const k = this.foes.filter((e) => !e.dead).length, s = L.line || L.foes === 1 ? s0 : k % 2 ? -s0 : s0, e = this.spawn('walker', clamp(p.x + s * (110 + k * 34), 30, this.len - 30), 0, { aware: true }); e.max = Math.round(this.wdmg(1) * 9); e.hp = L.weak ? Math.round(e.max * 0.5) : e.max; e.dmg = 0.5; e.atkCd = L.hit ? 1.1 : 99; e.dir = sign(p.x - e.x); }
+    }
+    stepDojo(dt) {
+      const J = this.dojo, T = D.TECH[J.i], L = T.dr, p = this.pl, has = (t) => this.ev.some((e) => e.t === t); J.t += dt; this.time = 9999; this.drops = []; p.hp = Math.max(p.hp, this.st.hp * 0.7); p.wound = 0; if (p.ground) p.stam = Math.min(this.st.stam, p.stam + 30 * dt);
+      for (const e of this.foes) if (!e.dead) { if (!L.hit) e.atkCd = 99; if (!L.weak && e.hp < e.max * 0.45) e.hp = e.max; }
+      if (T.id === 'dodge') for (const e of this.foes) { if (e.st !== 'wind' && e.atkCd > 0.8) e.atkCd = 0.8; const w = e.st === 'wind'; if (e.dw && !w && e.stagger <= 0 && !(p.counter > 0) && this.t - (this.dodgeAt || -9) < 0.3 && Math.abs(e.x - p.x) < 150) { p.counter = 1.6; this.slow = 0.42; this.perfAt = this.t; this.emit('perfect', { x: p.x, y: p.y }); } e.dw = w; } // 연습에서는 아슬아슬한 때를 넉넉히 본다
+      if (J.done > 0) return; let k = 0;
+      if (T.id === 'combo') k = this.ev.some((e) => e.t === 'hit' && e.src === 'melee' && e.fin); else if (T.id === 'dodge') k = has('perfect'); else if (T.id === 'upper') k = has('lift') && p.up; else if (T.id === 'air') k = !p.ground && !p.dive && this.ev.some((e) => e.t === 'hit' && e.src === 'melee'); else if (T.id === 'dive') k = has('diveLand') && has('hit'); else if (T.id === 'bowl') k = has('bowl') || has('wallHit'); else k = has('exe');
+      if (k) { J.n++; this.emit('drill', { n: J.n, need: L.n, x: p.x, y: p.y - 80 }); if (J.n >= L.n) J.done = this.t; }
+      if (this.foes.filter((e) => !e.dead).length < L.foes) { J.wait += dt; if (J.wait > 0.9) { J.wait = 0; this.dojoFoes(); } } else J.wait = 0;
+    }
     pressFoes(dt) {
+      if (this.dojo) return;
       const p = this.pl, A = D.ACT.turn; if (p.exe || p.stealth > 0) { this.calmT = 0; return; } let t = null, bd = 320; for (const e of this.foes) { if (e.dead || e.charm > 0 || !e.aware) continue; if (e.st === 'wind' || (e.boss && this.gate)) { this.calmT = 0; return; } if (e.boss || e.b.ranged || e.b.scream || e.stagger > 0 || e.down > 0 || e.st !== 'chase') continue; const q = Math.abs(e.x - p.x); if (q < bd && Math.abs(e.y - p.y) < 60) { bd = q; t = e; } }
       if (!t) return; this.calmT = (this.calmT || 0) + dt; if (this.calmT < A.calm[this.diffN()] * (this.first && this.zi === 0 ? 1.7 : 1)) return; this.calmT = 0; t.rush = this.t + 1.3; t.atkCd = 0; this.emit('rush', { x: t.x, y: t.y - t.h });
     }
