@@ -609,7 +609,7 @@
       this.stepPlus(dt, sdt); if (this.over) return;
       if (this.streakT > 0) { this.streakT -= dt; if (this.streakT <= 0) this.streak = 0; }
       { const k = this.pl.fk; if (k) { if (k.t > 0) k.t -= dt; if (k.cd > 0) k.cd -= dt; if (k.t <= 0) this.pl.fk = null; } } this.stepPlayer(inp, dt); if (this.over) return; this.stepRoom(dt); this.stepRule(dt); if (this.night) this.orderTick('night', dt);
-      for (const e of this.foes) this.stepFoe(e, sdt); this.spread2(sdt);
+      this.pressFoes(sdt); for (const e of this.foes) this.stepFoe(e, sdt); this.spread2(sdt);
       this.stepStuff(dt, sdt); this.stepHaz(dt, sdt); if (this.over) return;
       this.foes = this.foes.filter((e) => !e.gone);
       if (this.boss && this.boss.aware && !this.boss.dead) this.log.bossTime += dt;
@@ -619,7 +619,7 @@
       SK.forEach((k, i) => { if (!inp[k] || !E.skillsOf(this.p)[i]) return; if (p.cds[i] > W - 0.005) this.emit('deny', { k }); else B[k] = W; });
       if (inp.heal) { if (this.p.items.bandage > 0 && p.hp < this.cap() - 0.5) B.heal = W; else if (!(p.use > 0)) this.emit('deny', { k: 'heal' }); }
       if (inp.bomb) { if (this.p.items.molotov > 0) B.bomb = W; else this.emit('deny', { k: 'bomb' }); }
-      if (inp.use) B.use = W; if (inp.swap) B.swap = W; if (inp.gun && this.stop > 0) B.gun = W;
+      if (inp.use) B.use = W; if (inp.swap) B.swap = W; if (inp.gun && (this.stop > 0 || this.pl.hold > 0)) B.gun = W;
       if (inp.atk) p.atkBuf = 0.22; if (inp.jump) p.jumpBuf = 0.13; if (inp.dodge) p.dodgeBuf = 0.2; }
     // 화면에 보이는가. 화면이 범위를 알려 주지 않으면(자동 플레이) 세로 화면 기준으로 어림한다
     onView(x) { if (this.view) return x > this.view[0] + 12 && x < this.view[1] - 12; const d = (x - this.pl.x) * this.pl.dir; return d < 275 && d > -130; }
@@ -631,9 +631,10 @@
       for (const q of this.plats) if (o.x > q.x - w * 0.3 && o.x < q.x + q.w + w * 0.3 && prevY <= q.y + 1 && o.y >= q.y) { o.y = q.y; o.vy = 0; o.ground = true; o.plat = q; return; }
     }
     stepPlayer(inp, dt) {
-      const p = this.pl, s = this.st; this.bufferInput(inp); const B = p.bf; for (const k in B) if (B[k] > 0) B[k] -= dt;
+      const p = this.pl, s = this.st; this.bufferInput(inp); if (p.hold > 0) { p.hold -= dt; if (p.dodgeBuf > 0) p.hold = 0; else return; }
+      const B = p.bf; for (const k in B) if (B[k] > 0) B[k] -= dt;
       for (const k of ['jumpBuf', 'coyote', 'dodgeCd', 'dodgeBuf', 'inv', 'hurt', 'gunCd', 'guard', 'counter', 'stealth', 'atkBuf', 'comboT', 'drop', 'cast', 'fort', 'tired', 'atkLock', 'turn', 'rip', 'block', 'accT', 'sick', 'finT']) if (p[k] > 0) p[k] -= dt;
-      for (let i = 0; i < 3; i++) if (p.cds[i] > 0) p.cds[i] -= dt;
+      for (let i = 0; i < 3; i++) if (p.cds[i] > 0) p.cds[i] -= dt; if (p.airT > 0) p.airT -= dt; if (p.diveCd > 0) p.diveCd -= dt; if (p.exe) { this.stepExec(dt); return; }
       for (const b of p.buffs) { b.t -= dt; if (b.regen) p.hp = Math.min(Math.max(p.hp, this.cap()), p.hp + b.regen * dt * (1 + this.p.lv * 0.12)); } p.buffs = p.buffs.filter((b) => b.t > 0);
       if (p.bul > 0) { p.bul -= dt; if (p.bul <= 0) { this.blast(p.x, p.y - 30, 200, (this.wdmg(1) * 3.5 + p.bulStore * 1.2) * (p.bulK || 1), { src: 'skill' }); this.emit('slam', { x: p.x, y: p.y, r: 200, style: 'steel' }); p.bulStore = 0; } }
       if (s.ward) { p.calm += dt; if (p.calm >= 6 && !p.wardOn) { p.wardOn = true; p.ward = (s.hp * D.CARD_VAL.ward(s.ward)) / 100; this.emit('ward', { x: p.x, y: p.y }); } }
@@ -646,7 +647,7 @@
       const dcost = (this.p.evos.includes('ghost') ? 14 : 28) * (this.pk.sneakers ? 0.7 : 1);
       if (p.dodgeBuf > 0 && p.dodgeT <= 0 && p.dodgeCd <= 0 && p.stam < dcost && !(p.tired > 0)) { p.tired = 0.8; this.emit('tired'); }
       if (p.dodgeBuf > 0 && p.dodgeT <= 0 && p.dodgeCd <= 0 && p.stam >= dcost) { // 회피는 언제나 다른 동작을 끊는다
-        p.dodgeBuf = 0; p.dodgeT = 0.34; p.dodgeCd = 0.42; p.stam -= dcost; p.atkT = 0; p.atkLock = 0; p.pass = null; p.use = 0; p.search = null; p.flurry = null; if (Math.abs(mx) > 0.2) p.dir = sign(mx); this.log.dodges++; this.dodgeAt = this.t; p.bootHit = null; if (this.pk.leather) p.buffs.push({ t: 3, st: { aspd: 0.15 }, id: 'leather' }); p.perf = false; p.cutHit = null; p.ghostHit = new Set(); this.emit('dodge', { x: p.x, y: p.y, d: p.dir });
+        p.dodgeBuf = 0; p.dodgeT = 0.34; p.dodgeCd = 0.42; p.stam -= dcost; p.atkT = 0; p.atkLock = 0; p.pass = null; p.dive = null; p.lng = 0; p.use = 0; p.search = null; p.flurry = null; if (Math.abs(mx) > 0.2) p.dir = sign(mx); this.log.dodges++; this.dodgeAt = this.t; p.bootHit = null; if (this.pk.leather) p.buffs.push({ t: 3, st: { aspd: 0.15 }, id: 'leather' }); p.perf = false; p.cutHit = null; p.ghostHit = new Set(); this.emit('dodge', { x: p.x, y: p.y, d: p.dir });
       }
       if (p.dash) { // 돌진 스킬
         const d = p.dash; const mv = Math.min(d.left, 900 * dt); d.left -= mv; p.x += p.dir * mv; p.vx = 0; p.inv = Math.max(p.inv, 0.08);
@@ -660,7 +661,8 @@
       } else {
         if (p.atkT > 0 && p.atkBuf <= 0 && !p.pass && 1 - p.atkT / p.atkDur > 0.62 && (Math.abs(mx) > 0.2 || p.jumpBuf > 0)) { p.atkLock = p.atkT; p.atkT = 0; p.quaked = false; p.noised = false; } // 판정이 끝나면 이동·점프로 끊는다. 다음 공격까지의 간격은 그대로다
         const k = p.search ? 0 : p.use > 0 ? 0.35 : p.atkT > 0 ? (p.ground ? 0.28 : 0.8) : 1;
-        const wd = this.wind(), tgt = mx * spd * k * (wd && mx && p.ground ? (sign(mx) === wd ? this.rule.with : this.rule.against) : 1), acc = p.ground ? 2300 : 1300; p.vx += clamp(tgt - p.vx, -acc * dt, acc * dt);
+        const wd = this.wind(), tgt = mx * spd * k * (wd && mx && p.ground ? (sign(mx) === wd ? this.rule.with : this.rule.against) : 1), acc = p.ground ? 2300 : 1300; p.vx += clamp(tgt - p.vx, -acc * dt, acc * dt); if (p.lng > 0) { p.lng -= dt; if (p.atkT > 0 && p.ground) p.vx = p.lngV; else p.lng = 0; }
+        if (p.chase) { const q = p.chase; q.t -= dt; if (q.t <= 0 || p.ground || q.e.dead || q.e.ground) p.chase = null; else p.vx = clamp((q.e.x - p.dir * 34 - p.x) * 9, -430, 430); }
         if (Math.abs(mx) > 0.2 && p.atkT <= 0 && !p.flurry) p.dir = sign(mx);
         if (p.search && Math.abs(mx) > 0.3) p.search = null;
       }
@@ -668,25 +670,27 @@
       // 점프
       if (p.ground) p.coyote = 0.1;
       if (inp.down && inp.jump && p.plat) { p.drop = 0.22; p.ground = false; p.y += 2; p.jumpBuf = 0; p.coyote = 0; }
-      else if (p.jumpBuf > 0 && p.coyote > 0 && p.dodgeT <= 0 && !p.dash) { p.vy = -640; p.jumpBuf = 0; p.coyote = 0; p.ground = false; p.search = null; p.use = 0; this.emit('jump', { x: p.x, y: p.y }); }
+      else if (p.jumpBuf > 0 && p.coyote > 0 && p.dodgeT <= 0 && !p.dash) { p.vy = -640; p.jumpBuf = 0; p.coyote = 0; p.ground = false; p.airN = 0; { const t = this.foes.find((e) => e.launch && !e.dead && !e.ground && Math.abs(e.x - p.x) < 190 && e.y > p.y - 170); if (t) { p.dir = sign(t.x - p.x); p.chase = { e: t, t: 0.4 }; } } p.search = null; p.use = 0; this.emit('jump', { x: p.x, y: p.y }); }
       if (!inp.jumpHeld && p.vy < -260) p.vy += 2600 * dt;
-      p.vy = Math.min(900, p.vy + G * dt); const py = p.y; const wasAir = !p.ground;
+      p.vy = Math.min(900, p.vy + G * dt * (p.dive ? 1 : p.airT > 0 ? D.ACT.hang : inp.jumpHeld && Math.abs(p.vy) < 95 ? D.ACT.apex : 1)); if (p.dive) { p.vy = D.ACT.dive.v; p.vx = p.dir * 95; } const py = p.y; const wasAir = !p.ground;
       if (p.dash) p.vy = 0; else p.y += p.vy * dt; p.x += p.vx * dt;
-      if (!p.ground) p.topY = Math.min(p.topY === undefined ? p.y : p.topY, p.y); this.land(p, PW, py); if (p.ground && wasAir) { this.emit('land', { x: p.x, y: p.y }); if (this.T.mi3 && p.y - (p.topY || 0) > 70 && !(this.quakeAt > this.t)) { this.quakeAt = this.t + 1.2; this.blast(p.x, p.y - 20, 115, this.wdmg() * 1.1, { src: 'echo', poise: 30 }); this.emit('slam', { x: p.x, y: p.y, r: 115 }); } } if (p.ground) p.topY = undefined;
+      if (!p.ground) p.topY = Math.min(p.topY === undefined ? p.y : p.topY, p.y); this.land(p, PW, py); if (p.ground && wasAir) { this.emit('land', { x: p.x, y: p.y }); if (this.T.mi3 && p.y - (p.topY || 0) > 70 && !(this.quakeAt > this.t)) { this.quakeAt = this.t + 1.2; this.blast(p.x, p.y - 20, 115, this.wdmg() * 1.1, { src: 'echo', poise: 30 }); this.emit('slam', { x: p.x, y: p.y, r: 115 }); } } if (p.ground) { p.topY = undefined; if (p.dive) this.diveLand(); }
       p.x = clamp(p.x, this.gate ? this.arena + 10 : 14, this.len - 14);
       // 우두머리 구역
       if (this.boss && !this.boss.dead && !this.gate && p.x > this.gateX() && !(this.first && this.room.t < 1.9)) { this.gate = true; p.wound *= 0.5; this.boss.aware = true; this.boss.st = 'chase'; this.boss.atkCd = 1.2; this.bossAt = this.t; this.emit('boss', { name: this.boss.b.name, title: this.boss.b.title }); }
       // 근접 공격
       const w = D.MELEE[this.wep.base];
       const M = this.mv, tw = this.tw; if (p.accT <= 0) p.acc = 0;
-      if (p.atkBuf > 0 && p.atkT <= 0 && !(p.atkLock > 0) && p.dodgeT <= 0 && !p.dash && p.use <= 0 && !p.flurry) {
+      if (p.atkBuf > 0 && p.dodgeT <= 0 && !p.dash && !p.dive && p.use <= 0 && !p.flurry && !(p.diveCd > 0) && inp.down && !p.ground && this.floorAt(p.x, p.y) - p.y > D.ACT.dive.min) { p.atkBuf = 0; p.atkT = 0; p.pass = null; p.airT = 0; p.dive = { y: p.y }; this.emit('dive', { x: p.x, y: p.y, d: p.dir }); }
+      if (p.atkBuf > 0 && p.ground && p.dodgeT <= 0 && !p.dash && p.use <= 0 && !p.flurry && this.tryExec(mx)) return;
+      if (p.atkBuf > 0 && p.atkT <= 0 && !p.dive && !(p.atkLock > 0) && p.dodgeT <= 0 && !p.dash && p.use <= 0 && !p.flurry) {
         p.atkBuf = 0; p.search = null; if (Math.abs(mx) > 0.2) p.dir = sign(mx);
-        const n = M.steps.length; p.combo = p.comboT > 0 ? (p.combo % n) + 1 : 1; p.air = !p.ground; const S = (p.step = M.steps[p.combo - 1]), rg = w.range * s.reach;
+        const n = M.steps.length; p.combo = p.comboT > 0 ? (p.combo % n) + 1 : 1; p.air = !p.ground; p.up = p.ground && !p.block && this.t - (this.dodgeAt || -9) < 0.34 + D.ACT.up && this.upAt !== this.dodgeAt; if (p.up) { this.upAt = this.dodgeAt; this.emit('upper', { x: p.x, y: p.y, d: p.dir }); } const S = (p.step = M.steps[p.combo - 1]), rg = w.range * s.reach;
         if (p.turn > 0) { const nr = (d) => this.foes.some((f) => this.canAim(f) && (f.x - p.x) * d > -f.w * 0.3 && (f.x - p.x) * d < rg + f.w / 2 && Math.abs(f.y - p.y) < 70); if (!nr(p.dir) && nr(-p.dir)) p.dir = -p.dir; } // 지나친 뒤에는 뒤의 적에게 저절로 돌아선다
         p.swK = (p.turn > 0 ? 1 + (M.turn || 0) : 1) * (p.rip > 0 ? 1 + M.block.up : 1); p.turn = 0; p.rip = 0; if (M.block && p.combo === 1) p.block = tw.win || M.block.win;
         p.atkDur = S.t / (w.spd * (s.aspd + this.buff('aspd') + p.acc * (tw.v && tw.id === 'accel' ? tw.v : 0))); p.atkT = p.atkDur; p.atkHit = null; p.first = false; p.dbl = p.echo > 0; if (p.dbl) p.echo--; p.allFin = p.finT > 0; p.comboT = p.atkDur + 0.45;
         if (S.pass) { let b = null, bd = S.pass; for (const f of this.foes) if (this.canAim(f) && f.st !== 'lurk' && Math.abs(f.y - p.y) < 60) { const dx = (f.x - p.x) * p.dir; if (dx > -10 && dx - f.w / 2 < bd) { bd = dx - f.w / 2; b = f; } } const off = b ? Math.max(S.behind, b.boss ? b.w * 0.35 + 26 : 0) : 0; let x1 = b ? b.x + p.dir * off : p.x + p.dir * S.dash; if (p.ground && p.plat) x1 = clamp(x1, p.plat.x + 4, p.plat.x + p.plat.w - 4); x1 = clamp(x1, this.gate ? this.arena + 12 : 16, this.len - 16); if (b && (x1 - b.x) * p.dir < 20) x1 = (b.x - p.x) * p.dir > 44 ? b.x - p.dir * 40 : p.x; if (p.ground && p.plat) x1 = clamp(x1, Math.min(p.x, p.plat.x + 4), Math.max(p.x, p.plat.x + p.plat.w - 4)); p.pass = { x0: p.x, x1, e: b }; p.vx = 0; this.emit('pass', { x: p.x, y: p.y, x2: x1, d: p.dir }); }
-        else if (p.ground) p.vx = p.dir * (tw.lunge && p.combo === 1 ? tw.lunge : S.lunge || (S.fin ? 210 : 120)); this.emit('swing', { x: p.x, y: p.y, d: p.dir, c: S.pose === 2 ? 2 : S.fin ? 3 : 1, back: S.fin && s.back, mv: this.p.jobs[0], dur: p.atkDur, n: p.combo, fin: S.fin, wt: w.wt });
+        else if (p.ground) { p.vx = p.dir * (tw.lunge && p.combo === 1 ? tw.lunge : S.lunge || (S.fin ? 210 : 120)); this.lungeTo(rg, mx); } this.emit('swing', { x: p.x, y: p.y, d: p.dir, c: S.pose === 2 ? 2 : S.fin ? 3 : 1, back: S.fin && s.back, mv: this.p.jobs[0], dur: p.atkDur, n: p.combo, fin: S.fin, wt: w.wt });
       }
       if (p.atkT > 0) {
         p.atkT -= dt; const q = 1 - p.atkT / p.atkDur, S = p.step, fin = !!S.fin || p.allFin, Sm = fin && !S.fin ? Math.max(S.m, M.steps[M.steps.length - 1].m) : S.m;
@@ -698,10 +702,10 @@
             if (e.dead || e.charm > 0 || p.atkHit.has(e.id)) continue;
             const dx = (e.x - p.x) * p.dir; if (dx < ((fin && s.back) || p.pass ? -rng - e.w / 2 : -e.w * 0.6) || dx > rng + e.w / 2) continue;
             if (e.y - e.h > p.y + 6 || e.y < p.y - 78) continue;
-            p.atkHit.add(e.id); let m = Sm * (fin ? s.fin : 1) * p.swK; if (p.air) m *= 1.12; if (p.aimed) m *= 1 + tw.m; const o = { kx: (dx < 0 && fin ? -1 : 1) * p.dir * (S.kx !== undefined ? S.kx : fin ? (tw.id === 'drag' ? 30 : 260 * w.kb * (this.T.mi4 ? 1.6 : 1)) : 90 * w.kb), ky: S.ky !== undefined ? S.ky : fin ? -120 : 0, poise: w.poise * (S.poise || (fin ? 2 : 1)), src: 'melee', fin, proc: M.proc, matP: S.bag ? M.matP : 0 };
+            p.atkHit.add(e.id); let m = Sm * (fin ? s.fin : 1) * p.swK; if (p.air) m *= 1.12; if (p.aimed) m *= 1 + tw.m; const o = { kx: (dx < 0 && fin ? -1 : 1) * p.dir * (S.kx !== undefined ? S.kx : fin ? (tw.id === 'drag' ? 30 : 260 * w.kb * (this.T.mi4 ? 1.6 : 1)) : 90 * w.kb), ky: p.up ? this.liftV(e) : S.ky !== undefined ? S.ky : fin && !p.air ? this.liftV(e) : 0, poise: w.poise * (S.poise || (fin ? 2 : 1)), src: 'melee', fin, proc: M.proc, matP: S.bag ? M.matP : 0 };
             const one = !p.first; p.first = true; if (one) m = this.onSwing(e, m, o, S, fin);
             if (tw.id === 'suture' && fin && (e.stagger > 0 || this.isOpen(e) || e.hp < e.max * tw.low)) o.crit = true;
-            this.hitFoe(e, this.wdmg() * m, o); if (p.dbl && !e.dead) { this.hitFoe(e, this.wdmg() * m * 0.5, { src: 'echo', kx: 0, poise: 4 }); this.emit('after', { x: p.x, y: p.y, d: p.dir, r: rng }); } if (fin) this.finHit(e, one); if (M.tox && !e.dead) { e.tox = Math.min(M.tox.max, (e.tox || 0) + 1); e.toxT = M.tox.dur; }
+            this.hitFoe(e, this.wdmg() * m, o); if (p.air) this.airHit(e, fin); if (p.dbl && !e.dead) { this.hitFoe(e, this.wdmg() * m * 0.5, { src: 'echo', kx: 0, poise: 4 }); this.emit('after', { x: p.x, y: p.y, d: p.dir, r: rng }); } if (fin) this.finHit(e, one); if (M.tox && !e.dead) { e.tox = Math.min(M.tox.max, (e.tox || 0) + 1); e.toxT = M.tox.dur; }
           }
           this.hitProps((q) => { const dx = (q.x - p.x) * p.dir; if (p.atkHit.has('p' + q.id) || dx < -q.w * 0.4 || dx > rng + q.w / 2 || p.y < q.y - q.h - 10) return false; p.atkHit.add('p' + q.id); return true; }, p.dir);
           if (fin && !p.quaked) { p.quaked = true; if (this.p.evos.includes('quake')) this.shots.push({ x: p.x + p.dir * 30, y: p.y - 10, vx: p.dir * 420, vy: 0, life: 0.75, dmg: this.wdmg() * 0.9, own: 1, kind: 'wave', pierce: 9, hit: new Set(), r: 26 }); this.onFin(); if (this.cls === 'blade' && this.ml.blade >= 10 && tw.id !== 'after') this.after = { t: 0.24, x: p.pass ? p.pass.x0 : p.x, y: p.y, d: p.dir, r: rng, dmg: this.wdmg() * S.m * s.fin * 0.4, reach: p.pass ? Math.abs(p.pass.x1 - p.pass.x0) : 0 }; if (tw.id === 'after') this.after = { t: tw.delay, x: p.pass ? p.pass.x0 : p.x, y: p.y, d: p.dir, r: rng, dmg: this.wdmg() * S.m * s.fin * tw.m, reach: p.pass ? Math.abs(p.pass.x1 - p.pass.x0) : 0 }; }
@@ -802,14 +806,20 @@
       if (s.focus && o.src === 'skill' && this.castN && this.focusN !== this.castN && (open || e.hp <= 0)) { this.focusN = this.castN; const f = D.CARD_VAL.focus(s.focus); for (let i = 0; i < 3; i++) p.cds[i] = Math.max(0, p.cds[i] - f); this.emit('focus', { x: p.x, y: p.y, n: f }); }
       this.onHit(e, o, crit, dmg);
       if (o.src !== 'dot') {
-        this.stop = Math.max(this.stop, o.src === 'melee' ? Math.min(0.14, (o.fin || crit ? 0.082 : 0.042) * (0.45 + 0.55 * D.MELEE[this.wep.base].wt)) : o.src === 'shot' ? 0.02 : 0); if (o.src === 'melee' && o.fin && !e.boss) e.fly = this.t + 0.5;
+        if (o.src === 'melee') { const h = Math.min(0.14, (o.fin || crit ? 0.082 : 0.042) * (0.45 + 0.55 * D.MELEE[this.wep.base].wt)); if (!p.exe) p.hold = Math.max(p.hold || 0, h); e.hold = Math.max(e.hold || 0, h); if (crit) { this.stop = Math.max(this.stop, 0.017); this.slow = Math.max(this.slow, 0.15); } } else if (o.src === 'shot') e.hold = Math.max(e.hold || 0, 0.03); // 때린 쪽과 맞은 쪽만 멈춘다
+        const hv = this.heavy(e); if (!e.boss && ((o.src === 'melee' && o.fin) || Math.abs(o.kx || 0) >= 200)) { e.fly = this.t + 0.9; e.bowled = []; }
         e.poise += (o.poise || 0) * (o.src === 'melee' && this.cls === 'blunt' && this.ml.blunt >= 3 ? 1.35 : 1) * (e.b.solid || 1);
         const lim = e.b.poise ? e.b.poise * (e.elite ? 1.6 : 1) : 130 + e.max * 0.03;
         const arm = this.armored(e), wnd = !e.boss && e.st === 'wind'; if (e.poise >= lim && !arm) { e.poise = 0; e.stagger = e.boss ? 1.1 : 0.45; e.st = 'chase'; e.atk = null; if (e.boss) this.emit('break', { x: e.x, y: e.y - e.h }); }
         if (o.stun && !e.boss) { e.stagger = Math.max(e.stagger, o.stun); if (e.st === 'wind') e.st = 'chase'; }
         if (wnd && e.hp > 0) this.emit(e.st === 'wind' ? 'held' : 'cut', { id: e.id, x: e.x, y: e.y - e.h, src: o.src });
         if (o.fin && !e.boss && o.src === 'melee' && D.MELEE[this.wep.base].cut) { e.slow = Math.max(e.slow || 0, C.hurtCut); this.emit('gashed', { id: e.id }); }
-        if (!e.boss && !arm) { if (o.kx) e.shoved = true; const wd = this.wind(); e.vx += ((o.kx || 0) / (e.b.poise > 25 ? 2 : 1)) * (wd && sign(o.kx || 0) === wd ? this.rule.push : 1); if (o.ky && e.ground) { e.vy = o.ky; e.ground = false; } }
+        if (!e.boss && !arm) { if (o.kx) e.shoved = true; const wd = this.wind(); e.vx += ((o.kx || 0) / (hv ? 2 : e.b.poise <= 8 ? 0.8 : 1)) * (wd && sign(o.kx || 0) === wd ? this.rule.push : 1);
+          if (o.ky && (e.ground || e.launch)) { e.vy = o.ky; e.ground = false; if (o.ky < -200) { if (!e.launch) this.log.lift = (this.log.lift || 0) + 1; e.launch = 1; e.jug = (e.jug || 0) + 1; e.stagger = Math.max(e.stagger, 0.6); if (e.st === 'wind') e.st = 'chase'; this.emit('lift', { x: e.x, y: e.y }); } }
+          else if (e.launch && !e.ground && (e.jug || 0) < D.ACT.jug + 2 && (o.src === 'melee' || o.src === 'shot')) { e.jug = (e.jug || 0) + (o.src === 'shot' ? 0.25 : 0.5); e.vy = Math.min(e.vy, o.src === 'shot' ? -80 : -170); } }
+        // 무거운 적은 버티다 세 번째에 되받아친다
+        if (hv && !e.boss && o.src === 'melee' && !arm && e.hp > 0 && e.stagger <= 0 && e.st !== 'wind') { e.grit = (e.grit || 0) + 1; if (e.grit >= 3) { e.grit = 0; e.dir = sign(p.x - e.x); e.st = 'wind'; e.t = e.tot = Math.max(0.36, e.b.wind * 0.62); e.vx = 0; this.emit('wind', { id: e.id }); this.emit('grit', { x: e.x, y: e.y - e.h }); } }
+        if (!e.boss && !e.grogged && !hv && e.hp > 0 && (o.src === 'melee' || o.src === 'shot') && e.hp < e.max * D.ACT.exe.hp * (e.elite ? 0.55 : 1) && !e.b.burst) { e.grogged = 1; if (this.R() < D.ACT.exe.p) { e.grog = this.t + D.ACT.exe.t; e.stagger = Math.max(e.stagger, D.ACT.exe.t); if (e.st === 'wind') e.st = 'chase'; e.atk = null; this.emit('grog', { x: e.x, y: e.y - e.h, id: e.id }); } }
         if (o.src === 'melee' || o.src === 'shot') {
           const pr = o.proc || 1; if (this.R() < (s.burn + 0) * pr) this.ignite(e, dmg);
           if (this.R() < (s.shock + this.buff('shock')) * pr) this.spark(e, dmg * 0.6), this.zap(e, dmg * 0.6, this.p.evos.includes('storm') ? 4 : 2);
@@ -825,7 +835,7 @@
     blast(x, y, r, dmg, o) { this.hitProps((q) => Math.abs(q.x - x) < r + q.w / 2 && y > -q.h - r, 0); for (const e of this.foes) if (!e.dead && !e.charm && Math.hypot(e.x - x, e.y - e.h / 2 - y) < r + e.w / 2) this.hitFoe(e, dmg, Object.assign({ kx: sign(e.x - x) * 260, ky: -160, poise: 40 }, o)); }
     kill(e, o) { if (!e.dead) this.refund(e);
       if (e.dead) return; if (e.tr && e.tr.rise && !e.risen) { e.risen = true; e.down = D.TRAITS.rise.down; e.hp = 1; e.st = 'chase'; e.atk = null; e.hitT = 0; e.stagger = 0; e.burn = 0; this.emit('downed', { x: e.x, y: e.y - 20 }); return; }
-      e.dead = true; e.deadT = 0; e.down = 0; const p = this.pl; this.log.kills++; this.p.stats.kills++; this.log.by[e.type] = (this.log.by[e.type] || 0) + 1;
+      e.dead = true; e.deadT = 0; e.down = 0; e.grog = 0; if (o && (o.src === 'melee' || o.src === 'shot')) this.stop = Math.max(this.stop, 0.025); const p = this.pl; this.log.kills++; this.p.stats.kills++; this.log.by[e.type] = (this.log.by[e.type] || 0) + 1;
       this.streak++; this.streakT = 9; this.bestStreak = Math.max(this.bestStreak, this.streak);
       this.gainXp(e.xp * (1 + Math.min(0.5, (this.streak - 1) * 0.08)) * (this.night ? C.nightXp : 1), e.x, e.y - e.h); if (e.tag) this.orderTick('bounty', 1);
       let l = this.st.leech; if (this.p.evos.includes('vampire')) l *= 2; this.heal(l, true);
@@ -886,16 +896,66 @@
       const blk = p.block > 0 && this.mv.block && src !== 'cart' && (x - p.x) * p.dir > -6; if (blk) { d *= 1 - this.mv.block.cut; p.block = 0; p.rip = 1.4; this.emit('blocked', { x: p.x + p.dir * 18, y: p.y - 34 }); if (this.tw.id === 'ring') { this.blast(p.x, p.y - 30, this.tw.r, this.wdmg() * this.tw.m, { src: 'echo', poise: 24 }); this.emit('slam', { x: p.x, y: p.y, r: this.tw.r, style: 'steel' }); } }
       p.calm = 0; p.wardOn = false; if (p.ward > 0) { const w = Math.min(p.ward, d); p.ward = 0; d -= w; this.emit('wardHit', { x: p.x, y: p.y }); }
       d = Math.max(0, Math.round(d)); if (o && o.min) d = Math.max(0, Math.min(d, Math.ceil(p.hp - o.min))); if (d >= p.hp && this.uq.fragile && !this.saved) { this.saved = true; p.hp = d + 1; this.emit('saved', { x: p.x, y: p.y }); } p.hp -= d;
-      if (d >= this.st.hp * C.wound.at && p.hp > 0 && !this.uq.padded && !(this.zi === 0 && !this.deep && this.p.stats.runs <= 2)) { const w0 = p.wound; p.wound = Math.min(this.st.hp * C.wound.max, p.wound + d * C.wound.part, this.st.hp - p.hp); if (p.wound > w0) { this.log.wounds = (this.log.wounds || 0) + 1; this.emit('wound', { x: p.x, y: p.y }); } } p.inv = this.saved === true ? 1.5 : K.knee ? 0.9 : 0.65; if (K.rubber) { const f = this.foes.find((e) => !e.dead && !e.boss && e.type === src && Math.abs(e.x - x) < 40); if (f) { f.stagger = Math.max(f.stagger, 0.7); f.atk = null; if (f.st === 'wind') f.st = 'chase'; this.emit('zap', { x: p.x, y: p.y - 34, x2: f.x, y2: f.y - f.h * 0.5 }); } } if (this.saved) this.saved = 2; p.search = null; p.use = 0; if (!blk && !this.uq.stance) { p.hurt = 0.28; p.vx = sign(p.x - x) * 230; if (p.guard <= 0 && p.bul <= 0) { p.atkT = 0; p.pass = null; } }
+      if (d >= this.st.hp * C.wound.at && p.hp > 0 && !this.uq.padded && !(this.zi === 0 && !this.deep && this.p.stats.runs <= 2)) { const w0 = p.wound; p.wound = Math.min(this.st.hp * C.wound.max, p.wound + d * C.wound.part, this.st.hp - p.hp); if (p.wound > w0) { this.log.wounds = (this.log.wounds || 0) + 1; this.emit('wound', { x: p.x, y: p.y }); } } p.inv = this.saved === true ? 1.5 : K.knee ? 0.9 : 0.65; if (K.rubber) { const f = this.foes.find((e) => !e.dead && !e.boss && e.type === src && Math.abs(e.x - x) < 40); if (f) { f.stagger = Math.max(f.stagger, 0.7); f.atk = null; if (f.st === 'wind') f.st = 'chase'; this.emit('zap', { x: p.x, y: p.y - 34, x2: f.x, y2: f.y - f.h * 0.5 }); } } if (this.saved) this.saved = 2; p.search = null; p.use = 0; if (!blk && !this.uq.stance) { p.hurt = 0.28; p.dive = null; p.hold = 0; p.vx = sign(p.x - x) * 230; if (p.guard <= 0 && p.bul <= 0) { p.atkT = 0; p.pass = null; } }
       { const q = this.order; if (q && q.id === 'parcel' && !q.broken && ++q.hits >= 3) { q.broken = true; this.emit('broken'); } } this.log.dmgTaken += d; this.log.last = src; this.stop = Math.max(this.stop, 0.06); this.emit('hurt', { x: p.x, y: p.y, dmg: d, src, blk, from: x });
       if (p.hp <= 0 && this.T.s3 && !this.wind2) { this.wind2 = true; p.hp = this.st.hp * 0.25; p.wound = 0; p.inv = 2; this.emit('wind2', { x: p.x, y: p.y }); this.blast(p.x, p.y - 30, 120, 1, { src: 'echo', poise: 60 }); }
       if (p.hp <= 0 && this.palSave()) p.inv = 2; if (p.hp <= 0) { p.hp = 0; this.finish('dead'); } return true;
     }
+    // ───── 움직임
+    heavy(e) { return !!e.boss || e.b.poise > 25; }
+    // 마무리에 떠오르는 빠르기. 무거운 적은 거의 안 뜨고, 같은 적을 거푸 띄우면 덜 뜬다
+    liftV(e) { if (e.boss) return 0; if (this.heavy(e)) return -90; const n = e.jug || 0; return n >= D.ACT.jug ? -120 : -D.ACT.lift * (e.elite ? 0.85 : 1) * (1 - n * 0.14); }
+    // 가까운 적에게 닿을 만큼만 파고든다. 방향을 안 눌렀으면 바로 뒤의 적에게 돌아선다
+    lungeTo(rg, mx) {
+      const p = this.pl, A = D.ACT.lunge, near = (d, r) => { let b = null, bd = r; for (const f of this.foes) if (this.canAim(f) && f.st !== 'lurk' && Math.abs(f.y - p.y) < 60) { const q = (f.x - p.x) * d - f.w / 2; if (q > -f.w && q < bd) { bd = q; b = f; } } return b; };
+      let t = near(p.dir, rg + A.max); if (!t && Math.abs(mx) < 0.2 && near(-p.dir, rg + 20)) { p.dir = -p.dir; p.vx = -p.vx; t = near(p.dir, rg + A.max); } if (!t) return;
+      let d = clamp((t.x - p.x) * p.dir - t.w / 2 - rg * 0.6, 0, A.max); if (p.plat) d = Math.min(d, Math.max(0, p.dir > 0 ? p.plat.x + p.plat.w - 6 - p.x : p.x - p.plat.x - 6)); if (d < 6) return; p.lng = Math.max(0.07, p.atkDur * 0.34); p.lngV = p.dir * Math.min(A.v, d / p.lng); this.log.lunge = (this.log.lunge || 0) + 1; if (d > 36) this.emit('lunge', { x: p.x, y: p.y, d: p.dir });
+    }
+    // 공중에서 맞히면 나와 적이 함께 잠깐 머물고, 마무리는 바닥으로 내리꽂는다
+    airHit(e, fin) {
+      const p = this.pl, A = D.ACT; if ((p.airN || 0) < A.airN) { p.airN = (p.airN || 0) + 1; p.vy = Math.min(p.vy, A.airV); p.airT = 0.26; } this.log.air = (this.log.air || 0) + 1; if (e.dead || this.heavy(e) || e.ground) return;
+      e.launch = 1; e.stagger = Math.max(e.stagger, 0.6); if (fin) { e.vy = 780; e.vx = p.dir * 60; e.spike = 1; this.emit('spike', { x: e.x, y: e.y - e.h * 0.5 }); } else { e.vy = Math.min(e.vy, A.foeV); e.vx = p.vx * 0.6 + p.dir * 24; }
+    }
+    // 떨어진 적: 내리꽂혔으면 둘레까지 흔든다
+    thump(e) {
+      const s = e.spike; e.launch = 0; e.spike = 0; e.stagger = Math.max(e.stagger, 0.42); e.prone = this.t + 0.38; this.emit('thump', { x: e.x, y: e.y, big: s }); if (!s) return;
+      const W = this.wdmg(); this.rawHit(e, W * 0.5); for (const f of this.foes) if (f !== e && !f.dead && !f.boss && !(f.charm > 0) && Math.abs(f.x - e.x) < 74 && Math.abs(f.y - e.y) < 40) { this.rawHit(f, W * 0.4); if (!f.dead && !this.heavy(f)) { f.stagger = Math.max(f.stagger, 0.5); f.vx = sign(f.x - e.x) * 150; f.vy = -200; f.ground = false; f.launch = 1; } }
+    }
+    // 날아가는 적이 다른 적을 친다. 맞은 적도 날아가 또 부딪힐 수 있다
+    bowl(e) {
+      const B = D.ACT.bowl; if (!(e.fly > this.t) || !e.bowled || Math.abs(e.vx) < B.v) return; const d = sign(e.vx);
+      for (const f of this.foes) { if (f === e || f.dead || f.boss || f.charm > 0 || f.st === 'lurk' || e.bowled.includes(f.id) || (f.x - e.x) * d < -4 || Math.abs(f.x - e.x) > (e.w + f.w) / 2 + 5 || Math.abs(f.y - e.y) > 48) continue;
+        e.bowled.push(f.id); const v = e.vx; e.vx *= 0.62; this.log.bowl = (this.log.bowl || 0) + 1; this.emit('bowl', { x: (e.x + f.x) / 2, y: f.y - f.h * 0.55, d }); this.rawHit(f, this.wdmg() * B.m); if (f.dead) continue; f.aware = true; f.stagger = Math.max(f.stagger, this.heavy(f) ? 0.3 : B.stun); if (f.st === 'wind' || f.st === 'idle') f.st = 'chase'; f.atk = null; if (!this.heavy(f)) { f.vx = v * 0.85; f.vy = -230; f.ground = false; f.launch = 1; f.fly = this.t + 0.6; f.bowled = [e.id]; } }
+    }
+    // 내려찍기
+    diveLand() {
+      const p = this.pl, A = D.ACT.dive; p.dive = null; p.diveCd = A.cd; p.atkLock = A.rest; p.vx *= 0.3; p.inv = Math.max(p.inv, 0.1); this.log.dive = (this.log.dive || 0) + 1; this.emit('diveLand', { x: p.x, y: p.y, r: A.r }); this.noise(p.x, 260); const W = this.wdmg() * A.m, w = D.MELEE[this.wep.base];
+      for (const e of this.foes) if (this.canAim(e) && Math.abs(e.x - p.x) < A.r + e.w / 2 && Math.abs(e.y - p.y) < 62) this.hitFoe(e, W, { src: 'melee', fin: 1, kx: sign(e.x - p.x) * 190, ky: this.liftV(e) * 0.8, poise: w.poise * 2 }); p.hold = Math.min(p.hold || 0, 0.07);
+      this.hitProps((q) => Math.abs(q.x - p.x) < A.r * 0.7 + q.w / 2 && Math.abs(p.y) < 20, p.dir);
+    }
+    // 처형: 비틀거리는 적에게 달려들어 끝낸다. 그동안은 맞지 않고, 적도 새로 치지 않는다
+    isGrog(e) { return !e.dead && e.grog > this.t && e.stagger > 0 && !e.launch && !(e.down > 0); }
+    tryExec(mx) {
+      const p = this.pl, X = D.ACT.exe; let t = null, bd = X.r; for (const e of this.foes) if (this.canAim(e) && this.isGrog(e) && Math.abs(e.y - p.y) < 40) { const dx = e.x - p.x, q = Math.abs(dx); if (q < bd && (Math.abs(mx) < 0.2 ? q < 70 || dx * p.dir > 0 : dx * mx > 0)) { bd = q; t = e; } } if (!t) return false;
+      p.atkBuf = 0; p.atkT = 0; p.pass = null; p.search = null; p.lng = 0; p.dir = sign(t.x - p.x); p.exe = { e: t, t: X.dur, x0: p.x, hit: 0 }; p.inv = Math.max(p.inv, X.dur + 0.3); t.hold = 0; this.emit('exeGo', { x: t.x, y: t.y - t.h * 0.5 }); return true;
+    }
+    stepExec(dt) {
+      const p = this.pl, x = p.exe, e = x.e, X = D.ACT.exe; x.t -= dt; p.vx = 0; const q = X.dur - x.t; if (!x.hit && (e.dead || !this.foes.includes(e))) { p.exe = null; return; }
+      if (!x.hit) { const k = Math.min(1, q / 0.16), to = e.x - p.dir * (e.w / 2 + 20); p.x = clamp(x.x0 + (to - x.x0) * k * (2 - k), 14, this.len - 14); e.stagger = 0.5; e.vx = 0; e.grog = this.t + 0.5; if (q >= X.at) { x.hit = 1; this.log.exe = (this.log.exe || 0) + 1; const hp = p.hp < this.cap() * 0.8 || !this.gun; this.emit('exe', { x: e.x, y: e.y - e.h * 0.6, d: p.dir, hp }); this.hitFoe(e, e.max * 4, { src: 'melee', fin: 1, crit: true, ignore: 1, kx: p.dir * 330, ky: -300, poise: 40 }); if (hp) this.heal(this.st.hp * X.heal); else this.p.mats.ammo += 2; this.stop = Math.max(this.stop, 0.05); this.slow = Math.max(this.slow, 0.3); } }
+      if (x.t <= 0) { p.exe = null; p.atkT = 0; p.atkLock = 0; }
+    }
+    // 적의 순번: 한꺼번에 치는 수를 정하고, 너무 조용하면 하나가 달려든다
+    diffN() { return this.p.diff === undefined ? 1 : this.p.diff; }
+    turnOk(e) { if (this.pl.exe) return false; let n = 0; for (const f of this.foes) if (!f.dead && !f.boss && f.st === 'wind' && !!f.b.ranged === !!e.b.ranged) n++; return n < D.ACT.turn.n[this.diffN()]; }
+    pressFoes(dt) {
+      const p = this.pl, A = D.ACT.turn; if (p.exe || p.stealth > 0) { this.calmT = 0; return; } let t = null, bd = 320; for (const e of this.foes) { if (e.dead || e.charm > 0 || !e.aware) continue; if (e.st === 'wind' || (e.boss && this.gate)) { this.calmT = 0; return; } if (e.boss || e.b.ranged || e.b.scream || e.stagger > 0 || e.down > 0 || e.st !== 'chase') continue; const q = Math.abs(e.x - p.x); if (q < bd && Math.abs(e.y - p.y) < 60) { bd = q; t = e; } }
+      if (!t) return; this.calmT = (this.calmT || 0) + dt; if (this.calmT < A.calm[this.diffN()] * (this.first && this.zi === 0 ? 1.7 : 1)) return; this.calmT = 0; t.rush = this.t + 1.3; t.atkCd = 0; this.emit('rush', { x: t.x, y: t.y - t.h });
+    }
     // ───── 적
     stepFoe(e, dt) {
-      const p = this.pl, R = this.R; if (e.flash > 0) e.flash -= dt;
+      const p = this.pl, R = this.R; if (e.flash > 0) e.flash -= dt; if (e.hold > 0) { e.hold -= dt; return; }
       const wasOpen = e.open; e.open = this.isOpen(e); if (e.open && !wasOpen) { this.log.opens++; this.emit('open', { x: e.x, y: e.y - e.h }); }
-      if (e.dead) { e.deadT += dt; e.vx *= e.y < 0 ? 0.975 : 0.9; e.x += e.vx * dt; if (e.y < 0 && !e.ground) { const py = e.y; e.vy += G * dt; e.y += e.vy * dt; this.land(e, e.w, py); } if (e.x < 14 || e.x > this.len - 14) { e.x = clamp(e.x, 14, this.len - 14); e.vx *= -0.3; } if (e.deadT > 6) e.gone = true; return; }
+      if (e.dead) { e.deadT += dt; e.vx *= e.y < 0 ? 0.985 : 0.9; e.x += e.vx * dt; if (e.deadT < 0.8 && e.y < 0) this.bowl(e); if (e.y < 0 && !e.ground) { const py = e.y; e.vy += G * dt; e.y += e.vy * dt; this.land(e, e.w, py); } if (e.x < 14 || e.x > this.len - 14) { e.x = clamp(e.x, 14, this.len - 14); e.vx *= -0.3; } if (e.deadT > 6) e.gone = true; return; }
       if (e.burn > 0) { e.burn -= dt; e.bt = (e.bt || 0) + dt; if (e.bt > 0.5) { e.bt = 0; this.hitFoe(e, e.burnD, { src: 'dot' }); if (e.dead) return; } if (e.burn <= 0) e.burnD = 0; }
       if (e.toxT > 0) { e.toxT -= dt; e.tt = (e.tt || 0) + dt; if (e.tt > 0.5) { e.tt = 0; this.hitFoe(e, this.wdmg() * 0.05 * 0.5 * e.tox, { src: 'dot', tox: 1 }); if (e.dead) return; } if (e.toxT <= 0) e.tox = 0; }
       if (e.poise > 0) e.poise = Math.max(0, e.poise - (e.boss ? 9 : 14) * dt);
@@ -903,11 +963,11 @@
       const py = e.y;
       if (e.boss && this.gate) { if (!e.sig) e.sig = e.b.sig.map((m, i) => ({ m, cd: i ? 1.5 + this.R() * 2 : 3.6 + this.R() * 1.8, n: 0 })); e.sig.forEach((s, i) => { if (!i || e.phase === 2) s.cd -= dt; }); }
       if (e.down > 0) { e.down -= dt; e.vx *= 0.8; if (e.down <= 0) { e.hp = Math.round(e.max * D.TRAITS.rise.hp); e.st = 'chase'; e.atkCd = 0.5; this.emit('rose', { x: e.x, y: e.y - e.h }); } }
-      else if (e.stagger > 0) { e.stagger -= dt; e.vx *= Math.pow(0.002, dt); }
+      else if (e.launch || e.stagger > 0) { e.stagger = e.launch && !e.ground ? Math.max(e.stagger, 0.16) : e.stagger - dt; e.vx *= Math.pow(e.ground ? 0.002 : 0.45, dt); }
       else if (e.charm > 0) this.stepCharm(e, dt);
       else if (e.boss) this.stepBoss(e, dt);
       else {
-        const dc = this.decoy && !(e.dead), T = dc ? this.decoy : p, dx = T.x - e.x, adx = Math.abs(dx), dy = T.y - e.y, sp = e.spd * (this.night ? 1.25 : 1) * (e.slow > 0 ? 0.5 : 1) * (1 + (e.rageN || 0) * D.TRAITS.rage.v);
+        const dc = this.decoy && !(e.dead), T = dc ? this.decoy : p, dx = T.x - e.x, adx = Math.abs(dx), dy = T.y - e.y, sp = e.spd * (this.night ? 1.25 : 1) * (e.slow > 0 ? 0.5 : 1) * (1 + (e.rageN || 0) * D.TRAITS.rage.v) * (e.rush > this.t ? D.ACT.turn.rush : 1);
         if (e.lure > 0 && !e.aware) { e.lure -= dt; e.sus = 0; const lx = e.lureX - e.x; if (Math.abs(lx) > 26 + (e.id % 4) * 10) { e.dir = sign(lx); e.vx = e.dir * Math.max(90, sp * 1.5); } else e.vx = 0; if (e.plat && Math.abs(lx) < 140 && e.y < -20) { e.drop = 0.25; e.y += 2; } if (e.lure <= 0) e.home = e.x; }
         else if (e.st === 'idle' || e.st === 'lurk') {
           e.t -= dt; if (e.st === 'idle') { if (e.t <= 0) { e.t = 1.5 + R() * 2.5; e.wander = R() < 0.5 ? 0 : R() < 0.5 ? -1 : 1; if (Math.abs(e.x - e.home) > 90) e.wander = sign(e.home - e.x); if (e.wander) e.dir = e.wander; } e.vx = (e.wander || 0) * sp * 0.35; } else e.vx = 0;
@@ -917,7 +977,7 @@
           if (p.stealth > 0) { e.vx = 0; e.lost = (e.lost || 0) + dt; }
           else {
             e.dir = sign(dx); const far = !!(e.b.ranged || e.b.scream), seen = !far || this.onView(e.x), near = adx < e.b.range && seen && Math.abs(dy) < (e.b.ranged ? 190 : 50); // 화면 밖에서는 멀리서 공격하지 않는다
-            if (near && e.atkCd <= 0) { e.st = 'wind'; e.t = e.tot = e.rageN ? Math.max(Math.min(e.b.wind, D.TRAITS.rage.wind), e.b.wind / (1 + e.rageN * D.TRAITS.rage.v)) : e.b.wind; e.vx = 0; this.emit('wind', { id: e.id }); }
+            if (near && e.atkCd <= 0 && this.turnOk(e)) { e.st = 'wind'; e.t = e.tot = e.rageN ? Math.max(Math.min(e.b.wind, D.TRAITS.rage.wind), e.b.wind / (1 + e.rageN * D.TRAITS.rage.v)) : e.b.wind; e.vx = 0; this.emit('wind', { id: e.id }); }
             else if (e.b.ranged && adx < 120 && seen) e.vx = -e.dir * sp * 0.8;
             else if (!seen || adx > (e.b.ranged ? 230 : e.b.range * 0.75)) e.vx += clamp(e.dir * sp - e.vx, -900 * dt, 900 * dt);
             else e.vx *= 0.8;
@@ -938,7 +998,7 @@
           if (e.t <= 0) e.st = 'chase';
         }
       }
-      e.walkT += Math.abs(e.vx) * dt; e.vy = Math.min(900, e.vy + G * dt); e.x += e.vx * dt; e.y += e.vy * dt; this.land(e, e.w, py); if (this.rule.fall) this.fell(e); this.apart(e, dt); e.now = this.isNow(e); if (e.fly > this.t && Math.abs(e.vx) > D.WALL.v && (e.x < 18 || e.x > this.len - 26)) { const d = sign(e.vx); e.fly = 0; e.vx = -d * 90; this.log.wall = (this.log.wall || 0) + 1; this.emit('wallHit', { x: clamp(e.x, 16, this.len - 24), y: e.y - e.h * 0.6, d }); this.rawHit(e, this.wdmg() * D.WALL.m * (this.T.mi4 ? 3 : 1) * (this.tw.wall || 1)); if (!e.dead) e.stagger = Math.max(e.stagger, D.WALL.stun); }
+      e.walkT += Math.abs(e.vx) * dt; e.vy = Math.min(900, e.vy + G * dt * (e.launch && !e.spike ? 0.62 : 1)); e.x += e.vx * dt; e.y += e.vy * dt; this.land(e, e.w, py); if (e.launch && e.ground) this.thump(e); if (e.dead) return; if (e.jug && e.ground && e.stagger <= 0) e.jug = 0; this.bowl(e); if (this.rule.fall) this.fell(e); this.apart(e, dt); e.now = this.isNow(e); if (e.fly > this.t && Math.abs(e.vx) > D.WALL.v && (e.x < (this.gate ? this.arena + 22 : 18) || e.x > this.len - 26)) { const d = sign(e.vx); e.fly = 0; e.vx = -d * 170; if (!this.heavy(e) && !e.boss) { e.vy = -270; e.ground = false; e.launch = 1; } this.log.wall = (this.log.wall || 0) + 1; this.emit('wallHit', { x: clamp(e.x, 16, this.len - 24), y: e.y - e.h * 0.6, d }); this.rawHit(e, this.wdmg() * D.WALL.m * (this.T.mi4 ? 3 : 1) * (this.tw.wall || 1)); if (!e.dead) e.stagger = Math.max(e.stagger, D.WALL.stun); }
       if (this.room.gate && (e.boss || (this.gate && e.x > this.arena))) e.x = clamp(e.x, this.gate || !e.aware ? this.arena + 20 : 20, this.len - 24); else e.x = clamp(e.x, 16, this.len - 24);
     }
     // 송신탑: 밀려 떨어진 적은 크게 다친다

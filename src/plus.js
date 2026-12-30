@@ -46,7 +46,7 @@
       if (tw.id === 'bless') { const cap = this.st.hp * tw.max; if (p.ward < cap) p.ward = Math.min(cap, p.ward + this.st.hp * tw.w); }
       if (tw.id === 'smite') this.beams.push({ x: e.x, y: this.floorAt(e.x, e.y - 2), t: 0.18, r: 40, dmg: this.wdmg(1) * tw.m, src: 'echo' });
       if (tw.id === 'hex' && !e.dead) { e.hex = this.t + tw.t; this.emit('hexed', { x: e.x, y: e.y - e.h }); }
-      if (tw.id === 'heave' && !e.dead && !e.boss) { e.vy = -430; e.ground = false; e.fly = this.t + 0.9; }
+      if (tw.id === 'heave' && !e.dead && !e.boss) { e.vy = -560; e.ground = false; e.launch = 1; e.stagger = Math.max(e.stagger, 0.6); e.fly = this.t + 0.9; e.bowled = []; }
       if (!one) return; if (D.CHARS[this.p.char].spec === 'gun' && this.gun) this.p.mats.ammo++;
       if (this.cls === 'blunt' && this.ml.blunt >= 6) { this.emit('ring', { x: e.x, y: e.y - e.h * 0.4, r: 100 }); for (const f of this.foes) if (f !== e && this.canAim(f) && Math.hypot(f.x - e.x, f.y - e.y) < 105 + f.w / 2) this.hitFoe(f, W * 0.55, { src: 'echo', kx: sign(f.x - e.x) * 120, poise: 14 }); }
       const M = this.mv; if (M.trick) { const r = this.R(); if (r < 0.3) { this.ignite(e, W * 2); this.emit('trick', { x: e.x, y: e.y - e.h, k: '불' }); } else if (r < 0.6) { this.zap(e, W * 0.9, 3); this.emit('trick', { x: e.x, y: e.y - e.h, k: '번개' }); } else if (r < 0.9) { if (!e.boss) e.stagger = Math.max(e.stagger, 1.1); else e.poise += 35; this.emit('trick', { x: e.x, y: e.y - e.h, k: '기절' }); } else { this.addMat('scrap', 2); this.emit('trick', { x: e.x, y: e.y - e.h, k: '고철 뚝딱' }); } }

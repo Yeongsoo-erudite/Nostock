@@ -5594,6 +5594,15 @@ _M.say((T(_M.run.deep) and ("깊은 밤 " .. S(_M.run.deep)) or _M.run.z.name), 
 _M.co = nil
 _M.coGap = 0
 _M.coF = OBJ({}, nil)
+do
+local l, n
+l = ARR({[0] = "회피한 직후 공격하면 올려 친다. 뜬 적은 점프로 쫓아가 때린다", "공중에서 아래 + 공격: 내려찍기", "‘처형’이 뜬 적에게 공격: 끝내고 체력이나 탄약을 얻는다", ("마무리로 날린 적은 다른 적과 벽에 부딪힌다")}, 4)
+n = OR(_M.S_.meta.mv, 0)
+if LT(n, LEN(l)) then
+push(_M.wait, OBJ({s = l[n], c = "#ffe08a"}, _K[62]))
+_M.S_.meta.mv = (n + 1)
+end
+end
 if T(_M.run.mini) then
 _M.say(_M.run.z.name, ("길목 대장 ‘" .. S(_M.D.MINI[_M.run.mini].cap) .. "’를 쓰러뜨리면 길이 열린다"), 2.8)
 end

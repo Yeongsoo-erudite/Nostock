@@ -8,7 +8,7 @@ KEYS({"guard", "haste", "drain", "chain", "refund", "burn", "echo"}),
 KEYS({"till", "markdown", "hook", "chop", "train", "transfer", "lights", "drip", "wall", "gas", "voices"}),
 KEYS({"knife", "machete", "axe", "crowbar", "bat", "hammer"}),
 KEYS({"pistol", "glock", "deagle", "mp5", "k1a", "k2", "m4", "ak47", "shotgun", "benelli", "k14", "k3", "m79", "nailgun"}),
-KEYS({"radio", "downed", "rose", "wound", "steps", "chaser", "saved", "fork", "forkHit", "perk", "hitSoft", "blocked", "after", "cog", "deal", "pass", "sig", "voice", "tillBreak", "boxFall", "hook", "gasPop", "ivBreak", "vanish", "sick", "swing", "hit", "wallHit", "last", "kill", "hurt", "jump", "land", "dodge", "perfect", "alert", "search", "loot", "mat", "gearDrop", "gear", "job", "part", "ending", "level", "shot", "tshot", "boom", "slam", "zap", "thunder", "pillar", "snipe", "aim", "wispPop", "summoned", "grab", "hexed", "trick", "flashPop", "beamHit", "horn", "fade", "dex", "sklv", "heal", "scream", "boss", "rage", "tele", "skill", "bossDown", "open", "dusk", "swap", "tired", "evo", "night", "ult", "chain", "halo", "ward", "wardHit", "charged", "focus", "held", "cut", "deny", "carAlarm", "tilt", "wobble", "rackDown", "cartWarn", "cartGo", "flicker", "lightsOff", "lightsOn", "wire", "windWarn", "gust", "fixed", "event", "broken", "armory", "dry", "ui"})
+KEYS({"radio", "downed", "rose", "wound", "steps", "chaser", "saved", "fork", "forkHit", "perk", "hitSoft", "blocked", "after", "cog", "deal", "pass", "sig", "voice", "tillBreak", "boxFall", "hook", "gasPop", "ivBreak", "vanish", "sick", "swing", "hit", "wallHit", "last", "lift", "upper", "spike", "thump", "bowl", "dive", "diveLand", "exeGo", "exe", "grog", "rush", "grit", "kill", "hurt", "jump", "land", "dodge", "perfect", "alert", "search", "loot", "mat", "gearDrop", "gear", "job", "part", "ending", "level", "shot", "tshot", "boom", "slam", "zap", "thunder", "pillar", "snipe", "aim", "wispPop", "summoned", "grab", "hexed", "trick", "flashPop", "beamHit", "horn", "fade", "dex", "sklv", "heal", "scream", "boss", "rage", "tele", "skill", "bossDown", "open", "dusk", "swap", "tired", "evo", "night", "ult", "chain", "halo", "ward", "wardHit", "charged", "focus", "held", "cut", "deny", "carAlarm", "tilt", "wobble", "rackDown", "cartWarn", "cartGo", "flicker", "lightsOff", "lightsOn", "wire", "windWarn", "gust", "fixed", "event", "broken", "armory", "dry", "ui"})
 }
 _M.ac = nil
 _M.out = nil
@@ -208,6 +208,10 @@ if T(big) then
 _M.T_(70, 30, 0.22, 0.5)
 _M.N(3200, 3, 0.06, 0.2)
 end
+if T(e.crit) then
+_M.T_(1560, 520, 0.09, 0.2, "square")
+_M.N(6200, 3, 0.05, 0.28, "bandpass", 3400)
+end
 if T(e.open) then
 _M.T_(620, 930, 0.1, 0.26, "triangle")
 end
@@ -216,6 +220,41 @@ _M.T_(90, 30, 0.25, 0.8)
 _M.N(380, 0.6, 0.25, 0.7, "lowpass", 70)
 end, last = function()
 return _M.T_(60, 30, 0.5, 0.45)
+end, lift = function()
+_M.T_(170, 420, 0.13, 0.26, "triangle")
+_M.N(700, 0.8, 0.12, 0.2, "bandpass", 2400)
+end, upper = function()
+return _M.N(600, 0.9, 0.16, 0.3, "bandpass", 2800)
+end, spike = function()
+_M.T_(420, 70, 0.16, 0.36, "sawtooth")
+_M.N(2600, 1.2, 0.08, 0.26)
+end, thump = function(e)
+_M.T_((T(e.big) and 84 or 110), 32, (T(e.big) and 0.26 or 0.13), (T(e.big) and 0.85 or 0.35))
+_M.N(300, 0.7, (T(e.big) and 0.22 or 0.1), (T(e.big) and 0.6 or 0.24), "lowpass", 70)
+end, bowl = function()
+_M.T_(190, 60, 0.12, 0.6)
+_M.N(900, 1, 0.07, 0.4, "bandpass", 300)
+end, dive = function()
+return _M.N(2800, 0.8, 0.16, 0.24, "bandpass", 500)
+end, diveLand = function()
+_M.T_(96, 28, 0.32, 0.95)
+_M.N(420, 0.6, 0.28, 0.75, "lowpass", 60)
+_M.N(3200, 1.5, 0.06, 0.25)
+end, exeGo = function()
+_M.N(1500, 0.8, 0.18, 0.24, "bandpass", 4200)
+_M.T_(90, 180, 0.2, 0.3)
+end, exe = function()
+_M.T_(130, 34, 0.34, 0.95)
+_M.N(5200, 1.6, 0.09, 0.5, "bandpass", 1800)
+_M.N(500, 0.7, 0.2, 0.6, "lowpass", 70)
+_M.T_(880, 1320, 0.16, 0.16, "triangle", 0.1)
+end, grog = function()
+_M.T_(520, 390, 0.12, 0.18, "triangle")
+_M.T_(390, 520, 0.12, 0.16, "triangle", 0.12)
+end, rush = function()
+return _M.T_(130, 210, 0.22, 0.26, "sawtooth")
+end, grit = function()
+return _M.T_(300, 240, 0.12, 0.24, "square")
 end, kill = function(e)
 _M.N(260, 0.7, (T(e.boss) and 0.8 or 0.22), 0.6, "lowpass", 70)
 _M.T_(120, 36, 0.25, 0.4)

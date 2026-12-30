@@ -371,6 +371,8 @@
   };
   D.EVENT_RATE = 0.7;
   // ───────── 방: 구역마다 층별 이름과 배경. 배경은 벽 그림·발판·상자 종류를 함께 정한다
+  // 움직임: 띄우기 · 공중전 · 내려찍기 · 부딪히기 · 처형 · 파고들기 · 적의 순번
+  D.ACT = { lift: 430, jug: 3, airV: -200, foeV: -235, airN: 4, apex: 0.5, hang: 0.32, dive: { v: 880, r: 98, m: 1.35, min: 38, rest: 0.2, cd: 0.45 }, bowl: { v: 125, m: 0.4, stun: 0.6 }, up: 0.5, exe: { hp: 0.36, p: 0.7, t: 1.7, r: 125, dur: 0.46, at: 0.24, heal: 0.05 }, lunge: { max: 110, v: 640 }, turn: { n: [1, 2, 3], calm: [1.4, 0.7, 0.4], rush: 1.7 } };
   D.TRAVEL = 2; D.WALL = { v: 170, m: 0.5, stun: 0.6 }; D.AMBUSH = 0.95; D.CLEAR_XP = 7; D.CLEAR_HEAL = 0;
   D.PALETTE = {
     alley: { c: ['trash', 'box', 'vending', 'car'], p: ['car', 'awning', 'balcony', 'dumpster'] }, mart: { c: ['shelf', 'shelf', 'box', 'vending'], p: ['shelf', 'shelf', 'balcony', 'crate'] }, metro: { c: ['locker', 'vending', 'trash', 'box'], p: ['bench', 'train', 'balcony', 'crate'] }, hospital: { c: ['medkit', 'locker', 'box', 'trash'], p: ['bed', 'scaffold', 'balcony', 'crate'] }, police: { c: ['locker', 'locker', 'box', 'trash'], p: ['desk', 'crate', 'balcony', 'scaffold'] }, tower: { c: ['locker', 'box', 'medkit', 'box'], p: ['crate', 'scaffold', 'balcony', 'scaffold'] },

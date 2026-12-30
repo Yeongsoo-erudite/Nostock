@@ -449,9 +449,12 @@ e.hex = (self.t + tw.t)
 self:emit("hexed", OBJ({x = e.x, y = (e.y - e.h)}, _K[2]))
 end
 if (((tw.id == "heave") and (not T(e.dead))) and (not T(e.boss))) then
-e.vy = (-430)
+e.vy = (-560)
 e.ground = false
+e.launch = 1
+e.stagger = Mmax(e.stagger, 0.6)
 e.fly = (self.t + 0.9)
+e.bowled = ARR({}, 0)
 end
 if (not T(one)) then
 do return end
