@@ -76,7 +76,7 @@ KEYS({"s", "t"}),
 KEYS({"name", "t"}),
 KEYS({"t", "f"}),
 KEYS({"g", "t"}),
-KEYS({"tagIn", "snare", "flood", "floodWarn", "drain", "heelWarn", "hangWarn", "pairDown", "drill", "lull", "bell", "palSave", "palHurt", "habit", "ate", "grub", "goal", "goalBad", "crack", "grave", "aid", "note", "room", "wound", "ambush", "clear", "secret", "saved", "wind2", "steps", "chaser", "worn", "deny", "mastery", "sklv", "dex", "alert", "ult", "hit", "hurt", "order", "broken", "wire", "armory", "boss", "dusk", "night", "swap", "tired", "bossDown", "gear", "full", "dry", "sealed", "over"}),
+KEYS({"tagIn", "snare", "flood", "floodWarn", "drain", "heelWarn", "potWarn", "classOn", "classSafe", "classLost", "callWind", "serve", "hangWarn", "pairDown", "drill", "lull", "bell", "palSave", "palHurt", "habit", "ate", "grub", "goal", "goalBad", "crack", "grave", "aid", "note", "room", "wound", "ambush", "clear", "secret", "saved", "wind2", "steps", "chaser", "worn", "deny", "mastery", "sklv", "dex", "alert", "ult", "hit", "hurt", "order", "broken", "wire", "armory", "boss", "dusk", "night", "swap", "tired", "bossDown", "gear", "full", "dry", "sealed", "over"}),
 KEYS({"a", "b", "bad"}),
 KEYS({"a", "b"}),
 KEYS({"f"}),
@@ -4202,6 +4202,48 @@ i = i + 1
 end
 end
 end
+_M.shopP = function(x, y, w_)
+local l, cw, h
+l = _M.E.shopOf(_M.P)
+if (not TN(LEN(l))) then
+do
+return y
+end
+end
+cw = ((w_ - 8) / 3)
+h = 74
+_M.tx("북쪽 상인", (x + 2), (y + 3), 15, _M.GOLD)
+_M.tx("날마다 세 가지를 들고 다리를 건너온다", (x + 84), (y + 7), 10, _M.DIM)
+y = (y + 24)
+forEach(l, function(q, i)
+local X, got
+X = (x + (i * (cw + 4)))
+got = _M.P.shop.got[q.id]
+_M.box(X, y, cw, h, _M.PAN, (T(got) and "#3a3248" or _M.GOLD))
+_M.pa(q.name, (X + 8), (y + 8), (cw - 16), 12, (T(got) and _M.DIM or _M.FG))
+if T(got) then
+_M.tx("샀다", (X + (cw / 2)), (y + 48), 12, _M.MINT, "center")
+else
+_M.cbtn("산다", q.cost, (X + 5), (y + 43), (cw - 10), 25, function()
+local r
+r = _M.E.shopBuy(_M.P, q.id)
+if (not T(r)) then
+do return end
+end
+_M.A.play((T(r.g) and "gear" or "loot"))
+_M.save()
+if T(r.g) then
+_M.tell("물건을 받았다", (S(_M.D.RARITY[r.g.rar].name) .. " " .. S(_M.gname(r.g)) .. "\n" .. S(_M.gearLine(r.g))), function()
+return _M.closeM()
+end, "좋다")
+end
+end)
+end
+end)
+do
+return ((y + h) + 6)
+end
+end
 _M.northMap = function(x, y, w_)
 local mh, N, X, Y, zi, ks
 mh = 150
@@ -4353,6 +4395,9 @@ _M.box(X0, (y + 7), ((r > 2) and 58 or 32), 15, _M.CORAL)
 _M.tx(((r > 2) and "매우 위험" or "위험"), (X0 + ((r > 2) and 29 or 16)), (y + 9), 12, _M.INK, "center")
 end
 q = _M.pa(_M.D.WAYTX[z.id], (x + 10), (y + 27), (w_ - 156), 12, _M.DIM)
+if (T(_M.E.isSecond(_M.P, z.id)) and (not T(b))) then
+_M.tx("나중에 와서 더 세졌다", (X0 + ((r > 2) and 64 or ((r > 0) and 38 or 0))), (y + 10), 10, "#ffb8a6")
+end
 two = _M.D.BOSSES[z.boss]
 _M.tx((T(b) and "확보함 · 정예가 지킨다" or ("우두머리 " .. S(two.name) .. ((z.boss == "skipper") and "과 항해사" or "") .. " · " .. S(z.big))), (x + 10), (q + 1), 12, (T(b) and _M.MINT or "#ffb8a6"))
 forEach(slice(sort(Object_entries(z.loot), function(a, b2)
@@ -4423,7 +4468,7 @@ end
 y = (y + (ih + 5))
 end
 do
-return y
+return _M.shopP(x, y, w_)
 end
 end
 _M.side = 0
@@ -6704,6 +6749,24 @@ if (not T(_M.P.coach.heel)) then
 _M.P.coach.heel = 1
 _M.toast("배가 기운다. 모두 한쪽으로 미끄러진다", "#ffd45e")
 end
+end, potWarn = function()
+if (not T(_M.P.coach.pots)) then
+_M.P.coach.pots = 1
+_M.toast("위층에서 물건이 떨어진다. 그림자로 적을 끌어들이자", "#ffd45e")
+end
+end, classOn = function()
+return _M.say("문 뒤에 사람이 있다", "감염자가 교실 문을 부수기 전에 막아라", 1.8)
+end, classSafe = function()
+return _M.toast("문이 열리고 손이 물건을 건넸다", _M.MINT)
+end, classLost = function()
+return _M.toast("문이 부서졌다. 안에서 뛰쳐나온다", "#ff8f7a")
+end, callWind = function()
+if (not T(_M.P.coach.caller)) then
+_M.P.coach.caller = 1
+_M.toast("부르는 자다. 다 부르기 전에 때려서 끊자", "#ffd45e")
+end
+end, serve = function()
+return _M.toast("줄 선 감염자를 먼저 잡아라. 남으면 우두머리가 먹는다", "#ffd45e")
 end, hangWarn = function()
 if (not T(_M.P.coach.hang)) then
 _M.P.coach.hang = 1
