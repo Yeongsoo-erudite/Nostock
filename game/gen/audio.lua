@@ -8,7 +8,7 @@ KEYS({"guard", "haste", "drain", "chain", "refund", "burn", "echo"}),
 KEYS({"till", "markdown", "hook", "chop", "train", "transfer", "lights", "drip", "wall", "gas", "voices"}),
 KEYS({"knife", "machete", "axe", "crowbar", "bat", "hammer"}),
 KEYS({"pistol", "glock", "deagle", "mp5", "k1a", "k2", "m4", "ak47", "shotgun", "benelli", "k14", "k3", "m79", "nailgun"}),
-KEYS({"radio", "downed", "rose", "wound", "steps", "chaser", "saved", "fork", "forkHit", "perk", "hitSoft", "blocked", "after", "cog", "deal", "pass", "sig", "voice", "tillBreak", "boxFall", "hook", "gasPop", "ivBreak", "vanish", "sick", "swing", "hit", "wallHit", "last", "lift", "upper", "spike", "thump", "bowl", "dive", "diveLand", "exeGo", "exe", "grog", "rush", "grit", "kill", "hurt", "jump", "land", "dodge", "perfect", "alert", "search", "loot", "mat", "gearDrop", "gear", "job", "part", "ending", "level", "shot", "tshot", "boom", "slam", "zap", "thunder", "pillar", "snipe", "aim", "wispPop", "summoned", "grab", "hexed", "trick", "flashPop", "beamHit", "horn", "fade", "dex", "sklv", "potWarn", "potFall", "classHit", "classSafe", "classLost", "callWind", "called", "serve", "flood", "plunge", "geyser", "heelWarn", "heel", "hangWarn", "tagIn", "heal", "scream", "boss", "rage", "tele", "skill", "bossDown", "open", "dusk", "swap", "tired", "evo", "night", "ult", "chain", "halo", "ward", "wardHit", "charged", "focus", "held", "cut", "deny", "carAlarm", "tilt", "wobble", "rackDown", "cartWarn", "cartGo", "flicker", "lightsOff", "lightsOn", "wire", "windWarn", "gust", "fixed", "event", "broken", "armory", "dry", "ui"})
+KEYS({"radio", "downed", "rose", "wound", "steps", "chaser", "saved", "fork", "forkHit", "perk", "hitSoft", "blocked", "after", "cog", "deal", "pass", "sig", "voice", "tillBreak", "boxFall", "hook", "gasPop", "ivBreak", "vanish", "sick", "swing", "hit", "wallHit", "last", "lift", "upper", "spike", "thump", "bowl", "dive", "diveLand", "exeGo", "exe", "grog", "rush", "grit", "kill", "hurt", "jump", "land", "dodge", "perfect", "alert", "search", "loot", "mat", "gearDrop", "gear", "job", "part", "ending", "level", "shot", "tshot", "boom", "slam", "zap", "thunder", "pillar", "snipe", "aim", "wispPop", "summoned", "grab", "hexed", "trick", "flashPop", "beamHit", "horn", "fade", "dex", "sklv", "crackWarn", "holeOpen", "relay", "potWarn", "potFall", "classHit", "classSafe", "classLost", "callWind", "called", "serve", "flood", "plunge", "geyser", "heelWarn", "heel", "hangWarn", "tagIn", "heal", "scream", "boss", "rage", "tele", "skill", "bossDown", "open", "dusk", "swap", "tired", "evo", "night", "ult", "chain", "halo", "ward", "wardHit", "charged", "focus", "held", "cut", "deny", "carAlarm", "tilt", "wobble", "rackDown", "cartWarn", "cartGo", "flicker", "lightsOff", "lightsOn", "wire", "windWarn", "gust", "fixed", "event", "broken", "armory", "dry", "ui"})
 }
 _M.ac = nil
 _M.out = nil
@@ -409,6 +409,14 @@ _M.T_(1170, 1560, 0.16, 0.12, "triangle", 0.09)
 end, sklv = function()
 _M.T_(660, 990, 0.12, 0.16, "triangle")
 _M.T_(990, 1320, 0.16, 0.14, "triangle", 0.09)
+end, crackWarn = function()
+return _M.N(700, 0.5, 0.5, 0.3, "lowpass", 200)
+end, holeOpen = function()
+_M.N(240, 0.7, 0.9, 0.8, "lowpass")
+_M.T_(110, 40, 0.8, 0.4, "sawtooth")
+end, relay = function()
+_M.T_(392, 392, 0.14, 0.2, "sawtooth")
+_M.T_(587, 587, 0.3, 0.2, "sawtooth", 0.14)
 end, potWarn = function()
 return _M.T_(1900, 900, 0.5, 0.08, "sine")
 end, potFall = function()

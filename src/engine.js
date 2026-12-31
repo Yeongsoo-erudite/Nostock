@@ -94,7 +94,7 @@
   E.modPick = function (g, yes) { if (!g.mod || !g.mod.a) return false; if (yes) g.aff[g.mod.i] = g.mod.a; delete g.mod.a; return true; };
   // ───── 깊은 밤: 단계 n 의 조건(두 단계마다 하나, 최대 셋)과 갈 수 있는 구역 둘
   E.deepMods = function (n) { const ks = Object.keys(D.DEEP_MODS), k = Math.floor(n / 2), out = []; for (let j = Math.max(0, k - 3); j < k; j++) out.push(ks[j % ks.length]); return out; };
-  E.deepZones = function (p, n) { const R = E.rng(n * 977 + p.stats.runs * 31 + 7), a = D.ZONES.map((_, i) => i).filter((i) => i <= D.TOWER), o = []; while (o.length < 2) o.push(a.splice((R() * a.length) | 0, 1)[0]); return o; };
+  E.deepZones = function (p, n) { const R = E.rng(n * 977 + p.stats.runs * 31 + 7), a = D.ZONES.map((_, i) => i).filter((i) => i <= D.TOWER || (p.done2 && D.ZONES[i].id !== 'span')), o = []; while (o.length < 2) o.push(a.splice((R() * a.length) | 0, 1)[0]); return o; };
   E.rollRarity = function (R, luck, tier) {
     const l = 1 + luck + tier * 0.7, r = R();
     if (r < 0.006 * l * l) return 4;
@@ -365,7 +365,7 @@
     constructor(p, zoneIdx, seed, opt) { // opt: { order: E.offers 의 한 장, up: 웃돈 }
       opt = opt || {};
       if (p.items.meal > 0) { p.items.meal--; p.fed = true; } else p.fed = false;
-      this.p = this.cp = p; this.mate = opt.mate || null; this.bench = null; this.downs = []; this.zi = zoneIdx; this.mini = opt.mini || ''; this.wx = E.wx(p, p.day); this.pal = E.palOf(p); this.z = this.mini ? E.miniZone(p, this.mini) : opt.deep ? D.ZONES[zoneIdx] : E.zone(p, zoneIdx); this.deep = opt.deep || 0; this.dm = {}; if (this.deep) for (const k of E.deepMods(this.deep)) this.dm[k] = 1; this.R = E.rng(seed); this.seed = seed;
+      this.p = this.cp = p; this.mate = opt.mate || null; this.bench = null; this.downs = []; this.zi = zoneIdx; this.mini = opt.mini || ''; this.wx = E.wx(p, p.day); this.pal = E.palOf(p); this.z = this.mini ? E.miniZone(p, this.mini) : opt.deep ? D.ZONES[zoneIdx] : opt.re ? E.reZone(p, zoneIdx) : E.zone(p, zoneIdx); this.deep = opt.deep || 0; this.dm = {}; this.re = opt.re ? 1 : 0; this.daily = opt.daily ? 1 : 0; for (const k of opt.mods || []) this.dm[k] = 1; this.third = opt.third ? { cp: opt.third, b: null } : null; if (this.deep) for (const k of E.deepMods(this.deep)) this.dm[k] = 1; this.R = E.rng(seed); this.seed = seed;
       this.mod = {}; this.rule = this.z.rule; this.rs = {}; this.props = []; this.wires = []; this.ruleUi = null; this.order = null; this.evt = null;
       this.st = this.calc(); this.t = 0; this.time = this.z.time; this.night = false; this.dusk = false; this.first = p.stats.runs === 0; this.nightSpawn = 0;
       this.ev = []; this.over = null; this.stop = 0; this.slow = 0;
@@ -409,7 +409,7 @@
     doorX(q, id) { const e = q.exits.find((x) => x.to === id); return e ? e.x : q.len / 2; }
     build() {
       const R = this.R, z = this.z; this.gate = false; this.cid = 0; this.pid = 0; this.shapes = []; this.follow = null; this.push = 0; this.lockT = 0; this.layout();
-      const own = Object.keys(D.SHAPES).find((k) => D.SHAPES[k].zone === z.id); let prev = null, ownN = 0; const fresh = !this.p.zones[z.id].boss || this.deep;
+      const own = Object.keys(D.SHAPES).find((k) => D.SHAPES[k].zone === z.id); let prev = null, ownN = 0; const fresh = !this.p.zones[z.id].boss || this.deep || this.re;
       const step = (a, b) => (a.c < b.c ? 'r' : a.c > b.c ? 'l' : a.r < b.r ? 'd' : 'u');
       for (const q of this.rooms) {
         for (const k of KEEP) q[k] = []; const K = q.kind, big = (K === 'fight' || K === 'ambush') && R() < 0.34 ? 2 : 1; q.len = K === 'boss' ? 960 : K === 'secret' ? 460 : K === 'start' ? 560 : 120 + 500 * big; q.gate = K === 'boss' && fresh; q.seed = (R() * 1e6) | 0;
@@ -754,7 +754,7 @@
       return m;
     }
     // 독이 밴 적(면역자)은 나를 약하게 때린다
-    bite(e) { const w = this.tw; return e.dmg * (w.id === 'train' && (e.tox || 0) >= w.need ? 1 - (e.boss ? w.boss : w.cut) : 1) * (e.hex > this.t ? 1 - w.take : 1); }
+    bite(e) { const w = this.tw; return e.dmg * (w.id === 'train' && (e.tox || 0) >= w.need ? 1 - (e.boss ? w.boss : w.cut) : 1) * (e.hex > this.t ? 1 - (w.take || 0) : 1); }
     // 던지기: 앞쪽 가장 가까운 적에게 떨어지게, 없으면 앞으로 약 240px
     lob() {
       const p = this.pl; let b = null, bd = 330; for (const e of this.foes) if (this.canAim(e) && e.st !== 'lurk') { const dx = (e.x - p.x) * p.dir; if (dx > -10 && dx < bd && Math.abs(e.y - p.y) < 130) { bd = dx; b = e; } }

@@ -23,9 +23,9 @@
   D.HABIT.tunnel = { name: '교대 사이렌', label: '사이렌 켜기', on: '교대 시간이다. 모두 사다리 앞에 섰다', say: ['…교대', '…안전모', '…하나 둘'] }; D.HABIT.pier = { name: '출항 고동', label: '고동 울리기', on: '출항한다. 모두 난간에 줄을 섰다', say: ['…표요', '…사진', '…갈매기'] };
   D.NOTES.tunnel = ['“물은 두 시간마다 찬다. 밸브를 칠 것. 재현.”', '“북쪽에서 불빛 세 번. 나도 세 번 켰다.”', '“천장을 봐라. 바닥만 보던 사람이 먼저 없어졌다.”']; D.NOTES.pier = ['“선장님은 아직도 손님을 센다. 정원 이백 명. 지금은 이백열둘.”', '“배가 기울 때 난간을 잡지 마라. 난간이 먼저 떨어진다.”', '“구명정 하나가 없다. 누군가는 건너갔다는 뜻이다.”'];
 
-  D.BOSSES.sump = { name: '배수반장', title: '물 빠지면 퇴근', hp: 78000, dmg: 64, rest: 0.95, spd: 80, xp: 640, h: 112, w: 58, moves: ['swipe', 'slam', 'charge', 'leap'], look: 'sump', sig: ['sink', 'burst'], style: '물속에 숨었다가 발밑에서 솟는다. 밸브를 치면 숨을 물이 없다' };
-  D.BOSSES.skipper = { name: '선장', title: '정원 초과입니다', hp: 66000, dmg: 92, rest: 1, spd: 82, xp: 380, h: 104, w: 50, moves: ['swipe', 'charge', 'slam', 'anchor'], look: 'skipper', sig: ['turn', 'broadside'], style: '배를 기울이고 닻을 던진다. 항해사와 번갈아 친다' };
-  D.BOSSES.navigator = { name: '항해사', title: '항로를 벗어났습니다', hp: 50000, dmg: 80, rest: 1, spd: 92, xp: 320, h: 94, w: 40, roam: 'keeper', moves: ['volley', 'swipe', 'flare'], look: 'navigator', sig: ['star', 'fog'], style: '멀리서 신호탄을 쏜다. 혼자 남으면 거칠어진다' };
+  D.BOSSES.sump = { name: '배수반장', title: '물 빠지면 퇴근', hp: 78000, dmg: 58, rest: 0.95, spd: 80, xp: 640, h: 112, w: 58, moves: ['swipe', 'slam', 'charge', 'leap'], look: 'sump', sig: ['sink', 'burst'], style: '물속에 숨었다가 발밑에서 솟는다. 밸브를 치면 숨을 물이 없다' };
+  D.BOSSES.skipper = { name: '선장', title: '정원 초과입니다', hp: 66000, dmg: 80, rest: 1, spd: 82, xp: 380, h: 104, w: 50, moves: ['swipe', 'charge', 'slam', 'anchor'], look: 'skipper', sig: ['turn', 'broadside'], style: '배를 기울이고 닻을 던진다. 항해사와 번갈아 친다' };
+  D.BOSSES.navigator = { name: '항해사', title: '항로를 벗어났습니다', hp: 50000, dmg: 70, rest: 1, spd: 92, xp: 320, h: 94, w: 40, roam: 'keeper', moves: ['volley', 'swipe', 'flare'], look: 'navigator', sig: ['star', 'fog'], style: '멀리서 신호탄을 쏜다. 혼자 남으면 거칠어진다' };
   Object.assign(D.BOSS_MOVES, {
     sink: { name: '잠수', say: '밑에서 보자.', wind: 0.7, rec: 1.7, cd: 11, dmg: 0.75, n: 2, v: 330, first: 1.0, next: 0.6, warn: 0.9, r: 56, stun: 2.4 },
     burst: { name: '관 터뜨리기', say: '물 들어온다!', wind: 0.9, rec: 1.1, cd: 13, dmg: 0.6, n: 5, gap: 105, step: 0.24, warn: 0.85, r: 40 },
@@ -52,11 +52,11 @@
   Object.assign(D.STORY.taesik, { tunnel: '강철 케이블은 내가 고른 규격이었다. 끊을 때 쓴 도면에 그대로 적혀 있다. 이번에는 거꾸로 읽으면 된다.', pier: '배 엔진을 뜯어내며 생각했다. 다리를 끊은 날에도 이 배는 불을 켜고 있었다. 누군가 건널 수 있게.' });
   // 재현의 무전 기록: 모두 다섯
   D.RECORD = { n: 5, tunnel: '“기록 하나. 송신탑 신호는 이쪽에서 보낸 게 아니다. 강을 건너왔다. 북쪽도 우리를 의심하고 있을 거다. 재현.”', pier: '“기록 둘. 배에 탄 사람들은 물리지 않았다. 노래를 듣고 난 뒤에 달라졌다. 라디오를 끈 방만 멀쩡했다. 재현.”' };
-  D.NORTHMAP = { tunnel: { x: 1.2, y: 0.55 }, pier: { x: 2.8, y: -0.35 }, flats: { x: 4.1, y: 0.6 }, school: { x: 5.3, y: -0.3 }, bridge: { x: 6.5, y: 0.35, name: '끊긴 다리', lock: 1 } };
+  D.NORTHMAP = { tunnel: { x: 1.2, y: 0.55 }, pier: { x: 2.8, y: -0.35 }, flats: { x: 4.1, y: 0.6 }, school: { x: 5.3, y: -0.3 }, span: { x: 6.5, y: 0.35 } };
   D.BRIDGE = [
-    { name: '밧줄', big: '강철 케이블', zone: 'tunnel', cost: { scrap: 8, parts: 5 }, gain: '강을 건너는 데 드는 25초가 사라진다' },
-    { name: '발판', big: '배 엔진', zone: 'pier', cost: { scrap: 10, parts: 6, cloth: 5 }, gain: '이웃 자리 +2' },
-    { name: '도르래', big: '승강기 도르래', zone: 'flats', cost: { scrap: 12, parts: 8 }, gain: '가방 +6' }, { name: '난간', big: '철골과 일손', zone: 'school', cost: { scrap: 14, parts: 9, cloth: 6 }, gain: '북쪽 상인이 날마다 건너온다' }, { name: '완성', lock: 1 },
+    { name: '밧줄', big: '강철 케이블', zone: 'tunnel', cost: { scrap: 6, parts: 4 }, gain: '강을 건너는 데 드는 25초가 사라진다' },
+    { name: '발판', big: '배 엔진', zone: 'pier', cost: { scrap: 8, parts: 5, cloth: 4 }, gain: '이웃 자리 +2' },
+    { name: '도르래', big: '승강기 도르래', zone: 'flats', cost: { scrap: 9, parts: 6 }, gain: '가방 +6' }, { name: '난간', big: '철골과 일손', zone: 'school', cost: { scrap: 10, parts: 7, cloth: 4 }, gain: '북쪽 상인이 날마다 건너온다' }, { name: '완성', big: '이어 붙일 일손', zone: 'school', cost: { scrap: 12, parts: 8, cloth: 5 }, gain: '다리 한가운데로 갈 수 있다. 마지막 싸움이다' },
   ];
   D.TAG = { cd: 2.4, inv: 0.7, m: 1.7, r: 150, regen: 0.007, max: 0.7, rest: 2 };
   D.CROSS = 25;
@@ -102,8 +102,8 @@
     tag(down) {
       if (!this.mate || this.bench.dead || this.over) return false; if (!down && !this.canTag()) { this.emit('deny', { k: 'tag' }); return false; }
       const p = this.pl, b = this.bench, out = { r: down ? 0 : p.hp / this.st.hp, w: p.wound / this.st.hp, cds: p.cds.slice(), dead: !!down }, was = this.cp; if (down) this.downs.push(was.char);
-      this.cp = this.mate; this.mate = was; this.bench = out; arm(this); p.wound = Math.min(this.st.hp * 0.5, b.w * this.st.hp); p.hp = clamp(b.r * this.st.hp, 1, this.cap()); p.stam = this.st.stam; p.cds = b.cds;
-      p.atkT = 0; p.atkLock = 0; p.pass = null; p.dive = null; p.lng = 0; p.use = 0; p.search = null; p.flurry = null; p.dash = null; p.snipe = null; p.hell = null; p.salvo = null; p.cast = 0; p.castKind = null; p.combo = 0; p.comboT = 0; p.chg = 0; p.block = 0; p.guard = 0; p.bul = 0; p.stealth = 0; p.hurt = 0; p.held = 0; p.daze = 0; p.dodgeT = 0; p.inv = Math.max(p.inv, down ? 2 : D.TAG.inv); this.tagCd = D.TAG.cd; this.log.tags = (this.log.tags || 0) + 1;
+      this.cp = this.mate; const th = this.third; if (th && th.b && !th.b.dead) { this.mate = th.cp; this.bench = th.b; th.cp = was; th.b = out; } else { this.mate = was; this.bench = out; } arm(this); p.wound = Math.min(this.st.hp * 0.5, b.w * this.st.hp); p.hp = clamp(b.r * this.st.hp, 1, this.cap()); p.stam = this.st.stam; p.cds = b.cds;
+      p.atkT = 0; p.atkLock = 0; p.pass = null; p.dive = null; p.lng = 0; p.use = 0; p.search = null; p.flurry = null; p.dash = null; p.snipe = null; p.hell = null; p.salvo = null; p.cast = 0; p.castKind = null; p.combo = 0; p.comboT = 0; p.chg = 0; p.block = 0; p.guard = 0; p.aimed = false; p.still = 0; p.load = 0; p.sure = 0; p.bst = null; p.heat = 0; p.spin = 0; p.rip = 0; p.turn = 0; p.step = null; p.fk = null; p.acc = 0; p.accT = 0; p.counter = 0; p.atkHit = null; p.bul = 0; p.stealth = 0; p.hurt = 0; p.held = 0; p.daze = 0; p.dodgeT = 0; p.inv = Math.max(p.inv, down ? 2 : D.TAG.inv); this.tagCd = D.TAG.cd; this.log.tags = (this.log.tags || 0) + 1;
       const near = this.foes.filter((e) => this.canAim(e) && !(e.hang > 0) && Math.abs(e.x - p.x) < D.TAG.r).sort((a, q) => Math.abs(a.x - p.x) - Math.abs(q.x - p.x)); if (near.length && !down) p.dir = sign(near[0].x - p.x); const air = near.find((e) => e.launch && !e.ground); if (air && !down) { p.y = Math.min(p.y, air.y + 14); p.vy = -140; p.ground = false; }
       for (const e of near) if (down || (e.x - p.x) * p.dir > -30) this.hitFoe(e, this.wdmg() * (down ? 0.8 : D.TAG.m), { kx: sign(e.x - p.x) * (down ? 320 : 90), ky: e.launch && !e.ground ? -170 : -60, poise: down ? 60 : 30, src: 'echo', stun: down ? 0.9 : 0.35 }); this.stop = Math.max(this.stop, 0.05);
       this.emit('tagIn', { c: this.cp.char, x: p.x, y: p.y, d: p.dir, down: down ? 1 : 0, from: was.char }); return true;
@@ -148,7 +148,7 @@
 
   // ───── 끼워 넣기
   const place0 = P0.placeRule; P0.placeRule = function () {
-    place0.call(this); if (this.mate) this.bench = { r: 1, w: 0, cds: [0, 0, 0], dead: false };
+    place0.call(this); if (this.mate) this.bench = { r: 1, w: 0, cds: [0, 0, 0], dead: false }; if (this.third) this.third.b = { r: 1, w: 0, cds: [0, 0, 0], dead: false };
     if (this.rule.id === 'flood') { for (const q of this.spread(4, (a) => a.need)) this.into(q, () => this.props.push({ id: this.pid++, k: 'valve', x: this.freeX(120, this.len - 120), y: 0, w: 40, h: 70, used: 0, cd: 0 })); if (!this.mini) this.into(this.rooms.find((q) => q.kind === 'boss'), () => { for (const x of [330, 760]) this.props.push({ id: this.pid++, k: 'valve', x, y: 0, w: 40, h: 70, used: 0, cd: 0 }); }); }
   };
   const rule0 = P0.stepRule; P0.stepRule = function (dt) {
@@ -158,12 +158,12 @@
   const slow0 = P0.slowK; P0.slowK = function () { const p = this.pl; return slow0.call(this) * (p.held > 0 ? 0.12 : p.ground && this.wet(p) ? this.rule.slow : 1); };
   const step0 = P0.step; P0.step = function (inp) {
     if (inp.tag && !this.over && !this.evt && this.mate && !this.dojo) this.tag(); step0.call(this, inp); if (this.over || this.evt || this.stop > 0) return; const p = this.pl; if (this.tagCd > 0) this.tagCd -= E.STEP; if (p.held > 0) { p.held -= E.STEP; if (!p.ground || p.dodgeT > 0) p.held = 0; }
-    const b = this.bench; if (b && !b.dead) { if (b.r < D.TAG.max) b.r += D.TAG.regen * E.STEP; for (let i = 0; i < 3; i++) if (b.cds[i] > 0) b.cds[i] -= E.STEP; }
+    for (const b of [this.bench, this.third && this.third.b]) if (b && !b.dead) { if (b.r < D.TAG.max) b.r += D.TAG.regen * E.STEP; for (let i = 0; i < 3; i++) if (b.cds[i] > 0) b.cds[i] -= E.STEP; }
   };
   const save0 = P0.palSave; P0.palSave = function () { if (save0.call(this)) return true; if (this.mate && !this.bench.dead && !this.over) { this.tag(true); return true; } return false; };
-  const hurt0 = P0.hurt; P0.hurt = function (dmg, x, src, o) { const p = this.pl; if (src === 'drowned' && p.y < -20) return false; const h = p.hp, c = this.cp, r = hurt0.call(this, dmg, x, src, o); if (src === 'drowned' && !this.over && this.cp === c && p.hp < h - 0.5 && p.ground) { p.held = 0.8; this.emit('snare', { x: p.x, y: p.y }); } return r; };
+  const hurt0 = P0.hurt; P0.hurt = function (dmg, x, src, o) { const p = this.pl; if (src === 'drowned' && p.y < -20) return false; if (!(dmg >= 0)) dmg = 0; const h = p.hp, c = this.cp, r = hurt0.call(this, dmg, x, src, o); if (src === 'drowned' && !this.over && this.cp === c && p.hp < h - 0.5 && p.ground) { p.held = 0.8; this.emit('snare', { x: p.x, y: p.y }); } return r; };
   const aim0 = P0.canAim; P0.canAim = function (e) { return !e.hide && aim0.call(this, e); };
-  const hit0 = P0.hitFoe; P0.hitFoe = function (e, d, o) { if (e.hide) return; return hit0.call(this, e, d, o); };
+  const hit0 = P0.hitFoe; P0.hitFoe = function (e, d, o) { if (e.hide) return; if (!(d >= 0)) d = 0; return hit0.call(this, e, d, o); };
   const raw0 = P0.rawHit; P0.rawHit = function (e, d) { if (!e.hide) raw0.call(this, e, d); };
   const apart0 = P0.apart; P0.apart = function (e, dt) { if (!e.hide) apart0.call(this, e, dt); };
   const foe0 = P0.stepFoe; P0.stepFoe = function (e, dt) {
@@ -208,7 +208,7 @@
   D.ENEMIES.caller = { name: '부르는 자', hp: 44, dmg: 9, spd: 62, range: 36, wind: 0.6, rec: 0.7, xp: 28, poise: 8, h: 64, w: 22 };
   D.CALL = { every: 5.5, wind: 1, r: 380, rush: 3, heal: 0.12, away: 170 };
   D.ZONES.push(
-    { id: 'flats', p2: 1, name: '고층 아파트', lv: 17, chunks: 9, boss: 'janitor', time: 135, hpK: 1.9, dmgK: 8.4, foes: { carrier: 3, hanger: 2, walker: 3, runner: 3, caller: 2 }, dens: 1.45, loot: { cloth: 5, food: 4, parts: 4, water: 3, meds: 3 }, theme: 'flats', rule: { id: 'pots', name: '떨어지는 화분', tip: '위층에서 물건이 떨어진다. 그림자 밑으로 적을 끌어들인다', every: 9, warn: 1.5, n: 3, r: 46, pl: 0.14, foe: 0.5, elite: 0.25, bossPct: 0.02 }, part: null, big: '승강기 도르래' },
+    { id: 'flats', p2: 1, name: '고층 아파트', lv: 17, chunks: 9, boss: 'janitor', time: 135, hpK: 2, dmgK: 9, foes: { carrier: 3, hanger: 2, walker: 3, runner: 3, caller: 2 }, dens: 1.45, loot: { cloth: 5, food: 4, parts: 4, water: 3, meds: 3 }, theme: 'flats', rule: { id: 'pots', name: '떨어지는 화분', tip: '위층에서 물건이 떨어진다. 그림자 밑으로 적을 끌어들인다', every: 9, warn: 1.5, n: 3, r: 46, pl: 0.14, foe: 0.5, elite: 0.25, bossPct: 0.02 }, part: null, big: '승강기 도르래' },
     { id: 'school', p2: 1, name: '대피소 학교', lv: 21, chunks: 9, boss: 'lunch', time: 135, hpK: 2.1, dmgK: 9.6, foes: { caller: 3, carrier: 2, runner: 4, screamer: 1, bloater: 2, drowned: 0, riot: 2 }, dens: 1.55, loot: { food: 5, meds: 4, parts: 4, chem: 3, ammo: 4 }, theme: 'school', rule: { id: 'guard', name: '숨은 교실', tip: '문 뒤에 사람이 있다. 감염자가 문을 부수기 전에 막는다', n: 3, hp: 4, heal: 0.12 }, part: null, big: '철골과 일손' });
   Object.assign(D.PALETTE, { flats: { c: ['box', 'locker', 'trash', 'box'], p: ['balcony', 'scaffold', 'balcony', 'crate'] }, school: { c: ['locker', 'locker', 'box', 'medkit'], p: ['desk', 'crate', 'balcony', 'desk'] } });
   Object.assign(D.ROOMS, {
@@ -222,7 +222,7 @@
   D.GRUBZ.flats = { rice: 4, kimchi: 4, egg: 3, ramen: 3 }; D.GRUBZ.school = { milk: 5, rice: 3, ham: 2, choco: 3 };
   D.HABIT.flats = { name: '택배 초인종', label: '초인종 누르기', on: '택배다. 모두 문 앞에 섰다', say: ['…택배요', '…경비실에', '…누구세요'] }; D.HABIT.school = { name: '점심 종', label: '종 치기', on: '점심시간이다. 모두 줄을 섰다', say: ['…줄 서', '…몇 반', '…우유'] };
   D.NOTES.flats = ['“관리사무소입니다. 문을 열지 마십시오. 저도 열지 않겠습니다.”', '“윗집이 쿵쿵거려서 고맙다. 아직 살아 있다는 뜻이니까.”', '“14층에서 노래가 들린 날, 13층부터 조용해졌다.”']; D.NOTES.school = ['“3학년 2반 전원 출석. 선생님이 매일 센다.”', '“급식은 하루 한 번. 아이들 먼저, 어른은 물.”', '“밖에서 엄마 목소리가 나도 열지 말 것. 엄마는 암호를 안다.”'];
-  D.BOSSES.janitor = { name: '관리소장', title: '관리사무소에서 알립니다', hp: 108000, dmg: 82, rest: 1, spd: 84, xp: 700, h: 104, w: 50, moves: ['swipe', 'slam', 'mop', 'leap'], look: 'janitor', sig: ['notice', 'keys'], style: '방송으로 피할 쪽을 알려 준다. 반대쪽이 무너진다' };
+  D.BOSSES.janitor = { name: '관리소장', title: '관리사무소에서 알립니다', hp: 116000, dmg: 94, rest: 1, spd: 84, xp: 700, h: 104, w: 50, moves: ['swipe', 'slam', 'mop', 'leap'], look: 'janitor', sig: ['notice', 'keys'], style: '방송으로 피할 쪽을 알려 준다. 반대쪽이 무너진다' };
   D.BOSSES.lunch = { name: '급식 당번', title: '남기면 안 돼요', hp: 150000, dmg: 110, rest: 0.95, spd: 88, xp: 820, h: 112, w: 60, roam: 'trail', moves: ['swipe', 'slam', 'charge', 'volley'], look: 'lunch', sig: ['pour', 'serve'], style: '지나간 자리에 불이 남는다. 종을 치면 먹이가 될 감염자부터 잡는다' };
   Object.assign(D.BOSS_MOVES, {
     notice: { name: '안내 방송', say: '이쪽 라인, 철거합니다.', wind: 0.7, rec: 1.3, cd: 12, dmg: 0.75, warn: 1.25, step: 1.15, lanes: 6 },
@@ -304,5 +304,64 @@
     else if (m === 'keys') { const l = []; for (let i = 0; i < k.n; i++) l.push([p.x + (i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 92 : 0), k.warn + i * k.step]); this.tags(k, e, l); this.sigDone(e, k.rec); }
     else if (m === 'pour') { const l = []; for (let i = 1; i <= k.n; i++) for (const s of [-1, 1]) { const x = e.x + s * i * k.gap; l.push([x, k.warn + i * k.step]); if (x > this.arena + 6 && x < this.len - 8) this.later.push({ t: k.warn + i * k.step + 0.02, f: () => { if (this.gate) this.clouds.push({ x, y: 0, r: 30, t: k.burn, dmg: this.bite(e) * 0.22, own: 0, fire: 1, color: '#ff8a3c', tick: 0.6, src: e.type }); } }); } this.tags(k, e, l); this.sigDone(e, k.rec); }
     else if (m === 'serve') { for (let i = 0; i < k.n; i++) { const n = this.spawn('walker', clamp(e.x + (i - 1) * 150, this.arena + 40, this.len - 40), 0, { aware: true }); n.meal = e; n.hp = n.max = Math.round(n.max * 0.6); } this.emit('serve', { x: e.x, y: e.y }); this.later.push({ t: k.t, f: () => { let c = 0; for (const f of this.foes) if (f.meal === e && !f.dead) { f.meal = null; this.kill(f, {}); c++; } if (c && !e.dead) { e.hp = Math.min(e.max, e.hp + e.max * k.heal * c); this.emit('fedBoss', { x: e.x, y: e.y - e.h, n: c }); } } }); this.sigDone(e, k.rec); }
+  };
+
+  // ═════════ 3차: 끊긴 다리, 진짜 엔딩, 재대결 ═════════
+  D.ZONES.push({ id: 'span', p2: 1, name: '끊긴 다리', lv: 23, chunks: 9, boss: 'patient', time: 170, hpK: 2.2, dmgK: 10.6, foes: { carrier: 2, caller: 2, runner: 4, riot: 3, hanger: 2, bloater: 1 }, dens: 1.55, loot: { parts: 5, meds: 5, scrap: 4, ammo: 5, food: 3 }, theme: 'span', rule: { id: 'holes', name: '꺼지는 상판', tip: '금이 간 상판은 곧 꺼진다. 적을 그 위에 세워 두자', every: 8, warn: 1.7, open: 3.6, w: 128, pl: 0.15, foe: 1, elite: 0.4, bossPct: 0.02 }, part: null, big: '중계소 열쇠' });
+  D.PALETTE.span = { c: ['car', 'box', 'locker', 'car'], p: ['car', 'crate', 'scaffold', 'scaffold'] };
+  D.ROOMS.span = { start: [['남쪽 진입로', 'span']], main: [['멈춘 차들', 'span', 'scrap,parts'], ['검문소', 'office', 'ammo,meds', 'monitors'], ['무너진 난간', 'span', 'parts,scrap'], ['주탑 아래', 'span', 'ammo,parts']], up: [['주탑 계단', 'boiler', 'parts,scrap', 'cables']], down: [['점검 통로', 'depot', 'meds,food', 'drums']], exit: [['북쪽 불빛이 보이는 곳', 'span']], secret: [['재현의 마지막 야영지', 'home']], boss: [['다리 한가운데 중계소', 'span']] };
+  D.SHAPES.wreck = { zone: 'span', p: [[30, -58, 110, 0], [190, -58, 110, 0], [340, -110, 120, 2]], c: [[395, -110, 'locker'], [85, -58, 'a'], [250, 0, 'a']] };
+  D.WAYTX.span = '이어 놓은 다리의 한가운데. 세 사람이 함께 간다'; D.BOUNTY.span = '돌아오지 못한 검문병'; D.ORDER_FEE.push(12); D.GRUBZ.span = { mre: 5, coffee: 4, choco: 3 };
+  D.HABIT.span = { name: '검문 확성기', label: '확성기 켜기', on: '검문이다. 모두 손을 들고 섰다', say: ['…신분증', '…건너가야 해', '…뒤로'] };
+  D.NOTES.span = ['“마흔 명이 건넜고 문을 닫았다. 닫은 사람은 나다.”', '“노래가 다리 가운데서 난다. 처음부터 거기 있었다.”', '“재현이다. 여기까지 왔으면 켜지 말고 꺼 줘.”'];
+  D.BOSSES.patient = { name: '첫 번째 환자', title: '아직 안 자요', hp: 400000, dmg: 165, rest: 1, spd: 92, xp: 1200, h: 118, w: 52, moves: ['swipe', 'leap', 'charge', 'slam', 'sob'], look: 'patient', sig: ['lullaby', 'recall'], style: '자장가가 새어 나온다. 낮은 고리는 뛰고, 높은 고리는 바닥에 선다' };
+  Object.assign(D.BOSS_MOVES, {
+    lullaby: { name: '자장가', say: '재워 줄게요.', wind: 0.9, rec: 1.4, cd: 12, dmg: 0.5, n: 4, step: 0.72, v: 320 },
+    recall: { name: '남의 기억', say: '전부 기억나요.', wind: 0.8, rec: 1, cd: 13, dmg: 0.6, of: ['burst', 'broadside', 'notice', 'pour'] },
+    sob: { own: 1, name: '흐느낌', say: '흑…', wind: 0.65, rec: 0.9, v: 410, dmg: 0.55, min: 60 },
+  });
+  D.LORE.patient = D.BOSSES.patient.style; D.BHAB.patient = ['취침 종', '“벌써 잘 시간이에요?”'];
+  D.RELAY = { hajun: '“여기부터는 제가 받을게요. 배송 주소, 저기 맞죠?”', soyul: '“교대. 지금부터 제 환자예요.”', taesik: '“비키시오. 이런 건 순서대로 무너뜨리는 거요.”' };
+  Object.assign(D.STORY.hajun, { span: '중계소 스위치에 이름표가 붙어 있었다. ‘끄는 사람에게.’ 내 평생 가장 짧은 배송이었다. 한 걸음, 딸깍.' }); Object.assign(D.STORY.soyul, { span: '그 아이는 잠들지 못한 첫 번째 사람이었다. 맥을 짚고 시간을 적었다. 노래가 멎자, 비로소 눈을 감았다.' }); Object.assign(D.STORY.taesik, { span: '중계소 기둥은 하나였다. 이번에는 폭약을 쓰지 않았다. 스위치 하나를 내리고, 다리는 그대로 두었다.' });
+  D.RECORD.span = '“기록 다섯. 이걸 듣는다면 노래는 꺼졌겠지. 남쪽이 우리를 무서워한 만큼 우리도 남쪽을 무서워했다. 다리를 끊은 건 양쪽 다였다. 그러니 놓는 것도 양쪽이 하면 된다. 나는 북쪽 끝에서 불을 켜고 기다린다. 재현.”';
+  D.ENDING2 = { hajun: '100일째 아침, 다리 한가운데에서 두 줄이 만났다. 지우가 먼저 뛰어나가 상자를 내밀었다. “생일 선물이에요. 다 같이 늦은 생일요.”', soyul: '100일째 아침, 백서른한 명이 걸어왔다. 윤서 씨의 아기가 처음으로 강 건너 아이의 손을 잡았다. 나는 숫자를 세다가 그만두었다. 셀 필요가 없었다.', taesik: '100일째 아침, 끊은 자리에 사람들이 섰다. 누가 물었다. “이 다리, 또 끊을 겁니까?” 나는 망치를 강에 던졌다.', all: '재현은 북쪽 끝에서 불을 세 번 켰다. 남쪽도 세 번 켰다. 멸망 100일째, 도시는 하나가 되었다.' };
+
+  const new2 = E.newProfile; E.newProfile = function (c) { const p = new2(c); p.done2 = false; p.rep = {}; p.dday = 0; return p; };
+  const open2 = E.zoneOpen; E.zoneOpen = function (p, i) { if (D.ZONES[i].id === 'span') return !!p.ended && p.bridge >= 5 && p.zones.school.boss; return open2(p, i); };
+  E.thirdOf = (p) => { const m = E.mateOf(p); return m ? E.mateList(p).find((c) => c !== m && !E.mateRest(p, c)) || '' : ''; };
+  const lay1 = P0.layout; P0.layout = function () {
+    if (this.z.id !== 'span' || this.mini) { lay1.call(this); return; }
+    const R = this.R, rooms = [], links = [], add = (c, r, kind) => { const q = { id: rooms.length, c, r, kind, visited: false, cleared: false, hot: false, t: 0, from: null, waves: 0 }; rooms.push(q); return q; }, link = (a, b, hid) => links.push({ a: a.id, b: b.id, hid: !!hid }), l = ['start', 'fight', 'ambush', 'elite', 'fight', 'exit', 'boss'].map((k, i) => add(i, 0, k)); for (let i = 1; i < l.length; i++) link(l[i - 1], l[i]);
+    const u = add(2, -1, 'store'), d = add(4, 1, 'store'), w = add(3, -1, 'secret'); link(l[2], u); link(l[4], d); link(u, w, true);
+    const N = D.ROOMS.span; let n = (R() * 4) | 0; for (const q of rooms) { const key = N[q.kind] ? q.kind : q.r < 0 ? 'up' : q.r > 0 ? 'down' : 'main', v = key === 'main' ? N.main[n++ % 4] : N[key][0]; q.name = v[0]; q.look = v[1]; q.goods = v[2] ? v[2].split(',') : null; q.art = v[3] || 0; q.sign = null; if (q.kind === 'secret') { q.sec = 'trace'; q.art = D.SECRETS.trace.art; } } this.rooms = rooms; this.links = links;
+  };
+  const rule2 = P0.stepRule; P0.stepRule = function (dt) {
+    const r = this.rule, s = this.rs; if (r.id !== 'holes') { rule2.call(this, dt); return; } this.ruleUi = null; if (s.cd === undefined) s.cd = r.every * 0.7; s.cd -= dt; if (s.cd > 0) return; s.cd = r.every * (0.85 + this.R() * 0.3); const near = this.foes.filter((e) => !e.dead && e.aware && !(e.hang > 0)), x = near.length && this.R() < 0.45 ? near[(this.R() * near.length) | 0].x : this.pl.x + this.pl.dir * 30; this.haz.push({ k: 'hole', x: clamp(x, (this.gate ? this.arena : 0) + 90, this.len - 90), w: r.w, t: r.warn, t0: r.warn, on: 0, hit: new Set() }); this.log.rule++; this.emit('crackWarn');
+  };
+  const hazM = P0.haz2; P0.haz2 = function (h, dt, sdt) {
+    if (h.k !== 'hole') return hazM.call(this, h, dt, sdt); const r = this.rule, p = this.pl; if (h.t > 0) { h.t -= sdt; if (h.t <= 0) { h.on = r.open; this.emit('holeOpen', { x: h.x, y: 0, w: h.w }); } return 1; } h.on -= sdt; if (h.on <= 0) { h.end = 1; return 1; }
+    if (p.y > -4 && p.ground && Math.abs(p.x - h.x) < h.w / 2 - 6 && !(p.dodgeT > 0.04) && !p.dash) { this.hurt(this.st.hp * r.pl, h.x, 'cart', { min: 1 }); if (!this.over) { const s = p.x < h.x ? -1 : 1; p.vy = -560; p.ground = false; p.x = clamp(h.x + s * (h.w / 2 + 16), 16, this.len - 18); p.inv = Math.max(p.inv, 1); } }
+    for (const e of this.foes) if (!e.dead && !(e.charm > 0) && !(e.hang > 0) && !e.hide && e.y > -4 && !h.hit.has(e.id) && Math.abs(e.x - h.x) < h.w / 2 - 4) { h.hit.add(e.id); this.emit('fell', { x: e.x, y: -30 }); this.rawHit(e, e.max * (e.boss ? r.bossPct : e.elite ? r.elite : r.foe)); if (!e.dead) { e.vy = -420; e.ground = false; e.stagger = Math.max(e.stagger, e.boss ? 0.7 : 1.2); } } return 1;
+  };
+  // 첫 번째 환자: 체력 셋째 토막마다 다음 사람이 나선다
+  const boss3 = P0.stepBoss; P0.stepBoss = function (e, dt) {
+    if (e.type === 'patient' && this.gate && e.st !== 'rage') { const n = e.turnN || 0, k = e.hp / e.max; if (n < 2 && k < (n ? 0.34 : 0.67)) { e.turnN = n + 1; e.atk = null; e.ch = false; e.st = 'rage'; e.t = 1.5; e.vx = 0; this.haz = this.haz.filter((h) => h.k === 'hole'); for (const c of this.clouds) if (!c.own) c.t = 0; const b = this.bench, th = this.third; if (b) { for (const q of [b, th && th.b]) if (q && !q.dead) { q.r = Math.max(q.r, 0.8); q.w = 0; } if (!b.dead) { this.tagCd = 0; this.pl.hold = 0; this.pl.exe = null; this.pl.drag = null; this.grab = null; if (this.tag()) this.emit('relay', { c: this.cp.char }); } else this.heal(this.st.hp * 0.3); } this.pl.inv = Math.max(this.pl.inv, 1.4); this.emit('rage', { x: e.x, y: e.y - e.h }); return; } }
+    boss3.call(this, e, dt);
+  };
+  const act3 = P0.ownAct; P0.ownAct = function (e, m, dx) { const k = D.BOSS_MOVES[m]; if (m === 'sob') { const n = 1 + (e.turnN || 0); let lo = this.R() < 0.5; for (let j = 0; j < Math.min(2, n); j++) { this.haz.push({ k: 'scan', tk: 'sob', x: e.x + e.dir * 24, d: e.dir, v: k.v, lo, wait: j * 0.75, dmg: this.bite(e) * k.dmg, by: e }); lo = !lo; } e.t = 0.2; } else act3.call(this, e, m, dx); };
+  const actS2 = P0.actSig; P0.actSig = function (e) {
+    const m = e.atk, k = D.BOSS_MOVES[m]; if (m === 'recall') { const l = k.of.filter((q) => q !== e.lastR), q = l[(this.R() * l.length) | 0]; e.lastR = q; const n = D.BOSS_MOVES[q]; e.say = { text: n.say, t: 1.8, name: n.name, show: 1 }; e.atk = q; actS2.call(this, e); return; }
+    actS2.call(this, e); if (m === 'lullaby') { let a = this.R() < 0.5; for (let i = 0; i < k.n + (e.turnN || 0); i++) { if (i && this.R() < 0.65) a = !a; this.haz.push({ k: 'ring', x: e.x, r: 24, wait: 0.3 + i * k.step, v: k.v, lo: a, dmg: this.bite(e) * k.dmg, by: e }); } this.emit('voice', { x: e.x, y: e.y - e.h, lo: true }); this.sigDone(e, k.rec + (k.n + (e.turnN || 0)) * k.step * 0.7); }
+  };
+
+  // ───── 재대결과 오늘의 의뢰: 이긴 우두머리를 지금 내 레벨에서 다시 만난다. 이길수록 한 단계씩 세진다
+  D.REP = { hp: 142000, dmg: 96, up: 0.12, upD: 0.05, hpK: 2.1, dmgK: 9.2, part: { skipper: 0.52, navigator: 0.42, patient: 1.9 } };
+  E.repOf = (p, i) => p.rep[D.ZONES[i].id] || 0;
+  E.reZone = function (p, i) { const z = Object.assign({}, D.ZONES[i]), T = E.tough(p, 1), n = E.repOf(p, i), q = D.REP, b = D.BOSSES[z.boss], k = 1 + q.up * n; z.lv = Math.max(z.lv, p.lv); z.hpK = q.hpK * T[0]; z.dmgK = q.dmgK * T[1] * (1 + q.upD * n); z.dens = Math.max(z.dens, 1.45); z.chunks = Math.min(8, z.chunks); z.time = Math.max(120, z.time); z.bhp = (q.hp * k * T[0] * (q.part[z.boss] || 1)) / b.hp; z.bdmg = (q.dmg * (1 + q.upD * n) * T[1]) / b.dmg; z.bxp = 700 / b.xp; return z; };
+  E.daily = function (p) { const R = E.rng(p.day * 3331 + 17), l = D.ZONES.map((_, i) => i).filter((i) => D.ZONES[i].id !== 'span'), m = ['angry', 'thin', 'empty'], i = l[(R() * l.length) | 0], a = m.splice((R() * 3) | 0, 1)[0]; return { i, mods: [a, m[(R() * 2) | 0]], done: p.dday === p.day }; };
+  const spawn2 = P0.spawn; P0.spawn = function (type, x, y, o) { const e = spawn2.call(this, type, x, y, o); if (type === 'skipper' && e.pair && this.deep) for (const q of [e, e.pair]) q.hp = q.max = Math.round(q.max * 0.52); return e; };
+  const fin1 = P0.finish; P0.finish = function (how) {
+    if (this.over) return; const d0 = this.p.day; fin1.call(this, how); const r = this.over, p = this.p; if (r && !this.re && !this.deep && this.firstBoss && this.z.p2 && this.z.id !== 'span') { p.mats.scrap += 7; p.mats.parts += 5; p.mats.cloth += 4; r.gift = 1; } if (!r || !this.re) return; const id = this.z.id, win = how === 'extract' && !!(this.boss && this.boss.dead), n = p.rep[id] || 0; r.re = { win, n, daily: this.daily, got: null, up: win };
+    if (win) { p.rep[id] = n + 1; const leg = this.R() < (this.daily ? 0.4 : 0.1) + 0.04 * n, g = E.makeGear(p, this.R, E.rollSlot(this.R), null, leg ? 4 : 3, p.lv + 1 + Math.min(5, n)); p.gear.push(g); E.dexGear(p, g); r.re.got = g; p.rerolls += this.daily ? 3 : 1; if (this.daily) { p.dday = p.day > d0 ? p.day : d0; p.dday = d0; p.tp += 1; } }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -34,12 +34,10 @@ KEYS({"drowned", "hanger", "sump", "skipper", "navigator"}),
 KEYS({"head", "call", "hajun", "soyul", "taesik", "end"}),
 KEYS({"n", "tunnel", "pier"}),
 KEYS({"x", "y"}),
-KEYS({"x", "y", "name", "lock"}),
-KEYS({"tunnel", "pier", "flats", "school", "bridge"}),
+KEYS({"tunnel", "pier", "flats", "school", "span"}),
 KEYS({"scrap", "parts"}),
 KEYS({"name", "big", "zone", "cost", "gain"}),
 KEYS({"scrap", "parts", "cloth"}),
-KEYS({"name", "lock"}),
 KEYS({"cd", "inv", "m", "r", "regen", "max", "rest"}),
 KEYS({"hpK", "dmgK", "bhp", "bdmg", "time"}),
 KEYS({"gun", "blade", "blunt"}),
@@ -95,7 +93,27 @@ KEYS({"x", "y", "n"}),
 KEYS({"x", "y", "r", "t", "dmg", "own", "fire", "color", "tick", "src"}),
 KEYS({"k", "tk", "x", "d", "v", "lo", "wait", "dmg", "by"}),
 KEYS({"k", "x", "w", "wait", "t", "t0", "dmg", "by", "n"}),
-KEYS({"t", "f"})
+KEYS({"t", "f"}),
+KEYS({"carrier", "caller", "runner", "riot", "hanger", "bloater"}),
+KEYS({"parts", "meds", "scrap", "ammo", "food"}),
+KEYS({"id", "name", "tip", "every", "warn", "open", "w", "pl", "foe", "elite", "bossPct"}),
+KEYS({"mre", "coffee", "choco"}),
+KEYS({"name", "say", "wind", "rec", "cd", "dmg", "n", "step", "v"}),
+KEYS({"name", "say", "wind", "rec", "cd", "dmg", "of"}),
+KEYS({"lullaby", "recall", "sob"}),
+KEYS({"hajun", "soyul", "taesik"}),
+KEYS({"span"}),
+KEYS({"hajun", "soyul", "taesik", "all"}),
+KEYS({"k", "x", "w", "t", "t0", "on", "hit"}),
+KEYS({"x", "y", "w"}),
+KEYS({"c"}),
+KEYS({"text", "t", "name", "show"}),
+KEYS({"k", "x", "r", "wait", "v", "lo", "dmg", "by"}),
+KEYS({"x", "y", "lo"}),
+KEYS({"skipper", "navigator", "patient"}),
+KEYS({"hp", "dmg", "up", "upD", "hpK", "dmgK", "part"}),
+KEYS({"i", "mods", "done"}),
+KEYS({"win", "n", "daily", "got", "up"})
 }
 _M.node = ((TYPEOF(G_module) ~= "undefined") and G_module.exports)
 do
@@ -154,9 +172,9 @@ _M.D.HABIT.tunnel = OBJ({name = "교대 사이렌", label = "사이렌 켜기", 
 _M.D.HABIT.pier = OBJ({name = "출항 고동", label = "고동 울리기", on = "출항한다. 모두 난간에 줄을 섰다", say = ARR({[0] = "…표요", "…사진", ("…갈매기")}, 3)}, _K[17])
 _M.D.NOTES.tunnel = ARR({[0] = "“물은 두 시간마다 찬다. 밸브를 칠 것. 재현.”", "“북쪽에서 불빛 세 번. 나도 세 번 켰다.”", ("“천장을 봐라. 바닥만 보던 사람이 먼저 없어졌다.”")}, 3)
 _M.D.NOTES.pier = ARR({[0] = "“선장님은 아직도 손님을 센다. 정원 이백 명. 지금은 이백열둘.”", "“배가 기울 때 난간을 잡지 마라. 난간이 먼저 떨어진다.”", ("“구명정 하나가 없다. 누군가는 건너갔다는 뜻이다.”")}, 3)
-_M.D.BOSSES.sump = OBJ({name = "배수반장", title = "물 빠지면 퇴근", hp = 78000, dmg = 64, rest = 0.95, spd = 80, xp = 640, h = 112, w = 58, moves = ARR({[0] = "swipe", "slam", "charge", ("leap")}, 4), look = "sump", sig = ARR({[0] = "sink", ("burst")}, 2), style = "물속에 숨었다가 발밑에서 솟는다. 밸브를 치면 숨을 물이 없다"}, _K[18])
-_M.D.BOSSES.skipper = OBJ({name = "선장", title = "정원 초과입니다", hp = 66000, dmg = 92, rest = 1, spd = 82, xp = 380, h = 104, w = 50, moves = ARR({[0] = "swipe", "charge", "slam", ("anchor")}, 4), look = "skipper", sig = ARR({[0] = "turn", ("broadside")}, 2), style = "배를 기울이고 닻을 던진다. 항해사와 번갈아 친다"}, _K[18])
-_M.D.BOSSES.navigator = OBJ({name = "항해사", title = "항로를 벗어났습니다", hp = 50000, dmg = 80, rest = 1, spd = 92, xp = 320, h = 94, w = 40, roam = "keeper", moves = ARR({[0] = "volley", "swipe", ("flare")}, 3), look = "navigator", sig = ARR({[0] = "star", ("fog")}, 2), style = "멀리서 신호탄을 쏜다. 혼자 남으면 거칠어진다"}, _K[19])
+_M.D.BOSSES.sump = OBJ({name = "배수반장", title = "물 빠지면 퇴근", hp = 78000, dmg = 58, rest = 0.95, spd = 80, xp = 640, h = 112, w = 58, moves = ARR({[0] = "swipe", "slam", "charge", ("leap")}, 4), look = "sump", sig = ARR({[0] = "sink", ("burst")}, 2), style = "물속에 숨었다가 발밑에서 솟는다. 밸브를 치면 숨을 물이 없다"}, _K[18])
+_M.D.BOSSES.skipper = OBJ({name = "선장", title = "정원 초과입니다", hp = 66000, dmg = 80, rest = 1, spd = 82, xp = 380, h = 104, w = 50, moves = ARR({[0] = "swipe", "charge", "slam", ("anchor")}, 4), look = "skipper", sig = ARR({[0] = "turn", ("broadside")}, 2), style = "배를 기울이고 닻을 던진다. 항해사와 번갈아 친다"}, _K[18])
+_M.D.BOSSES.navigator = OBJ({name = "항해사", title = "항로를 벗어났습니다", hp = 50000, dmg = 70, rest = 1, spd = 92, xp = 320, h = 94, w = 40, roam = "keeper", moves = ARR({[0] = "volley", "swipe", ("flare")}, 3), look = "navigator", sig = ARR({[0] = "star", ("fog")}, 2), style = "멀리서 신호탄을 쏜다. 혼자 남으면 거칠어진다"}, _K[19])
 Object_assign(_M.D.BOSS_MOVES, OBJ({sink = OBJ({name = "잠수", say = "밑에서 보자.", wind = 0.7, rec = 1.7, cd = 11, dmg = 0.75, n = 2, v = 330, first = 1, next = 0.6, warn = 0.9, r = 56, stun = 2.4}, _K[20]), burst = OBJ({name = "관 터뜨리기", say = "물 들어온다!", wind = 0.9, rec = 1.1, cd = 13, dmg = 0.6, n = 5, gap = 105, step = 0.24, warn = 0.85, r = 40}, _K[21]), turn = OBJ({name = "급선회", say = "꽉 잡으세요.", wind = 0.7, rec = 0.4, cd = 12, dmg = 0, dur = 3.4}, _K[22]), broadside = OBJ({name = "일제 사격", say = "우현, 전부.", wind = 0.9, rec = 1.2, cd = 14, dmg = 0.6, n = 7, step = 0.2, warn = 0.9, r = 44}, _K[23]), star = OBJ({name = "신호탄 셋", say = "위치 표시.", wind = 0.6, rec = 0.9, cd = 10, dmg = 0.55, n = 3, step = 0.5, warn = 0.85, r = 40}, _K[23]), fog = OBJ({name = "연막", say = "앞이 안 보이지?", wind = 0.6, rec = 0.6, cd = 16, dmg = 0, dark = 3.2}, _K[24]), anchor = OBJ({own = 1, name = "닻 던지기", say = "닻 내려!", wind = 0.75, rec = 1, dmg = 0.7, min = 120, out = 0.75, far = 400}, _K[25]), flare = OBJ({own = 1, name = "조명탄", say = "저기다.", wind = 0.6, rec = 0.8, dmg = 0.55, n = 2, gap = 90, warn = 0.75, r = 36, min = 90}, _K[26])}, _K[27]))
 Object_assign(_M.D.LORE, OBJ({drowned = "물 밑에 엎드려 발목을 기다린다. 잡히면 점프로 떨친다.", hanger = "천장 전선에 매달려 있다. 바닥의 그림자가 먼저 보인다.", sump = _M.D.BOSSES.sump.style, skipper = _M.D.BOSSES.skipper.style, navigator = _M.D.BOSSES.navigator.style}, _K[28]))
 _M.D.BHAB.sump = ARR({[0] = "퇴근 사이렌", ("“벌써 시간이 됐나.”")}, 2)
@@ -167,9 +185,9 @@ Object_assign(_M.D.STORY.hajun, OBJ({tunnel = "집수정 바닥에서 배달 상
 Object_assign(_M.D.STORY.soyul, OBJ({tunnel = "펌프 뒤에 구급함이 열려 있었다. 붕대는 없고 쪽지만 남았다. ‘아이부터 건넜음. 고맙다는 말은 북쪽에서.’", pier = "선장은 끝까지 인원을 셌다. 나도 그 버릇을 안다. 명단을 접어 넣었다. 이번에는 맞는 숫자로 끝내고 싶다."}, _K[12]))
 Object_assign(_M.D.STORY.taesik, OBJ({tunnel = "강철 케이블은 내가 고른 규격이었다. 끊을 때 쓴 도면에 그대로 적혀 있다. 이번에는 거꾸로 읽으면 된다.", pier = "배 엔진을 뜯어내며 생각했다. 다리를 끊은 날에도 이 배는 불을 켜고 있었다. 누군가 건널 수 있게."}, _K[12]))
 _M.D.RECORD = OBJ({n = 5, tunnel = "“기록 하나. 송신탑 신호는 이쪽에서 보낸 게 아니다. 강을 건너왔다. 북쪽도 우리를 의심하고 있을 거다. 재현.”", pier = "“기록 둘. 배에 탄 사람들은 물리지 않았다. 노래를 듣고 난 뒤에 달라졌다. 라디오를 끈 방만 멀쩡했다. 재현.”"}, _K[30])
-_M.D.NORTHMAP = OBJ({tunnel = OBJ({x = 1.2, y = 0.55}, _K[31]), pier = OBJ({x = 2.8, y = (-0.35)}, _K[31]), flats = OBJ({x = 4.1, y = 0.6}, _K[31]), school = OBJ({x = 5.3, y = (-0.3)}, _K[31]), bridge = OBJ({x = 6.5, y = 0.35, name = "끊긴 다리", lock = 1}, _K[32])}, _K[33])
-_M.D.BRIDGE = ARR({[0] = OBJ({name = "밧줄", big = "강철 케이블", zone = "tunnel", cost = OBJ({scrap = 8, parts = 5}, _K[34]), gain = "강을 건너는 데 드는 25초가 사라진다"}, _K[35]), OBJ({name = "발판", big = "배 엔진", zone = "pier", cost = OBJ({scrap = 10, parts = 6, cloth = 5}, _K[36]), gain = "이웃 자리 +2"}, _K[35]), OBJ({name = "도르래", big = "승강기 도르래", zone = "flats", cost = OBJ({scrap = 12, parts = 8}, _K[34]), gain = "가방 +6"}, _K[35]), OBJ({name = "난간", big = "철골과 일손", zone = "school", cost = OBJ({scrap = 14, parts = 9, cloth = 6}, _K[36]), gain = "북쪽 상인이 날마다 건너온다"}, _K[35]), (OBJ({name = "완성", lock = 1}, _K[37]))}, 5)
-_M.D.TAG = OBJ({cd = 2.4, inv = 0.7, m = 1.7, r = 150, regen = 0.007, max = 0.7, rest = 2}, _K[38])
+_M.D.NORTHMAP = OBJ({tunnel = OBJ({x = 1.2, y = 0.55}, _K[31]), pier = OBJ({x = 2.8, y = (-0.35)}, _K[31]), flats = OBJ({x = 4.1, y = 0.6}, _K[31]), school = OBJ({x = 5.3, y = (-0.3)}, _K[31]), span = OBJ({x = 6.5, y = 0.35}, _K[31])}, _K[32])
+_M.D.BRIDGE = ARR({[0] = OBJ({name = "밧줄", big = "강철 케이블", zone = "tunnel", cost = OBJ({scrap = 6, parts = 4}, _K[33]), gain = "강을 건너는 데 드는 25초가 사라진다"}, _K[34]), OBJ({name = "발판", big = "배 엔진", zone = "pier", cost = OBJ({scrap = 8, parts = 5, cloth = 4}, _K[35]), gain = "이웃 자리 +2"}, _K[34]), OBJ({name = "도르래", big = "승강기 도르래", zone = "flats", cost = OBJ({scrap = 9, parts = 6}, _K[33]), gain = "가방 +6"}, _K[34]), OBJ({name = "난간", big = "철골과 일손", zone = "school", cost = OBJ({scrap = 10, parts = 7, cloth = 4}, _K[35]), gain = "북쪽 상인이 날마다 건너온다"}, _K[34]), (OBJ({name = "완성", big = "이어 붙일 일손", zone = "school", cost = OBJ({scrap = 12, parts = 8, cloth = 5}, _K[35]), gain = "다리 한가운데로 갈 수 있다. 마지막 싸움이다"}, _K[34]))}, 5)
+_M.D.TAG = OBJ({cd = 2.4, inv = 0.7, m = 1.7, r = 150, regen = 0.007, max = 0.7, rest = 2}, _K[36])
 _M.D.CROSS = 25
 _M.zi2 = function(id)
 return findIndex(_M.D.ZONES, function(z)
@@ -203,7 +221,7 @@ end
 end
 T_ = _M.E.tough(p, 1)
 do
-return Object_assign(OBJ({}, nil), z, OBJ({hpK = (z.hpK * T_[0]), dmgK = (z.dmgK * T_[1]), bhp = T_[0], bdmg = T_[1], time = (z.time - (LT(0, p.bridge) and 0 or _M.D.CROSS))}, _K[39]))
+return Object_assign(OBJ({}, nil), z, OBJ({hpK = (z.hpK * T_[0]), dmgK = (z.dmgK * T_[1]), bhp = T_[0], bdmg = T_[1], time = (z.time - (LT(0, p.bridge) and 0 or _M.D.CROSS))}, _K[37]))
 end
 end
 _M.open0 = _M.E.zoneOpen
@@ -346,7 +364,7 @@ end
 _M.E.pickCard(p, b)
 end
 end
-f0 = (OBJ({gun = "aim", blade = "sword", blunt = "might"}, _K[40]))[_M.D.CHARS[p.char].spec]
+f0 = (OBJ({gun = "aim", blade = "sword", blunt = "might"}, _K[38]))[_M.D.CHARS[p.char].spec]
 fs = concat(ARR({[0] = f0}, 1), filter(Object_keys(_M.D.FIELDS), function(k)
 return (k ~= f0)
 end))
@@ -547,28 +565,36 @@ do
 return ((((((((not (not T(self.mate))) and (not T(self.bench.dead))) and (not LT(0, self.tagCd))) and (not LT(0, p.hold))) and (not T(p.exe))) and (not T(p.drag))) and (not T(self.grab))) and (not T(self.over)))
 end
 end, tag = function(self, down)
-local p, b, out, was, near, air
+local p, b, out, was, th, near, air
 if (((not T(self.mate)) or T(self.bench.dead)) or T(self.over)) then
 do
 return false
 end
 end
 if ((not T(down)) and (not T(self:canTag()))) then
-self:emit("deny", OBJ({k = "tag"}, _K[41]))
+self:emit("deny", OBJ({k = "tag"}, _K[39]))
 do
 return false
 end
 end
 p = self.pl
 b = self.bench
-out = OBJ({r = (T(down) and 0 or (p.hp / self.st.hp)), w = (p.wound / self.st.hp), cds = slice(p.cds), dead = (not (not T(down)))}, _K[42])
+out = OBJ({r = (T(down) and 0 or (p.hp / self.st.hp)), w = (p.wound / self.st.hp), cds = slice(p.cds), dead = (not (not T(down)))}, _K[40])
 was = self.cp
 if T(down) then
 push(self.downs, was.char)
 end
 self.cp = self.mate
+th = self.third
+if ((T(th) and T(th.b)) and (not T(th.b.dead))) then
+self.mate = th.cp
+self.bench = th.b
+th.cp = was
+th.b = out
+else
 self.mate = was
 self.bench = out
+end
 _M.arm(self)
 p.wound = Mmin((self.st.hp * 0.5), (b.w * self.st.hp))
 p.hp = _M.clamp((b.r * self.st.hp), 1, self:cap())
@@ -593,6 +619,21 @@ p.comboT = 0
 p.chg = 0
 p.block = 0
 p.guard = 0
+p.aimed = false
+p.still = 0
+p.load = 0
+p.sure = 0
+p.bst = nil
+p.heat = 0
+p.spin = 0
+p.rip = 0
+p.turn = 0
+p.step = nil
+p.fk = nil
+p.acc = 0
+p.accT = 0
+p.counter = 0
+p.atkHit = nil
 p.bul = 0
 p.stealth = 0
 p.hurt = 0
@@ -638,13 +679,13 @@ e = _t34[_t35]
 _t35 = _t35 + 1
 do
 if (T(down) or (((e.x - p.x) * p.dir) > (-30))) then
-self:hitFoe(e, (self:wdmg() * (T(down) and 0.8 or _M.D.TAG.m)), OBJ({kx = (_M.sign((e.x - p.x)) * (T(down) and 320 or 90)), ky = ((T(e.launch) and (not T(e.ground))) and (-170) or (-60)), poise = (T(down) and 60 or 30), src = "echo", stun = (T(down) and 0.9 or 0.35)}, _K[43]))
+self:hitFoe(e, (self:wdmg() * (T(down) and 0.8 or _M.D.TAG.m)), OBJ({kx = (_M.sign((e.x - p.x)) * (T(down) and 320 or 90)), ky = ((T(e.launch) and (not T(e.ground))) and (-170) or (-60)), poise = (T(down) and 60 or 30), src = "echo", stun = (T(down) and 0.9 or 0.35)}, _K[41]))
 end
 end
 end
 end
 self.stop = Mmax(self.stop, 0.05)
-self:emit("tagIn", OBJ({c = self.cp.char, x = p.x, y = p.y, d = p.dir, down = (T(down) and 1 or 0), from = was.char}, _K[44]))
+self:emit("tagIn", OBJ({c = self.cp.char, x = p.x, y = p.y, d = p.dir, down = (T(down) and 1 or 0), from = was.char}, _K[42]))
 do
 return true
 end
@@ -842,7 +883,7 @@ if LE(s.cd, r.warn) then
 if (not T(s.k)) then
 s.k = 1
 s.d = (LT(self.R(), 0.5) and 1 or (-1))
-self:emit("heelWarn", OBJ({d = s.d}, _K[45]))
+self:emit("heelWarn", OBJ({d = s.d}, _K[43]))
 end
 say(("배가 삐걱댄다 " .. (LT(0, s.d) and "→" or "←")), 0, 1)
 end
@@ -859,7 +900,7 @@ s.k = 0
 s.cd = 0
 s.n = (OR(s.n, 0) + 1)
 self.log.rule = self.log.rule + 1
-self:emit("heel", OBJ({d = d}, _K[45]))
+self:emit("heel", OBJ({d = d}, _K[43]))
 end, stepHang = function(self, e, dt)
 local H, p, dx
 H = _M.D.HANG
@@ -890,7 +931,7 @@ end
 if (((Mabs(dx) < 18) and LT(1, e.hangT)) or LT(H.wait, e.hangT)) then
 e.hang = 2
 e.t = H.warn
-self:emit("hangWarn", OBJ({x = e.x, y = e.y, id = e.id}, _K[46]))
+self:emit("hangWarn", OBJ({x = e.x, y = e.y, id = e.id}, _K[44]))
 end
 end
 do return end
@@ -926,7 +967,7 @@ e.st = "rec"
 e.t = (T(e.free) and 1.2 or 0.8)
 e.hitT = 0
 e.atkCd = 0.9
-self:emit("slam", OBJ({x = e.x, y = 0, r = 46, foe = 1}, _K[47]))
+self:emit("slam", OBJ({x = e.x, y = 0, r = 46, foe = 1}, _K[45]))
 end
 end, tags = function(self, k, e, l)
 do
@@ -939,12 +980,12 @@ t = _t51[1]
 _t50 = _t50 + 1
 do
 if (LT((self.arena + 6), x) and LT(x, (self.len - 8))) then
-push(self.haz, OBJ({k = "tag", tk = k.tk, x = x, t = t, t0 = t, r = k.r, dmg = (self:bite(e) * k.dmg), by = e, n = 0}, _K[48]))
+push(self.haz, OBJ({k = "tag", tk = k.tk, x = x, t = t, t0 = t, r = k.r, dmg = (self:bite(e) * k.dmg), by = e, n = 0}, _K[46]))
 end
 end
 end
 end
-end}, _K[49]))
+end}, _K[47]))
 do
 _M.D.BOSS_MOVES.burst.tk = "geyser"
 local _t52 = _M.D.BOSS_MOVES.burst.tk
@@ -960,7 +1001,10 @@ _M.place0 = _M.P0.placeRule
 _M.P0.placeRule = function(self)
 _M.place0(self)
 if T(self.mate) then
-self.bench = OBJ({r = 1, w = 0, cds = ARR({[0] = 0, 0, (0)}, 3), dead = false}, _K[42])
+self.bench = OBJ({r = 1, w = 0, cds = ARR({[0] = 0, 0, (0)}, 3), dead = false}, _K[40])
+end
+if T(self.third) then
+self.third.b = OBJ({r = 1, w = 0, cds = ARR({[0] = 0, 0, (0)}, 3), dead = false}, _K[40])
 end
 if (self.rule.id == "flood") then
 do
@@ -976,7 +1020,7 @@ self:into(q, function()
 local _t57 = self.props
 local _t56 = self.pid
 self.pid = _t56 + 1
-return push(_t57, OBJ({id = _t56, k = "valve", x = self:freeX(120, (self.len - 120)), y = 0, w = 40, h = 70, used = 0, cd = 0}, _K[50]))
+return push(_t57, OBJ({id = _t56, k = "valve", x = self:freeX(120, (self.len - 120)), y = 0, w = 40, h = 70, used = 0, cd = 0}, _K[48]))
 end)
 end
 end
@@ -996,7 +1040,7 @@ do
 local _t61 = self.props
 local _t60 = self.pid
 self.pid = _t60 + 1
-push(_t61, OBJ({id = _t60, k = "valve", x = x, y = 0, w = 40, h = 70, used = 0, cd = 0}, _K[50]))
+push(_t61, OBJ({id = _t60, k = "valve", x = x, y = 0, w = 40, h = 70, used = 0, cd = 0}, _K[48]))
 end
 end
 end
@@ -1015,7 +1059,7 @@ do return end
 end
 ui = nil
 say = function(text, n, warn)
-ui = OBJ({text = text, n = n, warn = warn}, _K[51])
+ui = OBJ({text = text, n = n, warn = warn}, _K[49])
 end
 if (id == "flood") then
 self:stepFlood(dt, say)
@@ -1055,7 +1099,7 @@ end
 end
 _M.step0 = _M.P0.step
 _M.P0.step = function(self, inp)
-local p, b
+local p
 if ((((T(inp.tag) and (not T(self.over))) and (not T(self.evt))) and T(self.mate)) and (not T(self.dojo))) then
 self:tag()
 end
@@ -1073,7 +1117,18 @@ if ((not T(p.ground)) or LT(0, p.dodgeT)) then
 p.held = 0
 end
 end
-b = self.bench
+do
+local _t68 = self.bench
+local _t67 = self.third
+if T(_t67) then
+_t67 = self.third.b
+end
+local _t65, _t66 = ITER(ARR({[0] = _t68, (_t67)}, 2)), 0
+while _t66 < _t65.n do
+local b
+b = _t65[_t66]
+_t66 = _t66 + 1
+do
 if (T(b) and (not T(b.dead))) then
 if LT(b.r, _M.D.TAG.max) then
 b.r = (b.r + (_M.D.TAG.regen * _M.E.STEP))
@@ -1089,6 +1144,9 @@ b.cds[i] = (b.cds[i] - _M.E.STEP)
 end
 end
 i = i + 1
+end
+end
+end
 end
 end
 end
@@ -1119,6 +1177,9 @@ do
 return false
 end
 end
+if (not LE(0, dmg)) then
+dmg = 0
+end
 h = p.hp
 c = self.cp
 r = _M.hurt0(self, dmg, x, src, o)
@@ -1140,6 +1201,9 @@ _M.hit0 = _M.P0.hitFoe
 _M.P0.hitFoe = function(self, e, d, o)
 if T(e.hide) then
 do return end
+end
+if (not LE(0, d)) then
+d = 0
 end
 do
 return _M.hit0(self, e, d, o)
@@ -1214,15 +1278,15 @@ end
 if ((T(e.aware) and (e.st == "chase")) and ((q.st == "wind") or (q.st == "act"))) then
 e.atkCd = Mmax(e.atkCd, 0.45)
 do
-local _t67 = e.sig
-if not T(_t67) then
-_t67 = ARR({}, 0)
+local _t71 = e.sig
+if not T(_t71) then
+_t71 = ARR({}, 0)
 end
-local _t65, _t66 = ITER(_t67), 0
-while _t66 < _t65.n do
+local _t69, _t70 = ITER(_t71), 0
+while _t70 < _t69.n do
 local s
-s = _t65[_t66]
-_t66 = _t66 + 1
+s = _t69[_t70]
+_t70 = _t70 + 1
 do
 s.cd = Mmax(s.cd, 0.45)
 end
@@ -1256,11 +1320,11 @@ self.haz = ARR({}, 0)
 self.stop = 0.2
 self.slow = 0.6
 do
-local _t68, _t69 = ITER(self.shots), 0
-while _t69 < _t68.n do
+local _t72, _t73 = ITER(self.shots), 0
+while _t73 < _t72.n do
 local s
-s = _t68[_t69]
-_t69 = _t69 + 1
+s = _t72[_t73]
+_t73 = _t73 + 1
 do
 if (not T(s.own)) then
 s.life = 0
@@ -1271,7 +1335,7 @@ end
 self.pl.inv = Mmax(self.pl.inv, 1.2)
 self:heal((self.st.hp * 0.12))
 self:emit("rage", OBJ({x = q.x, y = (q.y - q.h)}, _K[31]))
-self:emit("pairDown", OBJ({name = e.b.name, left = q.b.name, id = q.type}, _K[52]))
+self:emit("pairDown", OBJ({name = e.b.name, left = q.b.name, id = q.type}, _K[50]))
 end
 _M.wind0 = _M.P0.ownWind
 _M.P0.ownWind = function(self, e, m)
@@ -1282,7 +1346,7 @@ _M.P0.ownAct = function(self, e, m, dx)
 local k
 k = _M.D.BOSS_MOVES[m]
 if (m == "anchor") then
-push(self.haz, OBJ({k = "cleave", tk = "anchor", x0 = (e.x + (e.dir * 30)), x = (e.x + (e.dir * 30)), d = e.dir, far = Mmin(k.far, Mmax(200, (Mabs(dx) + 90))), t = 0, dur = ((k.out * 2) + 0.15), dmg = (self:bite(e) * k.dmg), by = e}, _K[53]))
+push(self.haz, OBJ({k = "cleave", tk = "anchor", x0 = (e.x + (e.dir * 30)), x = (e.x + (e.dir * 30)), d = e.dir, far = Mmin(k.far, Mmax(200, (Mabs(dx) + 90))), t = 0, dur = ((k.out * 2) + 0.15), dmg = (self:bite(e) * k.dmg), by = e}, _K[51]))
 e.t = ((k.out * 2) + 0.2)
 else
 if (m == "flare") then
@@ -1364,13 +1428,13 @@ while true do
 if not LT(i, k.n) then break end
 do
 do
-local _t70
+local _t74
 if LT(0, s) then
-_t70 = (self.arena + (w_ * (i + 0.5)))
+_t74 = (self.arena + (w_ * (i + 0.5)))
 else
-_t70 = (self.len - (w_ * (i + 0.5)))
+_t74 = (self.len - (w_ * (i + 0.5)))
 end
-push(l, ARR({[0] = _t70, ((k.warn + (i * k.step)))}, 2))
+push(l, ARR({[0] = _t74, ((k.warn + (i * k.step)))}, 2))
 end
 end
 i = i + 1
@@ -1406,10 +1470,10 @@ e.t = (e.t - dt)
 if (not T(e.mark)) then
 e.x = _M.clamp((e.x + _M.clamp((p.x - e.x), ((-k.v) * dt), (k.v * dt))), (self.arena + 30), (self.len - 30))
 if LE(e.t, 0) then
-e.mark = OBJ({x = e.x}, _K[54])
+e.mark = OBJ({x = e.x}, _K[52])
 e.t = k.warn
 self:tags(k, e, ARR({[0] = ARR({[0] = e.x, (k.warn)}, 2)}, 1))
-self:emit("tele", OBJ({m = m, id = e.id, chain = 1}, _K[55]))
+self:emit("tele", OBJ({m = m, id = e.id, chain = 1}, _K[53]))
 end
 else
 if LE(e.t, 0) then
@@ -1458,11 +1522,11 @@ end
 r.lv = me.lv
 r.downs = slice(self.downs)
 do
-local _t71, _t72 = ITER(self.downs), 0
-while _t72 < _t71.n do
+local _t75, _t76 = ITER(self.downs), 0
+while _t76 < _t75.n do
 local c
-c = _t71[_t72]
-_t72 = _t72 + 1
+c = _t75[_t76]
+_t76 = _t76 + 1
 do
 if (c ~= me.char) then
 me.rest[c] = (me.day + _M.D.TAG.rest)
@@ -1473,10 +1537,10 @@ end
 end
 _M.D.ENEMIES.carrier = OBJ({name = "짊어진 자", hp = 84, dmg = 17, spd = 46, range = 44, wind = 0.7, rec = 0.85, xp = 28, poise = 32, h = 76, w = 34}, _K[2])
 _M.D.ENEMIES.caller = OBJ({name = "부르는 자", hp = 44, dmg = 9, spd = 62, range = 36, wind = 0.6, rec = 0.7, xp = 28, poise = 8, h = 64, w = 22}, _K[2])
-_M.D.CALL = OBJ({every = 5.5, wind = 1, r = 380, rush = 3, heal = 0.12, away = 170}, _K[56])
-push(_M.D.ZONES, OBJ({id = "flats", p2 = 1, name = "고층 아파트", lv = 17, chunks = 9, boss = "janitor", time = 135, hpK = 1.9, dmgK = 8.4, foes = OBJ({carrier = 3, hanger = 2, walker = 3, runner = 3, caller = 2}, _K[57]), dens = 1.45, loot = OBJ({cloth = 5, food = 4, parts = 4, water = 3, meds = 3}, _K[58]), theme = "flats", rule = OBJ({id = "pots", name = "떨어지는 화분", tip = "위층에서 물건이 떨어진다. 그림자 밑으로 적을 끌어들인다", every = 9, warn = 1.5, n = 3, r = 46, pl = 0.14, foe = 0.5, elite = 0.25, bossPct = 0.02}, _K[59]), part = nil, big = "승강기 도르래"}, _K[7]), OBJ({id = "school", p2 = 1, name = "대피소 학교", lv = 21, chunks = 9, boss = "lunch", time = 135, hpK = 2.1, dmgK = 9.6, foes = OBJ({caller = 3, carrier = 2, runner = 4, screamer = 1, bloater = 2, drowned = 0, riot = 2}, _K[60]), dens = 1.55, loot = OBJ({food = 5, meds = 4, parts = 4, chem = 3, ammo = 4}, _K[61]), theme = "school", rule = OBJ({id = "guard", name = "숨은 교실", tip = "문 뒤에 사람이 있다. 감염자가 문을 부수기 전에 막는다", n = 3, hp = 4, heal = 0.12}, _K[62]), part = nil, big = "철골과 일손"}, _K[7]))
-Object_assign(_M.D.PALETTE, OBJ({flats = OBJ({c = ARR({[0] = "box", "locker", "trash", ("box")}, 4), p = ARR({[0] = "balcony", "scaffold", "balcony", ("crate")}, 4)}, _K[11]), school = OBJ({c = ARR({[0] = "locker", "locker", "box", ("medkit")}, 4), p = ARR({[0] = "desk", "crate", "balcony", ("desk")}, 4)}, _K[11])}, _K[63]))
-Object_assign(_M.D.ROOMS, OBJ({flats = OBJ({start = ARR({[0] = ARR({[0] = "1층 현관", ("flats")}, 2)}, 1), main = ARR({[0] = ARR({[0] = "복도식 복도", "flats", ("cloth,scrap")}, 3), ARR({[0] = "우편함 앞", "flats", ("scrap,food")}, 3), ARR({[0] = "경비실", "office", "ammo,parts", ("monitors")}, 4), (ARR({[0] = "무너진 층", "flats", ("scrap,parts")}, 3))}, 4), up = ARR({[0] = ARR({[0] = "1204호", "home", "food,cloth", ("hanger")}, 4), ARR({[0] = "윗집", "home", "cloth,water", ("guitar")}, 4), ARR({[0] = "베란다 길", "flats", ("water,food")}, 3), (ARR({[0] = "1402호", "home", "meds,food", ("cans")}, 4))}, 4), down = ARR({[0] = ARR({[0] = "지하 주차장", "depot", "parts,scrap", ("wheels")}, 4)}, 1), exit = ARR({[0] = ARR({[0] = "승강기 앞", ("flats")}, 2)}, 1), secret = ARR({[0] = ARR({[0] = "벽 속 신혼집", ("home")}, 2)}, 1), boss = ARR({[0] = ARR({[0] = "꼭대기 층 복도", ("flats")}, 2)}, 1)}, _K[13]), school = OBJ({start = ARR({[0] = ARR({[0] = "교문", "school", "", 0, ("북부초등학교")}, 5)}, 1), main = ARR({[0] = ARR({[0] = "1층 복도", "school", ("cloth,food")}, 3), ARR({[0] = "과학실", "office", "chem,meds", ("skeleton")}, 4), ARR({[0] = "급식 줄", "school", ("food,water")}, 3), (ARR({[0] = "체육관", "school", ("cloth,meds")}, 3))}, 4), up = ARR({[0] = ARR({[0] = "교무실", "office", "ammo,parts", ("monitors")}, 4), ARR({[0] = "방송실", "office", "parts,ammo", ("onair")}, 4), (ARR({[0] = "옥상 텃밭", "roof", "food,water", ("jars")}, 4))}, 3), down = ARR({[0] = ARR({[0] = "체육 창고", "depot", "scrap,cloth", ("drums")}, 4), ARR({[0] = "보일러실", "boiler", "chem,scrap", ("furnace")}, 4), (ARR({[0] = "식자재 창고", "depot", "food,water", ("meat")}, 4))}, 3), exit = ARR({[0] = ARR({[0] = "후문", ("school")}, 2)}, 1), secret = ARR({[0] = ARR({[0] = "아이들의 비밀 기지", ("home")}, 2)}, 1), boss = ARR({[0] = ARR({[0] = "급식실", ("school")}, 2)}, 1)}, _K[13])}, _K[63]))
+_M.D.CALL = OBJ({every = 5.5, wind = 1, r = 380, rush = 3, heal = 0.12, away = 170}, _K[54])
+push(_M.D.ZONES, OBJ({id = "flats", p2 = 1, name = "고층 아파트", lv = 17, chunks = 9, boss = "janitor", time = 135, hpK = 2, dmgK = 9, foes = OBJ({carrier = 3, hanger = 2, walker = 3, runner = 3, caller = 2}, _K[55]), dens = 1.45, loot = OBJ({cloth = 5, food = 4, parts = 4, water = 3, meds = 3}, _K[56]), theme = "flats", rule = OBJ({id = "pots", name = "떨어지는 화분", tip = "위층에서 물건이 떨어진다. 그림자 밑으로 적을 끌어들인다", every = 9, warn = 1.5, n = 3, r = 46, pl = 0.14, foe = 0.5, elite = 0.25, bossPct = 0.02}, _K[57]), part = nil, big = "승강기 도르래"}, _K[7]), OBJ({id = "school", p2 = 1, name = "대피소 학교", lv = 21, chunks = 9, boss = "lunch", time = 135, hpK = 2.1, dmgK = 9.6, foes = OBJ({caller = 3, carrier = 2, runner = 4, screamer = 1, bloater = 2, drowned = 0, riot = 2}, _K[58]), dens = 1.55, loot = OBJ({food = 5, meds = 4, parts = 4, chem = 3, ammo = 4}, _K[59]), theme = "school", rule = OBJ({id = "guard", name = "숨은 교실", tip = "문 뒤에 사람이 있다. 감염자가 문을 부수기 전에 막는다", n = 3, hp = 4, heal = 0.12}, _K[60]), part = nil, big = "철골과 일손"}, _K[7]))
+Object_assign(_M.D.PALETTE, OBJ({flats = OBJ({c = ARR({[0] = "box", "locker", "trash", ("box")}, 4), p = ARR({[0] = "balcony", "scaffold", "balcony", ("crate")}, 4)}, _K[11]), school = OBJ({c = ARR({[0] = "locker", "locker", "box", ("medkit")}, 4), p = ARR({[0] = "desk", "crate", "balcony", ("desk")}, 4)}, _K[11])}, _K[61]))
+Object_assign(_M.D.ROOMS, OBJ({flats = OBJ({start = ARR({[0] = ARR({[0] = "1층 현관", ("flats")}, 2)}, 1), main = ARR({[0] = ARR({[0] = "복도식 복도", "flats", ("cloth,scrap")}, 3), ARR({[0] = "우편함 앞", "flats", ("scrap,food")}, 3), ARR({[0] = "경비실", "office", "ammo,parts", ("monitors")}, 4), (ARR({[0] = "무너진 층", "flats", ("scrap,parts")}, 3))}, 4), up = ARR({[0] = ARR({[0] = "1204호", "home", "food,cloth", ("hanger")}, 4), ARR({[0] = "윗집", "home", "cloth,water", ("guitar")}, 4), ARR({[0] = "베란다 길", "flats", ("water,food")}, 3), (ARR({[0] = "1402호", "home", "meds,food", ("cans")}, 4))}, 4), down = ARR({[0] = ARR({[0] = "지하 주차장", "depot", "parts,scrap", ("wheels")}, 4)}, 1), exit = ARR({[0] = ARR({[0] = "승강기 앞", ("flats")}, 2)}, 1), secret = ARR({[0] = ARR({[0] = "벽 속 신혼집", ("home")}, 2)}, 1), boss = ARR({[0] = ARR({[0] = "꼭대기 층 복도", ("flats")}, 2)}, 1)}, _K[13]), school = OBJ({start = ARR({[0] = ARR({[0] = "교문", "school", "", 0, ("북부초등학교")}, 5)}, 1), main = ARR({[0] = ARR({[0] = "1층 복도", "school", ("cloth,food")}, 3), ARR({[0] = "과학실", "office", "chem,meds", ("skeleton")}, 4), ARR({[0] = "급식 줄", "school", ("food,water")}, 3), (ARR({[0] = "체육관", "school", ("cloth,meds")}, 3))}, 4), up = ARR({[0] = ARR({[0] = "교무실", "office", "ammo,parts", ("monitors")}, 4), ARR({[0] = "방송실", "office", "parts,ammo", ("onair")}, 4), (ARR({[0] = "옥상 텃밭", "roof", "food,water", ("jars")}, 4))}, 3), down = ARR({[0] = ARR({[0] = "체육 창고", "depot", "scrap,cloth", ("drums")}, 4), ARR({[0] = "보일러실", "boiler", "chem,scrap", ("furnace")}, 4), (ARR({[0] = "식자재 창고", "depot", "food,water", ("meat")}, 4))}, 3), exit = ARR({[0] = ARR({[0] = "후문", ("school")}, 2)}, 1), secret = ARR({[0] = ARR({[0] = "아이들의 비밀 기지", ("home")}, 2)}, 1), boss = ARR({[0] = ARR({[0] = "급식실", ("school")}, 2)}, 1)}, _K[13])}, _K[61]))
 _M.D.SHAPES.veranda = OBJ({zone = "flats", p = ARR({[0] = ARR({[0] = 20, (-78), 130, (0)}, 4), ARR({[0] = 180, (-150), 130, (0)}, 4), (ARR({[0] = 340, (-78), 120, (0)}, 4))}, 3), c = ARR({[0] = ARR({[0] = 245, (-150), ("locker")}, 3), ARR({[0] = 85, (-78), ("a")}, 3), (ARR({[0] = 400, 0, ("a")}, 3))}, 3)}, _K[14])
 _M.D.SHAPES.desks = OBJ({zone = "school", p = ARR({[0] = ARR({[0] = 30, (-48), 120, (0)}, 4), ARR({[0] = 190, (-48), 120, (0)}, 4), ARR({[0] = 350, (-48), 110, (0)}, 4), (ARR({[0] = 190, (-140), 130, (2)}, 4))}, 4), c = ARR({[0] = ARR({[0] = 255, (-140), ("locker")}, 3), ARR({[0] = 90, (-48), ("a")}, 3), (ARR({[0] = 405, 0, ("a")}, 3))}, 3)}, _K[14])
 _M.D.WAYTX.flats = "층을 하나씩 올라간다. 위에서 살림이 떨어진다"
@@ -1484,24 +1548,24 @@ _M.D.WAYTX.school = "백서른한 명이 숨은 곳. 교실 문을 지킨다"
 _M.D.BOUNTY.flats = "층간소음"
 _M.D.BOUNTY.school = "전학생"
 push(_M.D.ORDER_FEE, 10, 12)
-_M.D.GRUBZ.flats = OBJ({rice = 4, kimchi = 4, egg = 3, ramen = 3}, _K[64])
-_M.D.GRUBZ.school = OBJ({milk = 5, rice = 3, ham = 2, choco = 3}, _K[65])
+_M.D.GRUBZ.flats = OBJ({rice = 4, kimchi = 4, egg = 3, ramen = 3}, _K[62])
+_M.D.GRUBZ.school = OBJ({milk = 5, rice = 3, ham = 2, choco = 3}, _K[63])
 _M.D.HABIT.flats = OBJ({name = "택배 초인종", label = "초인종 누르기", on = "택배다. 모두 문 앞에 섰다", say = ARR({[0] = "…택배요", "…경비실에", ("…누구세요")}, 3)}, _K[17])
 _M.D.HABIT.school = OBJ({name = "점심 종", label = "종 치기", on = "점심시간이다. 모두 줄을 섰다", say = ARR({[0] = "…줄 서", "…몇 반", ("…우유")}, 3)}, _K[17])
 _M.D.NOTES.flats = ARR({[0] = "“관리사무소입니다. 문을 열지 마십시오. 저도 열지 않겠습니다.”", "“윗집이 쿵쿵거려서 고맙다. 아직 살아 있다는 뜻이니까.”", ("“14층에서 노래가 들린 날, 13층부터 조용해졌다.”")}, 3)
 _M.D.NOTES.school = ARR({[0] = "“3학년 2반 전원 출석. 선생님이 매일 센다.”", "“급식은 하루 한 번. 아이들 먼저, 어른은 물.”", ("“밖에서 엄마 목소리가 나도 열지 말 것. 엄마는 암호를 안다.”")}, 3)
-_M.D.BOSSES.janitor = OBJ({name = "관리소장", title = "관리사무소에서 알립니다", hp = 108000, dmg = 82, rest = 1, spd = 84, xp = 700, h = 104, w = 50, moves = ARR({[0] = "swipe", "slam", "mop", ("leap")}, 4), look = "janitor", sig = ARR({[0] = "notice", ("keys")}, 2), style = "방송으로 피할 쪽을 알려 준다. 반대쪽이 무너진다"}, _K[18])
+_M.D.BOSSES.janitor = OBJ({name = "관리소장", title = "관리사무소에서 알립니다", hp = 116000, dmg = 94, rest = 1, spd = 84, xp = 700, h = 104, w = 50, moves = ARR({[0] = "swipe", "slam", "mop", ("leap")}, 4), look = "janitor", sig = ARR({[0] = "notice", ("keys")}, 2), style = "방송으로 피할 쪽을 알려 준다. 반대쪽이 무너진다"}, _K[18])
 _M.D.BOSSES.lunch = OBJ({name = "급식 당번", title = "남기면 안 돼요", hp = 150000, dmg = 110, rest = 0.95, spd = 88, xp = 820, h = 112, w = 60, roam = "trail", moves = ARR({[0] = "swipe", "slam", "charge", ("volley")}, 4), look = "lunch", sig = ARR({[0] = "pour", ("serve")}, 2), style = "지나간 자리에 불이 남는다. 종을 치면 먹이가 될 감염자부터 잡는다"}, _K[19])
-Object_assign(_M.D.BOSS_MOVES, OBJ({notice = OBJ({name = "안내 방송", say = "이쪽 라인, 철거합니다.", wind = 0.7, rec = 1.3, cd = 12, dmg = 0.75, warn = 1.25, step = 1.15, lanes = 6}, _K[66]), keys = OBJ({name = "열쇠 꾸러미", say = "몇 호였더라.", wind = 0.6, rec = 1, cd = 11, dmg = 0.55, n = 5, warn = 0.85, step = 0.2, r = 38, tk = "key"}, _K[67]), mop = OBJ({own = 1, name = "물걸레", say = "바닥 미끄럽습니다.", wind = 0.65, rec = 0.9, v = 400, dmg = 0.55, min = 60}, _K[68]), pour = OBJ({name = "국 엎지르기", say = "뜨거워요, 비켜요.", wind = 0.8, rec = 1.3, cd = 11, dmg = 0.65, n = 4, gap = 98, warn = 0.75, step = 0.22, r = 40, tk = "soup", burn = 2.6}, _K[69]), serve = OBJ({name = "배식 종", say = "줄 서세요.", wind = 0.8, rec = 0.8, cd = 17, dmg = 0, n = 3, t = 8, heal = 0.03}, _K[70])}, _K[71]))
-Object_assign(_M.D.LORE, OBJ({carrier = "등에 업은 사람을 끝까지 내려놓지 않았다. 쓰러지면 업힌 쪽이 뛰어내린다.", caller = "아는 사람 목소리로 부른다. 듣고 달려오는 것은 감염자다. 먼저 끊어야 한다.", janitor = _M.D.BOSSES.janitor.style, lunch = _M.D.BOSSES.lunch.style}, _K[72]))
+Object_assign(_M.D.BOSS_MOVES, OBJ({notice = OBJ({name = "안내 방송", say = "이쪽 라인, 철거합니다.", wind = 0.7, rec = 1.3, cd = 12, dmg = 0.75, warn = 1.25, step = 1.15, lanes = 6}, _K[64]), keys = OBJ({name = "열쇠 꾸러미", say = "몇 호였더라.", wind = 0.6, rec = 1, cd = 11, dmg = 0.55, n = 5, warn = 0.85, step = 0.2, r = 38, tk = "key"}, _K[65]), mop = OBJ({own = 1, name = "물걸레", say = "바닥 미끄럽습니다.", wind = 0.65, rec = 0.9, v = 400, dmg = 0.55, min = 60}, _K[66]), pour = OBJ({name = "국 엎지르기", say = "뜨거워요, 비켜요.", wind = 0.8, rec = 1.3, cd = 11, dmg = 0.65, n = 4, gap = 98, warn = 0.75, step = 0.22, r = 40, tk = "soup", burn = 2.6}, _K[67]), serve = OBJ({name = "배식 종", say = "줄 서세요.", wind = 0.8, rec = 0.8, cd = 17, dmg = 0, n = 3, t = 8, heal = 0.03}, _K[68])}, _K[69]))
+Object_assign(_M.D.LORE, OBJ({carrier = "등에 업은 사람을 끝까지 내려놓지 않았다. 쓰러지면 업힌 쪽이 뛰어내린다.", caller = "아는 사람 목소리로 부른다. 듣고 달려오는 것은 감염자다. 먼저 끊어야 한다.", janitor = _M.D.BOSSES.janitor.style, lunch = _M.D.BOSSES.lunch.style}, _K[70]))
 _M.D.BHAB.janitor = ARR({[0] = "민원 전화", ("“네, 관리사무소입니다.”")}, 2)
 _M.D.BHAB.lunch = ARR({[0] = "빈 식판", ("“더 줄까?”")}, 2)
-Object_assign(_M.D.STORY.hajun, OBJ({flats = "1204호 문 앞에 내가 두고 간 상자가 그대로 있었다. ‘문 앞에 두고 가세요.’ 안쪽에서 누가 세 번 두드렸다. 이번에는 직접 건넸다.", school = "젖은 상자의 받는 사람은 3학년 2반이었다. 안에는 색연필 서른 자루. 아이들이 내 얼굴을 그려 줬다. 모자가 좀 컸다."}, _K[63]))
-Object_assign(_M.D.STORY.soyul, OBJ({flats = "14층 신고는 내가 받은 마지막 전화였다. 그날은 7분이 모자랐다. 오늘은 계단으로 6분. 문을 연 사람이 말했다. “늦지 않았어요.”", school = "보건실에 환자 스물셋. 약은 반이 모자랐다. 밤을 새우고 나니 스물셋 그대로였다. 숫자가 맞는 밤은 처음이었다."}, _K[63]))
-Object_assign(_M.D.STORY.taesik, OBJ({flats = "이 동은 내가 철근을 넣었다. 그래서 어느 벽이 버티는지 안다. 버틴 벽 뒤에 여덟 식구가 있었다.", school = "일손 서른이 줄을 섰다. 망치를 쥐어 본 사람은 둘. 못 하나 박는 법부터 가르쳤다. 다리는 그렇게 놓는 거다."}, _K[63]))
+Object_assign(_M.D.STORY.hajun, OBJ({flats = "1204호 문 앞에 내가 두고 간 상자가 그대로 있었다. ‘문 앞에 두고 가세요.’ 안쪽에서 누가 세 번 두드렸다. 이번에는 직접 건넸다.", school = "젖은 상자의 받는 사람은 3학년 2반이었다. 안에는 색연필 서른 자루. 아이들이 내 얼굴을 그려 줬다. 모자가 좀 컸다."}, _K[61]))
+Object_assign(_M.D.STORY.soyul, OBJ({flats = "14층 신고는 내가 받은 마지막 전화였다. 그날은 7분이 모자랐다. 오늘은 계단으로 6분. 문을 연 사람이 말했다. “늦지 않았어요.”", school = "보건실에 환자 스물셋. 약은 반이 모자랐다. 밤을 새우고 나니 스물셋 그대로였다. 숫자가 맞는 밤은 처음이었다."}, _K[61]))
+Object_assign(_M.D.STORY.taesik, OBJ({flats = "이 동은 내가 철근을 넣었다. 그래서 어느 벽이 버티는지 안다. 버틴 벽 뒤에 여덟 식구가 있었다.", school = "일손 서른이 줄을 섰다. 망치를 쥐어 본 사람은 둘. 못 하나 박는 법부터 가르쳤다. 다리는 그렇게 놓는 거다."}, _K[61]))
 _M.D.RECORD.flats = "“기록 셋. 노래는 사람을 잠재우려고 만든 신호였다. 잠 못 드는 도시를 위해서. 강 건너 연구동에서. 재현.”"
 _M.D.RECORD.school = "“기록 넷. 신호를 끄는 열쇠는 다리 한가운데 중계소에 있다. 나는 그리로 간다. 첫 번째 환자도 거기 있다. 재현.”"
-_M.D.SHOP = ARR({[0] = OBJ({id = "gear", name = "걸작 장비 하나", cost = OBJ({scrap = 24, parts = 12}, _K[34])}, _K[73]), OBJ({id = "reroll", name = "다시 뽑기 3번", cost = OBJ({food = 4, water = 4}, _K[74])}, _K[73]), OBJ({id = "ammo", name = "탄약 24발", cost = OBJ({scrap = 10, chem = 2}, _K[75])}, _K[73]), OBJ({id = "aid", name = "붕대 4개", cost = OBJ({food = 3, cloth = 2}, _K[76])}, _K[73]), OBJ({id = "fire", name = "화염병 4개", cost = OBJ({water = 4, scrap = 4}, _K[77])}, _K[73]), OBJ({id = "legend", name = "전설 장비 하나", cost = OBJ({scrap = 60, parts = 40}, _K[34])}, _K[73]), (OBJ({id = "tp", name = "성장 점수 1점", cost = OBJ({parts = 26, meds = 8}, _K[78])}, _K[73]))}, 7)
+_M.D.SHOP = ARR({[0] = OBJ({id = "gear", name = "걸작 장비 하나", cost = OBJ({scrap = 24, parts = 12}, _K[33])}, _K[71]), OBJ({id = "reroll", name = "다시 뽑기 3번", cost = OBJ({food = 4, water = 4}, _K[72])}, _K[71]), OBJ({id = "ammo", name = "탄약 24발", cost = OBJ({scrap = 10, chem = 2}, _K[73])}, _K[71]), OBJ({id = "aid", name = "붕대 4개", cost = OBJ({food = 3, cloth = 2}, _K[74])}, _K[71]), OBJ({id = "fire", name = "화염병 4개", cost = OBJ({water = 4, scrap = 4}, _K[75])}, _K[71]), OBJ({id = "legend", name = "전설 장비 하나", cost = OBJ({scrap = 60, parts = 40}, _K[33])}, _K[71]), (OBJ({id = "tp", name = "성장 점수 1점", cost = OBJ({parts = 26, meds = 8}, _K[76])}, _K[71]))}, 7)
 _M.E.shopOf = function(p)
 local R, l, o
 if LT(p.bridge, 4) then
@@ -1510,7 +1574,7 @@ return ARR({}, 0)
 end
 end
 if ((not T(p.shop)) or (p.shop.d ~= p.day)) then
-p.shop = OBJ({d = p.day, got = OBJ({}, nil)}, _K[79])
+p.shop = OBJ({d = p.day, got = OBJ({}, nil)}, _K[77])
 end
 R = _M.E.rng(((p.day * 7717) + 3))
 l = slice(_M.D.SHOP)
@@ -1540,20 +1604,20 @@ end
 end
 _M.E.pay(p, q.cost)
 p.shop.got[id] = 1
-out = OBJ({g = nil}, _K[80])
+out = OBJ({g = nil}, _K[78])
 if ((id == "gear") or (id == "legend")) then
 do
-local _t75 = p
-local _t73 = R
-if not T(_t73) then
-_t73 = Mrandom
+local _t79 = p
+local _t77 = R
+if not T(_t77) then
+_t77 = Mrandom
 end
-local _t76 = _t73
-local _t74 = R
-if not T(_t74) then
-_t74 = Mrandom
+local _t80 = _t77
+local _t78 = R
+if not T(_t78) then
+_t78 = Mrandom
 end
-out.g = _M.E.makeGear(_t75, _t76, _M.E.rollSlot(_t74), nil, ((id == "gear") and 3 or 4), (_M.E.lootLv(p) + 1))
+out.g = _M.E.makeGear(_t79, _t80, _M.E.rollSlot(_t78), nil, ((id == "gear") and 3 or 4), (_M.E.lootLv(p) + 1))
 end
 push(p.gear, out.g)
 _M.E.dexGear(p, out.g)
@@ -1594,19 +1658,19 @@ _M.E.isSecond = function(p, id)
 local o
 o = ((id == "pier") and "flats" or ((id == "flats") and "pier" or ""))
 do
-local _t79 = (not (not T(o)))
-if _t79 then
-local _t78 = (p.second == id)
-if not _t78 then
-local _t77 = ((not T(p.second)) and p.zones[o].boss)
-if T(_t77) then
-_t77 = (not T(p.zones[id].boss))
+local _t83 = (not (not T(o)))
+if _t83 then
+local _t82 = (p.second == id)
+if not _t82 then
+local _t81 = ((not T(p.second)) and p.zones[o].boss)
+if T(_t81) then
+_t81 = (not T(p.zones[id].boss))
 end
-_t78 = _t77
+_t82 = _t81
 end
-_t79 = _t78
+_t83 = _t82
 end
-return _t79
+return _t83
 end
 end
 _M.zone1 = _M.E.zone
@@ -1638,11 +1702,11 @@ end
 end
 if (id == "school") then
 do
-local _t80 = ((not (not T(p.ended))) and p.zones.pier.boss)
-if T(_t80) then
-_t80 = p.zones.flats.boss
+local _t84 = ((not (not T(p.ended))) and p.zones.pier.boss)
+if T(_t84) then
+_t84 = p.zones.flats.boss
 end
-return _t80
+return _t84
 end
 end
 do
@@ -1682,14 +1746,14 @@ rooms = ARR({}, 0)
 links = ARR({}, 0)
 add_ = function(c, r, kind)
 local q
-q = OBJ({id = LEN(rooms), c = c, r = r, kind = kind, visited = false, cleared = false, hot = false, t = 0, from = nil, waves = 0}, _K[81])
+q = OBJ({id = LEN(rooms), c = c, r = r, kind = kind, visited = false, cleared = false, hot = false, t = 0, from = nil, waves = 0}, _K[79])
 push(rooms, q)
 do
 return q
 end
 end
 link = function(a, b, hid)
-return push(links, OBJ({a = a.id, b = b.id, hid = (not (not T(hid)))}, _K[82]))
+return push(links, OBJ({a = a.id, b = b.id, hid = (not (not T(hid)))}, _K[80]))
 end
 f = LT(R(), 0.5)
 s = add_(0, 0, "start")
@@ -1722,51 +1786,51 @@ end
 N = _M.D.ROOMS.flats
 used = OBJ({}, nil)
 do
-local _t81, _t82 = ITER(rooms), 0
-while _t82 < _t81.n do
+local _t85, _t86 = ITER(rooms), 0
+while _t86 < _t85.n do
 local q
-q = _t81[_t82]
-_t82 = _t82 + 1
+q = _t85[_t86]
+_t86 = _t86 + 1
 do
 local key, l, v
 do
-local _t83
+local _t87
 if T(N[q.kind]) then
-_t83 = q.kind
+_t87 = q.kind
 else
-_t83 = (LT(q.r, (-1)) and "up" or (((q.r == 0) and (q.kind == "store")) and "down" or "main"))
+_t87 = (LT(q.r, (-1)) and "up" or (((q.r == 0) and (q.kind == "store")) and "down" or "main"))
 end
-key = _t83
+key = _t87
 end
 l = N[key]
 if (used[key] == nil) then
 used[key] = I0((R() * LEN(l)))
 end
 do
-local _t84 = used[key]
-used[key] = _t84 + 1
-v = l[MOD(_t84, LEN(l))]
+local _t88 = used[key]
+used[key] = _t88 + 1
+v = l[MOD(_t88, LEN(l))]
 end
 q.name = v[0]
 q.look = v[1]
 do
-local _t85
+local _t89
 if T(v[2]) then
-_t85 = split(v[2], ",")
+_t89 = split(v[2], ",")
 else
-_t85 = nil
+_t89 = nil
 end
-q.goods = _t85
+q.goods = _t89
 end
 q.art = OR(v[3], 0)
 do
-local _t86
+local _t90
 if T(v[4]) then
-_t86 = split(v[4], "|")
+_t90 = split(v[4], "|")
 else
-_t86 = nil
+_t90 = nil
 end
-q.sign = _t86
+q.sign = _t90
 end
 if (q.kind == "secret") then
 local ks
@@ -1785,19 +1849,19 @@ _M.P0.placeRule = function(self)
 _M.place1(self)
 if (self.rule.id == "guard") then
 do
-local _t87, _t88 = ITER(self:spread(self.rule.n, function(a)
+local _t91, _t92 = ITER(self:spread(self.rule.n, function(a)
 return ((a.kind == "fight") or (a.kind == "elite"))
 end)), 0
-while _t88 < _t87.n do
+while _t92 < _t91.n do
 local q
-q = _t87[_t88]
-_t88 = _t88 + 1
+q = _t91[_t92]
+_t92 = _t92 + 1
 do
 self:into(q, function()
-local _t90 = self.props
-local _t89 = self.pid
-self.pid = _t89 + 1
-return push(_t90, OBJ({id = _t89, k = "class", x = self:freeX(150, (self.len - 150)), y = 0, w = 64, h = 104, used = 0, hp = self.rule.hp, max = self.rule.hp, st = 0}, _K[83]))
+local _t94 = self.props
+local _t93 = self.pid
+self.pid = _t93 + 1
+return push(_t94, OBJ({id = _t93, k = "class", x = self:freeX(150, (self.len - 150)), y = 0, w = 64, h = 104, used = 0, hp = self.rule.hp, max = self.rule.hp, st = 0}, _K[81]))
 end)
 end
 end
@@ -1826,11 +1890,11 @@ end
 s.cd = (r.every * (0.85 + (self.R() * 0.3)))
 l = ARR({[0] = self.pl.x}, 1)
 near = filter(self.foes, function(e)
-local _t91 = ((not T(e.dead)) and e.aware)
-if T(_t91) then
-_t91 = (not LT(0, e.hang))
+local _t95 = ((not T(e.dead)) and e.aware)
+if T(_t95) then
+_t95 = (not LT(0, e.hang))
 end
-return _t91
+return _t95
 end)
 if TN(LEN(near)) then
 push(l, near[I0((self.R() * LEN(near)))].x)
@@ -1842,16 +1906,16 @@ push(l, (self.pl.x + ((self.R() - 0.5) * 420)))
 end
 end
 forEach(l, function(x, i)
-local _t95 = self.haz
-local _t94 = I0((self.R() * 3))
-local _t93 = x
-local _t92
+local _t99 = self.haz
+local _t98 = I0((self.R() * 3))
+local _t97 = x
+local _t96
 if T(self.gate) then
-_t92 = (self.arena + 20)
+_t96 = (self.arena + 20)
 else
-_t92 = 20
+_t96 = 20
 end
-return push(_t95, OBJ({k = "pot", v = _t94, x = _M.clamp(_t93, _t92, (self.len - 20)), t = (r.warn + (i * 0.22)), t0 = (r.warn + (i * 0.22)), r = r.r}, _K[84]))
+return push(_t99, OBJ({k = "pot", v = _t98, x = _M.clamp(_t97, _t96, (self.len - 20)), t = (r.warn + (i * 0.22)), t0 = (r.warn + (i * 0.22)), r = r.r}, _K[82]))
 end)
 self.log.rule = self.log.rule + 1
 self:emit("potWarn")
@@ -1886,7 +1950,7 @@ while true do
 if not LT(i, 2) then break end
 do
 local e
-e = self:spawn((LT(self.R(), 0.6) and "runner" or "walker"), _M.clamp((q.x - (s * (260 + (i * 46)))), 30, (self.len - 34)), 0, OBJ({aware = true}, _K[85]))
+e = self:spawn((LT(self.R(), 0.6) and "runner" or "walker"), _M.clamp((q.x - (s * (260 + (i * 46)))), 30, (self.len - 34)), 0, OBJ({aware = true}, _K[83]))
 e.rm = 1
 e.toDoor = 1
 e.rush = (self.t + 6)
@@ -1897,7 +1961,7 @@ end
 end
 end
 if (q.st == 1) then
-self.ruleUi = OBJ({text = ("교실 문 " .. S(q.hp) .. "/" .. S(q.max)), n = 0, warn = (LE(q.hp, (q.max * 0.4)) and 1 or 0)}, _K[51])
+self.ruleUi = OBJ({text = ("교실 문 " .. S(q.hp) .. "/" .. S(q.max)), n = 0, warn = (LE(q.hp, (q.max * 0.4)) and 1 or 0)}, _K[49])
 if (not T(self.room.hot)) then
 q.st = 2
 self.log.rule = self.log.rule + 1
@@ -1934,34 +1998,34 @@ end
 h["end"] = 1
 r = self.rule
 p = self.pl
-self:emit("potFall", OBJ({x = h.x, y = 0, v = h.v}, _K[86]))
+self:emit("potFall", OBJ({x = h.x, y = 0, v = h.v}, _K[84]))
 if (LT(Mabs((p.x - h.x)), h.r) and (not LT(p.y, (-150)))) then
-self:hurt((self.st.hp * r.pl), h.x, "cart", OBJ({min = 1}, _K[87]))
+self:hurt((self.st.hp * r.pl), h.x, "cart", OBJ({min = 1}, _K[85]))
 end
 do
-local _t96, _t97 = ITER(self.foes), 0
-while _t97 < _t96.n do
+local _t100, _t101 = ITER(self.foes), 0
+while _t101 < _t100.n do
 local e
-e = _t96[_t97]
-_t97 = _t97 + 1
+e = _t100[_t101]
+_t101 = _t101 + 1
 do
 if ((((not T(e.dead)) and (not LT(0, e.charm))) and (not LT(0, e.hang))) and LT(Mabs((e.x - h.x)), (h.r + (e.w * 0.3)))) then
 do
-local _t101 = e
-local _t100 = e.max
-local _t99
+local _t105 = e
+local _t104 = e.max
+local _t103
 if T(e.boss) then
-_t99 = r.bossPct
+_t103 = r.bossPct
 else
-local _t98
+local _t102
 if T(e.elite) then
-_t98 = r.elite
+_t102 = r.elite
 else
-_t98 = r.foe
+_t102 = r.foe
 end
-_t99 = _t98
+_t103 = _t102
 end
-self:rawHit(_t101, (_t100 * _t99))
+self:rawHit(_t105, (_t104 * _t103))
 end
 if (not T(e.dead)) then
 e.stagger = Mmax(e.stagger, (T(e.boss) and 0.5 or 1.1))
@@ -1986,20 +2050,20 @@ q = find(self.props, function(a)
 return ((a.k == "class") and (a.st == 1))
 end)
 if (((T(q) and T(e.aware)) and (Mabs((e.x - self.pl.x)) > 80)) and (not T(self.decoy))) then
-self.decoy = OBJ({x = q.x, y = 0, t = 9}, _K[88])
+self.decoy = OBJ({x = q.x, y = 0, t = 9}, _K[86])
 _M.foe1(self, e, dt)
 self.decoy = nil
 if ((LT(0, e.hitT) and (not T(e.gnaw))) and (Mabs((e.x - q.x)) < 62)) then
 e.gnaw = 1
 q.hp = q.hp - 1
 q.wob = 0.25
-self:emit("classHit", OBJ({x = q.x, y = (-60), n = q.hp}, _K[89]))
+self:emit("classHit", OBJ({x = q.x, y = (-60), n = q.hp}, _K[87]))
 if LE(q.hp, 0) then
 q.st = 3
 q.used = 1
 self:emit("classLost", OBJ({x = q.x, y = (-60)}, _K[31]))
-self:spawn("runner", q.x, 0, OBJ({aware = true}, _K[85])).rm = 1
-self:spawn("runner", (q.x + 20), 0, OBJ({aware = true}, _K[85])).rm = 1
+self:spawn("runner", q.x, 0, OBJ({aware = true}, _K[83])).rm = 1
+self:spawn("runner", (q.x + 20), 0, OBJ({aware = true}, _K[83])).rm = 1
 end
 end
 if (not LT(0, e.hitT)) then
@@ -2028,11 +2092,11 @@ e.call = C.every
 self:emit("called", OBJ({x = e.x, y = (e.y - e.h)}, _K[31]))
 self:noise(e.x, C.r)
 do
-local _t102, _t103 = ITER(self.foes), 0
-while _t103 < _t102.n do
+local _t106, _t107 = ITER(self.foes), 0
+while _t107 < _t106.n do
 local f
-f = _t102[_t103]
-_t103 = _t103 + 1
+f = _t106[_t107]
+_t107 = _t107 + 1
 do
 if (((((f ~= e) and (not T(f.dead))) and (not T(f.boss))) and (not LT(0, f.hang))) and LT(Mabs((f.x - e.x)), C.r)) then
 f.rush = (self.t + C.rush)
@@ -2052,7 +2116,7 @@ if (((LE(e.call, 0) and (e.st == "chase")) and T(self:onView(e.x))) and some(sel
 return (((f ~= e) and (not T(f.dead))) and (not T(f.boss)))
 end)) then
 e.calling = C.wind
-self:emit("callWind", OBJ({x = e.x, y = (e.y - e.h), id = e.id}, _K[46]))
+self:emit("callWind", OBJ({x = e.x, y = (e.y - e.h), id = e.id}, _K[44]))
 do return end
 end
 if ((LT(Mabs(dx), C.away) and (e.st == "chase")) and some(self.foes, function(f)
@@ -2060,13 +2124,13 @@ return (((f ~= e) and (not T(f.dead))) and (not T(f.boss)))
 end)) then
 local wall
 do
-local _t104
+local _t108
 if (dx > 0) then
-_t104 = LT(e.x, 60)
+_t108 = LT(e.x, 60)
 else
-_t104 = LT((self.len - 70), e.x)
+_t108 = LT((self.len - 70), e.x)
 end
-wall = _t104
+wall = _t108
 end
 if (not T(wall)) then
 _M.foe1(self, e, dt)
@@ -2091,7 +2155,7 @@ was = e.dead
 _M.kill1(self, e, o)
 if ((((e.type == "carrier") and T(e.dead)) and (not T(was))) and (not T(e.solo))) then
 local n
-n = self:spawn("runner", (e.x - (e.dir * 6)), (Mmin(0, e.y) - 46), OBJ({aware = true}, _K[85]))
+n = self:spawn("runner", (e.x - (e.dir * 6)), (Mmin(0, e.y) - 46), OBJ({aware = true}, _K[83]))
 n.vy = (-330)
 n.vx = ((-e.dir) * 130)
 n.ground = false
@@ -2112,7 +2176,7 @@ e.fx = e.x
 end
 if ((Mabs((e.x - e.fx)) > 62) and T(e.ground)) then
 e.fx = e.x
-push(self.clouds, OBJ({x = e.x, y = 0, r = 26, t = ((e.phase == 2) and 3.6 or 2.6), dmg = (self:bite(e) * 0.22), own = 0, fire = 1, color = "#ff8a3c", tick = 0.6, src = e.type}, _K[90]))
+push(self.clouds, OBJ({x = e.x, y = 0, r = 26, t = ((e.phase == 2) and 3.6 or 2.6), dmg = (self:bite(e) * 0.22), own = 0, fire = 1, color = "#ff8a3c", tick = 0.6, src = e.type}, _K[88]))
 end
 do
 return 0
@@ -2135,7 +2199,7 @@ j = 0
 while true do
 if not LT(j, n) then break end
 do
-push(self.haz, OBJ({k = "scan", tk = "mop", x = (e.x + (e.dir * 24)), d = e.dir, v = k.v, lo = true, wait = (j * 0.6), dmg = (self:bite(e) * k.dmg), by = e}, _K[91]))
+push(self.haz, OBJ({k = "scan", tk = "mop", x = (e.x + (e.dir * 24)), d = e.dir, v = k.v, lo = true, wait = (j * 0.6), dmg = (self:bite(e) * k.dmg), by = e}, _K[89]))
 end
 j = j + 1
 end
@@ -2171,15 +2235,15 @@ while true do
 if not LT(i, n) then break end
 do
 do
-local _t106 = LT(i, (n / 2))
-local _t105
+local _t110 = LT(i, (n / 2))
+local _t109
 if T(b) then
-_t105 = (not l0)
+_t109 = (not l0)
 else
-_t105 = l0
+_t109 = l0
 end
-if (_t106 == _t105) then
-push(self.haz, OBJ({k = "beam", x = (self.arena + (w_ * (i + 0.5))), w = w_, wait = (b * k.step), t = k.warn, t0 = k.warn, dmg = (self:bite(e) * k.dmg), by = e, n = b}, _K[92]))
+if (_t110 == _t109) then
+push(self.haz, OBJ({k = "beam", x = (self.arena + (w_ * (i + 0.5))), w = w_, wait = (b * k.step), t = k.warn, t0 = k.warn, dmg = (self:bite(e) * k.dmg), by = e, n = b}, _K[90]))
 end
 end
 end
@@ -2219,11 +2283,11 @@ while true do
 if not LE(i, k.n) then break end
 do
 do
-local _t107, _t108 = ITER(ARR({[0] = (-1), (1)}, 2)), 0
-while _t108 < _t107.n do
+local _t111, _t112 = ITER(ARR({[0] = (-1), (1)}, 2)), 0
+while _t112 < _t111.n do
 local s
-s = _t107[_t108]
-_t108 = _t108 + 1
+s = _t111[_t112]
+_t112 = _t112 + 1
 do
 local x
 x = (e.x + ((s * i) * k.gap))
@@ -2231,9 +2295,9 @@ push(l, ARR({[0] = x, ((k.warn + (i * k.step)))}, 2))
 if (LT((self.arena + 6), x) and LT(x, (self.len - 8))) then
 push(self.later, OBJ({t = ((k.warn + (i * k.step)) + 0.02), f = function()
 if T(self.gate) then
-push(self.clouds, OBJ({x = x, y = 0, r = 30, t = k.burn, dmg = (self:bite(e) * 0.22), own = 0, fire = 1, color = "#ff8a3c", tick = 0.6, src = e.type}, _K[90]))
+push(self.clouds, OBJ({x = x, y = 0, r = 30, t = k.burn, dmg = (self:bite(e) * 0.22), own = 0, fire = 1, color = "#ff8a3c", tick = 0.6, src = e.type}, _K[88]))
 end
-end}, _K[93]))
+end}, _K[91]))
 end
 end
 end
@@ -2253,12 +2317,12 @@ while true do
 if not LT(i, k.n) then break end
 do
 local n
-n = self:spawn("walker", _M.clamp((e.x + ((i - 1) * 150)), (self.arena + 40), (self.len - 40)), 0, OBJ({aware = true}, _K[85]))
+n = self:spawn("walker", _M.clamp((e.x + ((i - 1) * 150)), (self.arena + 40), (self.len - 40)), 0, OBJ({aware = true}, _K[83]))
 n.meal = e
 do
 n.max = Mround((n.max * 0.6))
-local _t109 = n.max
-n.hp = _t109
+local _t113 = n.max
+n.hp = _t113
 end
 end
 i = i + 1
@@ -2269,11 +2333,11 @@ push(self.later, OBJ({t = k.t, f = function()
 local c
 c = 0
 do
-local _t110, _t111 = ITER(self.foes), 0
-while _t111 < _t110.n do
+local _t114, _t115 = ITER(self.foes), 0
+while _t115 < _t114.n do
 local f
-f = _t110[_t111]
-_t111 = _t111 + 1
+f = _t114[_t115]
+_t115 = _t115 + 1
 do
 if ((f.meal == e) and (not T(f.dead))) then
 f.meal = nil
@@ -2285,12 +2349,539 @@ end
 end
 if (T(c) and (not T(e.dead))) then
 e.hp = Mmin(e.max, (e.hp + ((e.max * k.heal) * c)))
-self:emit("fedBoss", OBJ({x = e.x, y = (e.y - e.h), n = c}, _K[89]))
+self:emit("fedBoss", OBJ({x = e.x, y = (e.y - e.h), n = c}, _K[87]))
 end
-end}, _K[93]))
+end}, _K[91]))
 self:sigDone(e, k.rec)
 end
 end
+end
+end
+end
+push(_M.D.ZONES, OBJ({id = "span", p2 = 1, name = "끊긴 다리", lv = 23, chunks = 9, boss = "patient", time = 170, hpK = 2.2, dmgK = 10.6, foes = OBJ({carrier = 2, caller = 2, runner = 4, riot = 3, hanger = 2, bloater = 1}, _K[92]), dens = 1.55, loot = OBJ({parts = 5, meds = 5, scrap = 4, ammo = 5, food = 3}, _K[93]), theme = "span", rule = OBJ({id = "holes", name = "꺼지는 상판", tip = "금이 간 상판은 곧 꺼진다. 적을 그 위에 세워 두자", every = 8, warn = 1.7, open = 3.6, w = 128, pl = 0.15, foe = 1, elite = 0.4, bossPct = 0.02}, _K[94]), part = nil, big = "중계소 열쇠"}, _K[7]))
+_M.D.PALETTE.span = OBJ({c = ARR({[0] = "car", "box", "locker", ("car")}, 4), p = ARR({[0] = "car", "crate", "scaffold", ("scaffold")}, 4)}, _K[11])
+_M.D.ROOMS.span = OBJ({start = ARR({[0] = ARR({[0] = "남쪽 진입로", ("span")}, 2)}, 1), main = ARR({[0] = ARR({[0] = "멈춘 차들", "span", ("scrap,parts")}, 3), ARR({[0] = "검문소", "office", "ammo,meds", ("monitors")}, 4), ARR({[0] = "무너진 난간", "span", ("parts,scrap")}, 3), (ARR({[0] = "주탑 아래", "span", ("ammo,parts")}, 3))}, 4), up = ARR({[0] = ARR({[0] = "주탑 계단", "boiler", "parts,scrap", ("cables")}, 4)}, 1), down = ARR({[0] = ARR({[0] = "점검 통로", "depot", "meds,food", ("drums")}, 4)}, 1), exit = ARR({[0] = ARR({[0] = "북쪽 불빛이 보이는 곳", ("span")}, 2)}, 1), secret = ARR({[0] = ARR({[0] = "재현의 마지막 야영지", ("home")}, 2)}, 1), boss = ARR({[0] = ARR({[0] = "다리 한가운데 중계소", ("span")}, 2)}, 1)}, _K[13])
+_M.D.SHAPES.wreck = OBJ({zone = "span", p = ARR({[0] = ARR({[0] = 30, (-58), 110, (0)}, 4), ARR({[0] = 190, (-58), 110, (0)}, 4), (ARR({[0] = 340, (-110), 120, (2)}, 4))}, 3), c = ARR({[0] = ARR({[0] = 395, (-110), ("locker")}, 3), ARR({[0] = 85, (-58), ("a")}, 3), (ARR({[0] = 250, 0, ("a")}, 3))}, 3)}, _K[14])
+_M.D.WAYTX.span = "이어 놓은 다리의 한가운데. 세 사람이 함께 간다"
+_M.D.BOUNTY.span = "돌아오지 못한 검문병"
+push(_M.D.ORDER_FEE, 12)
+_M.D.GRUBZ.span = OBJ({mre = 5, coffee = 4, choco = 3}, _K[95])
+_M.D.HABIT.span = OBJ({name = "검문 확성기", label = "확성기 켜기", on = "검문이다. 모두 손을 들고 섰다", say = ARR({[0] = "…신분증", "…건너가야 해", ("…뒤로")}, 3)}, _K[17])
+_M.D.NOTES.span = ARR({[0] = "“마흔 명이 건넜고 문을 닫았다. 닫은 사람은 나다.”", "“노래가 다리 가운데서 난다. 처음부터 거기 있었다.”", ("“재현이다. 여기까지 왔으면 켜지 말고 꺼 줘.”")}, 3)
+_M.D.BOSSES.patient = OBJ({name = "첫 번째 환자", title = "아직 안 자요", hp = 400000, dmg = 165, rest = 1, spd = 92, xp = 1200, h = 118, w = 52, moves = ARR({[0] = "swipe", "leap", "charge", "slam", ("sob")}, 5), look = "patient", sig = ARR({[0] = "lullaby", ("recall")}, 2), style = "자장가가 새어 나온다. 낮은 고리는 뛰고, 높은 고리는 바닥에 선다"}, _K[18])
+Object_assign(_M.D.BOSS_MOVES, OBJ({lullaby = OBJ({name = "자장가", say = "재워 줄게요.", wind = 0.9, rec = 1.4, cd = 12, dmg = 0.5, n = 4, step = 0.72, v = 320}, _K[96]), recall = OBJ({name = "남의 기억", say = "전부 기억나요.", wind = 0.8, rec = 1, cd = 13, dmg = 0.6, of = ARR({[0] = "burst", "broadside", "notice", ("pour")}, 4)}, _K[97]), sob = OBJ({own = 1, name = "흐느낌", say = "흑…", wind = 0.65, rec = 0.9, v = 410, dmg = 0.55, min = 60}, _K[66])}, _K[98]))
+_M.D.LORE.patient = _M.D.BOSSES.patient.style
+_M.D.BHAB.patient = ARR({[0] = "취침 종", ("“벌써 잘 시간이에요?”")}, 2)
+_M.D.RELAY = OBJ({hajun = "“여기부터는 제가 받을게요. 배송 주소, 저기 맞죠?”", soyul = "“교대. 지금부터 제 환자예요.”", taesik = "“비키시오. 이런 건 순서대로 무너뜨리는 거요.”"}, _K[99])
+Object_assign(_M.D.STORY.hajun, OBJ({span = "중계소 스위치에 이름표가 붙어 있었다. ‘끄는 사람에게.’ 내 평생 가장 짧은 배송이었다. 한 걸음, 딸깍."}, _K[100]))
+Object_assign(_M.D.STORY.soyul, OBJ({span = "그 아이는 잠들지 못한 첫 번째 사람이었다. 맥을 짚고 시간을 적었다. 노래가 멎자, 비로소 눈을 감았다."}, _K[100]))
+Object_assign(_M.D.STORY.taesik, OBJ({span = "중계소 기둥은 하나였다. 이번에는 폭약을 쓰지 않았다. 스위치 하나를 내리고, 다리는 그대로 두었다."}, _K[100]))
+_M.D.RECORD.span = "“기록 다섯. 이걸 듣는다면 노래는 꺼졌겠지. 남쪽이 우리를 무서워한 만큼 우리도 남쪽을 무서워했다. 다리를 끊은 건 양쪽 다였다. 그러니 놓는 것도 양쪽이 하면 된다. 나는 북쪽 끝에서 불을 켜고 기다린다. 재현.”"
+_M.D.ENDING2 = OBJ({hajun = "100일째 아침, 다리 한가운데에서 두 줄이 만났다. 지우가 먼저 뛰어나가 상자를 내밀었다. “생일 선물이에요. 다 같이 늦은 생일요.”", soyul = "100일째 아침, 백서른한 명이 걸어왔다. 윤서 씨의 아기가 처음으로 강 건너 아이의 손을 잡았다. 나는 숫자를 세다가 그만두었다. 셀 필요가 없었다.", taesik = "100일째 아침, 끊은 자리에 사람들이 섰다. 누가 물었다. “이 다리, 또 끊을 겁니까?” 나는 망치를 강에 던졌다.", all = "재현은 북쪽 끝에서 불을 세 번 켰다. 남쪽도 세 번 켰다. 멸망 100일째, 도시는 하나가 되었다."}, _K[101])
+_M.new2 = _M.E.newProfile
+_M.E.newProfile = function(c)
+local p
+p = _M.new2(c)
+p.done2 = false
+p.rep = OBJ({}, nil)
+p.dday = 0
+do
+return p
+end
+end
+_M.open2 = _M.E.zoneOpen
+_M.E.zoneOpen = function(p, i)
+if (_M.D.ZONES[i].id == "span") then
+do
+return (((not (not T(p.ended))) and LE(5, p.bridge)) and p.zones.school.boss)
+end
+end
+do
+return _M.open2(p, i)
+end
+end
+_M.E.thirdOf = function(p)
+local m
+m = _M.E.mateOf(p)
+do
+local _t116
+if T(m) then
+_t116 = OR(find(_M.E.mateList(p), function(c)
+return ((c ~= m) and (not T(_M.E.mateRest(p, c))))
+end), "")
+else
+_t116 = ""
+end
+return _t116
+end
+end
+_M.lay1 = _M.P0.layout
+_M.P0.layout = function(self)
+local R, rooms, links, add_, link, l, u, d, w_, N, n
+if ((self.z.id ~= "span") or T(self.mini)) then
+_M.lay1(self)
+do return end
+end
+R = self.R
+rooms = ARR({}, 0)
+links = ARR({}, 0)
+add_ = function(c, r, kind)
+local q
+q = OBJ({id = LEN(rooms), c = c, r = r, kind = kind, visited = false, cleared = false, hot = false, t = 0, from = nil, waves = 0}, _K[79])
+push(rooms, q)
+do
+return q
+end
+end
+link = function(a, b, hid)
+return push(links, OBJ({a = a.id, b = b.id, hid = (not (not T(hid)))}, _K[80]))
+end
+l = map(ARR({[0] = "start", "fight", "ambush", "elite", "fight", "exit", ("boss")}, 7), function(k, i)
+return add_(i, 0, k)
+end)
+do
+local i
+i = 1
+while true do
+if not LT(i, LEN(l)) then break end
+do
+link(l[(i - 1)], l[i])
+end
+i = i + 1
+end
+end
+u = add_(2, (-1), "store")
+d = add_(4, 1, "store")
+w_ = add_(3, (-1), "secret")
+link(l[2], u)
+link(l[4], d)
+link(u, w_, true)
+N = _M.D.ROOMS.span
+n = I0((R() * 4))
+do
+local _t117, _t118 = ITER(rooms), 0
+while _t118 < _t117.n do
+local q
+q = _t117[_t118]
+_t118 = _t118 + 1
+do
+local key, v
+do
+local _t119
+if T(N[q.kind]) then
+_t119 = q.kind
+else
+_t119 = (LT(q.r, 0) and "up" or (LT(0, q.r) and "down" or "main"))
+end
+key = _t119
+end
+do
+local _t122
+if (key == "main") then
+local _t121 = N.main
+local _t120 = n
+n = _t120 + 1
+_t122 = _t121[MOD(_t120, 4)]
+else
+_t122 = N[key][0]
+end
+v = _t122
+end
+q.name = v[0]
+q.look = v[1]
+do
+local _t123
+if T(v[2]) then
+_t123 = split(v[2], ",")
+else
+_t123 = nil
+end
+q.goods = _t123
+end
+q.art = OR(v[3], 0)
+q.sign = nil
+if (q.kind == "secret") then
+q.sec = "trace"
+q.art = _M.D.SECRETS.trace.art
+end
+end
+end
+end
+self.rooms = rooms
+self.links = links
+end
+_M.rule2 = _M.P0.stepRule
+_M.P0.stepRule = function(self, dt)
+local r, s, near, x
+r = self.rule
+s = self.rs
+if (r.id ~= "holes") then
+_M.rule2(self, dt)
+do return end
+end
+self.ruleUi = nil
+if (s.cd == nil) then
+s.cd = (r.every * 0.7)
+end
+s.cd = (s.cd - dt)
+if LT(0, s.cd) then
+do return end
+end
+s.cd = (r.every * (0.85 + (self.R() * 0.3)))
+near = filter(self.foes, function(e)
+local _t124 = ((not T(e.dead)) and e.aware)
+if T(_t124) then
+_t124 = (not LT(0, e.hang))
+end
+return _t124
+end)
+do
+local _t125
+if (TN(LEN(near)) and LT(self.R(), 0.45)) then
+_t125 = near[I0((self.R() * LEN(near)))].x
+else
+_t125 = (self.pl.x + (self.pl.dir * 30))
+end
+x = _t125
+end
+do
+local _t128 = self.haz
+local _t127 = x
+local _t126
+if T(self.gate) then
+_t126 = self.arena
+else
+_t126 = 0
+end
+push(_t128, OBJ({k = "hole", x = _M.clamp(_t127, (_t126 + 90), (self.len - 90)), w = r.w, t = r.warn, t0 = r.warn, on = 0, hit = NewSet()}, _K[102]))
+end
+self.log.rule = self.log.rule + 1
+self:emit("crackWarn")
+end
+_M.hazM = _M.P0.haz2
+_M.P0.haz2 = function(self, h, dt, sdt)
+local r, p
+if (h.k ~= "hole") then
+do
+return _M.hazM(self, h, dt, sdt)
+end
+end
+r = self.rule
+p = self.pl
+if LT(0, h.t) then
+h.t = (h.t - sdt)
+if LE(h.t, 0) then
+h.on = r.open
+self:emit("holeOpen", OBJ({x = h.x, y = 0, w = h.w}, _K[103]))
+end
+do
+return 1
+end
+end
+h.on = (h.on - sdt)
+if LE(h.on, 0) then
+h["end"] = 1
+do
+return 1
+end
+end
+if ((((LT((-4), p.y) and T(p.ground)) and (Mabs((p.x - h.x)) < ((h.w / 2) - 6))) and (not LT(0.04, p.dodgeT))) and (not T(p.dash))) then
+self:hurt((self.st.hp * r.pl), h.x, "cart", OBJ({min = 1}, _K[85]))
+if (not T(self.over)) then
+local s
+s = (LT(p.x, h.x) and (-1) or 1)
+p.vy = (-560)
+p.ground = false
+p.x = _M.clamp((h.x + (s * ((h.w / 2) + 16))), 16, (self.len - 18))
+p.inv = Mmax(p.inv, 1)
+end
+end
+do
+local _t129, _t130 = ITER(self.foes), 0
+while _t130 < _t129.n do
+local e
+e = _t129[_t130]
+_t130 = _t130 + 1
+do
+if (((((((not T(e.dead)) and (not LT(0, e.charm))) and (not LT(0, e.hang))) and (not T(e.hide))) and LT((-4), e.y)) and (not has(h.hit, e.id))) and (Mabs((e.x - h.x)) < ((h.w / 2) - 4))) then
+add(h.hit, e.id)
+self:emit("fell", OBJ({x = e.x, y = (-30)}, _K[31]))
+do
+local _t134 = e
+local _t133 = e.max
+local _t132
+if T(e.boss) then
+_t132 = r.bossPct
+else
+local _t131
+if T(e.elite) then
+_t131 = r.elite
+else
+_t131 = r.foe
+end
+_t132 = _t131
+end
+self:rawHit(_t134, (_t133 * _t132))
+end
+if (not T(e.dead)) then
+e.vy = (-420)
+e.ground = false
+e.stagger = Mmax(e.stagger, (T(e.boss) and 0.7 or 1.2))
+end
+end
+end
+end
+end
+do
+return 1
+end
+end
+_M.boss3 = _M.P0.stepBoss
+_M.P0.stepBoss = function(self, e, dt)
+if (((e.type == "patient") and T(self.gate)) and (e.st ~= "rage")) then
+local n, k
+n = OR(e.turnN, 0)
+k = (e.hp / e.max)
+if (LT(n, 2) and (k < (T(n) and 0.34 or 0.67))) then
+local b, th
+e.turnN = (n + 1)
+e.atk = nil
+e.ch = false
+e.st = "rage"
+e.t = 1.5
+e.vx = 0
+self.haz = filter(self.haz, function(h)
+return (h.k == "hole")
+end)
+do
+local _t135, _t136 = ITER(self.clouds), 0
+while _t136 < _t135.n do
+local c
+c = _t135[_t136]
+_t136 = _t136 + 1
+do
+if (not T(c.own)) then
+c.t = 0
+end
+end
+end
+end
+b = self.bench
+th = self.third
+if T(b) then
+do
+local _t140 = b
+local _t139 = th
+if T(_t139) then
+_t139 = th.b
+end
+local _t137, _t138 = ITER(ARR({[0] = _t140, (_t139)}, 2)), 0
+while _t138 < _t137.n do
+local q
+q = _t137[_t138]
+_t138 = _t138 + 1
+do
+if (T(q) and (not T(q.dead))) then
+q.r = Mmax(q.r, 0.8)
+q.w = 0
+end
+end
+end
+end
+if (not T(b.dead)) then
+self.tagCd = 0
+self.pl.hold = 0
+self.pl.exe = nil
+self.pl.drag = nil
+self.grab = nil
+if T(self:tag()) then
+self:emit("relay", OBJ({c = self.cp.char}, _K[104]))
+end
+else
+self:heal((self.st.hp * 0.3))
+end
+end
+self.pl.inv = Mmax(self.pl.inv, 1.4)
+self:emit("rage", OBJ({x = e.x, y = (e.y - e.h)}, _K[31]))
+do return end
+end
+end
+_M.boss3(self, e, dt)
+end
+_M.act3 = _M.P0.ownAct
+_M.P0.ownAct = function(self, e, m, dx)
+local k
+k = _M.D.BOSS_MOVES[m]
+if (m == "sob") then
+local n, lo
+n = (1 + OR(e.turnN, 0))
+lo = LT(self.R(), 0.5)
+do
+local j
+j = 0
+while true do
+if not LT(j, Mmin(2, n)) then break end
+do
+push(self.haz, OBJ({k = "scan", tk = "sob", x = (e.x + (e.dir * 24)), d = e.dir, v = k.v, lo = lo, wait = (j * 0.75), dmg = (self:bite(e) * k.dmg), by = e}, _K[89]))
+lo = (not T(lo))
+end
+j = j + 1
+end
+end
+e.t = 0.2
+else
+_M.act3(self, e, m, dx)
+end
+end
+_M.actS2 = _M.P0.actSig
+_M.P0.actSig = function(self, e)
+local m, k
+m = e.atk
+k = _M.D.BOSS_MOVES[m]
+if (m == "recall") then
+local l, q, n
+l = filter(k.of, function(q)
+return (q ~= e.lastR)
+end)
+q = l[I0((self.R() * LEN(l)))]
+e.lastR = q
+n = _M.D.BOSS_MOVES[q]
+e.say = OBJ({text = n.say, t = 1.8, name = n.name, show = 1}, _K[105])
+e.atk = q
+_M.actS2(self, e)
+do return end
+end
+_M.actS2(self, e)
+if (m == "lullaby") then
+local a
+a = LT(self.R(), 0.5)
+do
+local i
+i = 0
+while true do
+if not LT(i, (k.n + OR(e.turnN, 0))) then break end
+do
+if (T(i) and LT(self.R(), 0.65)) then
+a = (not T(a))
+end
+push(self.haz, OBJ({k = "ring", x = e.x, r = 24, wait = (0.3 + (i * k.step)), v = k.v, lo = a, dmg = (self:bite(e) * k.dmg), by = e}, _K[106]))
+end
+i = i + 1
+end
+end
+self:emit("voice", OBJ({x = e.x, y = (e.y - e.h), lo = true}, _K[107]))
+self:sigDone(e, (k.rec + (((k.n + OR(e.turnN, 0)) * k.step) * 0.7)))
+end
+end
+_M.D.REP = OBJ({hp = 142000, dmg = 96, up = 0.12, upD = 0.05, hpK = 2.1, dmgK = 9.2, part = OBJ({skipper = 0.52, navigator = 0.42, patient = 1.9}, _K[108])}, _K[109])
+_M.E.repOf = function(p, i)
+return OR(p.rep[_M.D.ZONES[i].id], 0)
+end
+_M.E.reZone = function(p, i)
+local z, T_, n, q, b, k
+z = Object_assign(OBJ({}, nil), _M.D.ZONES[i])
+T_ = _M.E.tough(p, 1)
+n = _M.E.repOf(p, i)
+q = _M.D.REP
+b = _M.D.BOSSES[z.boss]
+k = (1 + (q.up * n))
+z.lv = Mmax(z.lv, p.lv)
+z.hpK = (q.hpK * T_[0])
+z.dmgK = ((q.dmgK * T_[1]) * (1 + (q.upD * n)))
+z.dens = Mmax(z.dens, 1.45)
+z.chunks = Mmin(8, z.chunks)
+z.time = Mmax(120, z.time)
+z.bhp = ((((q.hp * k) * T_[0]) * OR(q.part[z.boss], 1)) / b.hp)
+z.bdmg = (((q.dmg * (1 + (q.upD * n))) * T_[1]) / b.dmg)
+z.bxp = (700 / b.xp)
+do
+return z
+end
+end
+_M.E.daily = function(p)
+local R, l, m, i, a
+R = _M.E.rng(((p.day * 3331) + 17))
+l = filter(map(_M.D.ZONES, function(_, i)
+return i
+end), function(i)
+return (_M.D.ZONES[i].id ~= "span")
+end)
+m = ARR({[0] = "angry", "thin", ("empty")}, 3)
+i = l[I0((R() * LEN(l)))]
+a = splice(m, I0((R() * 3)), 1)[0]
+do
+return OBJ({i = i, mods = ARR({[0] = a, (m[I0((R() * 2))])}, 2), done = (p.dday == p.day)}, _K[110])
+end
+end
+_M.spawn2 = _M.P0.spawn
+_M.P0.spawn = function(self, type_, x, y, o)
+local e
+e = _M.spawn2(self, type_, x, y, o)
+if (((type_ == "skipper") and T(e.pair)) and T(self.deep)) then
+do
+local _t141, _t142 = ITER(ARR({[0] = e, (e.pair)}, 2)), 0
+while _t142 < _t141.n do
+local q
+q = _t141[_t142]
+_t142 = _t142 + 1
+do
+do
+q.max = Mround((q.max * 0.52))
+local _t143 = q.max
+q.hp = _t143
+end
+end
+end
+end
+end
+do
+return e
+end
+end
+_M.fin1 = _M.P0.finish
+_M.P0.finish = function(self, how)
+local d0, r, p, id, win, n
+if T(self.over) then
+do return end
+end
+d0 = self.p.day
+_M.fin1(self, how)
+r = self.over
+p = self.p
+if (((((T(r) and (not T(self.re))) and (not T(self.deep))) and T(self.firstBoss)) and T(self.z.p2)) and (self.z.id ~= "span")) then
+p.mats.scrap = (p.mats.scrap + 7)
+p.mats.parts = (p.mats.parts + 5)
+p.mats.cloth = (p.mats.cloth + 4)
+r.gift = 1
+end
+if ((not T(r)) or (not T(self.re))) then
+do return end
+end
+id = self.z.id
+win = ((how == "extract") and (not (not (T(self.boss) and T(self.boss.dead)))))
+n = OR(p.rep[id], 0)
+r.re = OBJ({win = win, n = n, daily = self.daily, got = nil, up = win}, _K[111])
+if T(win) then
+local leg, g
+p.rep[id] = (n + 1)
+leg = LT(self.R(), ((T(self.daily) and 0.4 or 0.1) + (0.04 * n)))
+g = _M.E.makeGear(p, self.R, _M.E.rollSlot(self.R), nil, (leg and 4 or 3), ((p.lv + 1) + Mmin(5, n)))
+push(p.gear, g)
+_M.E.dexGear(p, g)
+r.re.got = g
+p.rerolls = (p.rerolls + (T(self.daily) and 3 or 1))
+if T(self.daily) then
+do
+local _t144
+if LT(d0, p.day) then
+_t144 = p.day
+else
+_t144 = d0
+end
+p.dday = _t144
+end
+p.dday = d0
+p.tp = (p.tp + 1)
 end
 end
 end
