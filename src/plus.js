@@ -7,8 +7,8 @@
     dex(c, k, n) { if (E.dexAdd(this.p, c, k, n)) { this.stars = {}; this.emit('dex', { c, k }); } },
     star(c, k) { const q = c + k; return this.stars[q] === undefined ? (this.stars[q] = E.dexStar(this.p, c, k)) : this.stars[q]; },
     shield(v) { const p = this.pl, n = this.st.hp * v; if (p.ward < n) { p.ward = n; this.emit('ward', { x: p.x, y: p.y }); } },
-    train(c, n) { const l = E.addMs(this.p, c, n); if (l) { this.st = this.calc(); this.emit('mastery', { c, l, perk: D.CLASS[c].perks.find((q) => q.lv === l) || null }); } },
-    useSk(id, n) { const l = E.addSk(this.p, id, n); if (l) { this.stars = {}; this.emit('sklv', { id, l, tier: D.SKLV.tiers.indexOf(l) }); } },
+    train(c, n) { const l = E.addMs(this.cp, c, n); if (l) { this.st = this.calc(); this.emit('mastery', { c, l, perk: D.CLASS[c].perks.find((q) => q.lv === l) || null }); } },
+    useSk(id, n) { const l = E.addSk(this.cp, id, n); if (l) { this.stars = {}; this.emit('sklv', { id, l, tier: D.SKLV.tiers.indexOf(l) }); } },
     aims(r, all) { const p = this.pl; return this.foes.filter((e) => this.canAim(e) && (all || e.st !== 'lurk') && Math.abs(e.x - p.x) < r && Math.abs(e.y - p.y) < 190).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x)); },
 
     // ───── 때릴 때
@@ -33,7 +33,7 @@
     ricochet(e, s) { if (!this.T.gn3 || s.ric) return; s.ric = 1; const f = this.foes.filter((q) => q !== e && this.canAim(q) && Math.hypot(q.x - e.x, q.y - e.y) < 260).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x))[0]; if (!f) return; this.emit('cog', { x: e.x, y: e.y - e.h * 0.5, x2: f.x, y2: f.y - f.h * 0.5, ric: 1 }); this.hitFoe(f, s.dmg * 0.6, { src: 'echo', poise: 4 }); },
     onKill(e, o) {
       if (e.boss) this.dex('boss', e.type); else if (D.ENEMIES[e.type] && !(e.xp === 0)) this.dex('foe', e.type);
-      const M = D.MASTER, n = e.boss ? M.boss : e.elite ? M.elite : M.kill; this.train(o.src === 'shot' ? 'gun' : o.src === 'melee' ? this.cls : D.CHARS[this.p.char].spec === 'gun' && this.gun ? 'gun' : this.cls, n);
+      const M = D.MASTER, n = e.boss ? M.boss : e.elite ? M.elite : M.kill; this.train(o.src === 'shot' ? 'gun' : o.src === 'melee' ? this.cls : D.CHARS[this.cp.char].spec === 'gun' && this.gun ? 'gun' : this.cls, n);
       if (this.minor === 'spook' && this.R() < 0.4) for (let j = 0; j < 2; j++) this.wisp(e.x, e.y - 40, this.wdmg(1) * 0.7);
       if (this.T.el3 && e.burn > 0) for (const f of this.foes.filter((q) => this.canAim(q) && !(q.burn > 0) && Math.hypot(q.x - e.x, q.y - e.y) < 230).slice(0, 2)) { this.ignite(f, e.burnD / 0.28); this.emit('zap', { x: e.x, y: e.y - 30, x2: f.x, y2: f.y - 30, fire: 1 }); }
     },
@@ -47,7 +47,7 @@
       if (tw.id === 'smite') this.beams.push({ x: e.x, y: this.floorAt(e.x, e.y - 2), t: 0.18, r: 40, dmg: this.wdmg(1) * tw.m, src: 'echo' });
       if (tw.id === 'hex' && !e.dead) { e.hex = this.t + tw.t; this.emit('hexed', { x: e.x, y: e.y - e.h }); }
       if (tw.id === 'heave' && !e.dead && !e.boss) { e.vy = -560; e.ground = false; e.launch = 1; e.stagger = Math.max(e.stagger, 0.6); e.fly = this.t + 0.9; e.bowled = []; }
-      if (!one) return; if (D.CHARS[this.p.char].spec === 'gun' && this.gun) this.p.mats.ammo++;
+      if (!one) return; if (D.CHARS[this.cp.char].spec === 'gun' && this.gun) this.p.mats.ammo++;
       if (this.cls === 'blunt' && this.ml.blunt >= 6) { this.emit('ring', { x: e.x, y: e.y - e.h * 0.4, r: 100 }); for (const f of this.foes) if (f !== e && this.canAim(f) && Math.hypot(f.x - e.x, f.y - e.y) < 105 + f.w / 2) this.hitFoe(f, W * 0.55, { src: 'echo', kx: sign(f.x - e.x) * 120, poise: 14 }); }
       const M = this.mv; if (M.trick) { const r = this.R(); if (r < 0.3) { this.ignite(e, W * 2); this.emit('trick', { x: e.x, y: e.y - e.h, k: '불' }); } else if (r < 0.6) { this.zap(e, W * 0.9, 3); this.emit('trick', { x: e.x, y: e.y - e.h, k: '번개' }); } else if (r < 0.9) { if (!e.boss) e.stagger = Math.max(e.stagger, 1.1); else e.poise += 35; this.emit('trick', { x: e.x, y: e.y - e.h, k: '기절' }); } else { this.addMat('scrap', 2); this.emit('trick', { x: e.x, y: e.y - e.h, k: '고철 뚝딱' }); } }
     },

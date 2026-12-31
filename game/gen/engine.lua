@@ -946,8 +946,10 @@ end
 _M.E.deepZones = function(p, n)
 local R, a, o
 R = _M.E.rng((((n * 977) + (p.stats.runs * 31)) + 7))
-a = map(_M.D.ZONES, function(_, i)
+a = filter(map(_M.D.ZONES, function(_, i)
 return i
+end), function(i)
+return LE(i, _M.D.TOWER)
 end)
 o = ARR({}, 0)
 while true do
@@ -2564,7 +2566,7 @@ end
 end
 end
 do
-return Mmin((LEN(_M.D.ZONES) - 1), n)
+return Mmin(_M.D.TOWER, n)
 end
 end
 _M.E.zone = function(p, i)
@@ -2581,7 +2583,7 @@ end
 z = z0
 a = _M.D.BOSSES[z.boss]
 b = _M.D.BOSSES[q.boss]
-last = ((i == (LEN(_M.D.ZONES) - 1)) and 1.2 or 1)
+last = ((i == _M.D.TOWER) and 1.2 or 1)
 do
 return Object_assign(OBJ({}, nil), z, OBJ({lv = q.lv, hpK = (q.hpK * T_[0]), dmgK = (q.dmgK * T_[1]), dens = q.dens, bhp = (((b.hp / a.hp) * last) * T_[0]), bdmg = (((b.dmg / a.dmg) * Msqrt(last)) * T_[1]), bxp = (b.xp / a.xp)}, _K[38]))
 end
@@ -2908,35 +2910,42 @@ p.fed = true
 else
 p.fed = false
 end
-self.p = p
+do
+self.cp = p
+local _t209 = self.cp
+self.p = _t209
+end
+self.mate = OR(opt.mate, nil)
+self.bench = nil
+self.downs = ARR({}, 0)
 self.zi = zoneIdx
 self.mini = OR(opt.mini, "")
 self.wx = _M.E.wx(p, p.day)
 self.pal = _M.E.palOf(p)
 do
-local _t210
+local _t211
 if T(self.mini) then
-_t210 = _M.E.miniZone(p, self.mini)
+_t211 = _M.E.miniZone(p, self.mini)
 else
-local _t209
+local _t210
 if T(opt.deep) then
-_t209 = _M.D.ZONES[zoneIdx]
+_t210 = _M.D.ZONES[zoneIdx]
 else
-_t209 = _M.E.zone(p, zoneIdx)
+_t210 = _M.E.zone(p, zoneIdx)
 end
-_t210 = _t209
+_t211 = _t210
 end
-self.z = _t210
+self.z = _t211
 end
 self.deep = OR(opt.deep, 0)
 self.dm = OBJ({}, nil)
 if T(self.deep) then
 do
-local _t211, _t212 = ITER(_M.E.deepMods(self.deep)), 0
-while _t212 < _t211.n do
+local _t212, _t213 = ITER(_M.E.deepMods(self.deep)), 0
+while _t213 < _t212.n do
 local k
-k = _t211[_t212]
-_t212 = _t212 + 1
+k = _t212[_t213]
+_t213 = _t213 + 1
 do
 self.dm[k] = 1
 end
@@ -2966,13 +2975,13 @@ self.stop = 0
 self.slow = 0
 visits = (T(self.mini) and 0 or p.zones[self.z.id].visits)
 do
-local _t213
+local _t214
 if T(self.deep) then
-_t213 = (_M.D.DEEP.lv + (_M.D.DEEP.lvUp * self.deep))
+_t214 = (_M.D.DEEP.lv + (_M.D.DEEP.lvUp * self.deep))
 else
-_t213 = (self.z.lv + Mmin(6, (visits * 0.5)))
+_t214 = (self.z.lv + Mmin(6, (visits * 0.5)))
 end
-self.elv = _t213
+self.elv = _t214
 end
 if T(self.deep) then
 self.time = (T(self.dm.long) and 0.01 or _M.D.DEEP.time)
@@ -3110,13 +3119,13 @@ end
 end
 end
 do
-local _t214
+local _t215
 if ((not T(self.first)) and LT(R(), 0.6)) then
-_t214 = u0
+_t215 = u0
 else
-_t214 = (-1)
+_t215 = (-1)
 end
-cut = _t214
+cut = _t215
 end
 do
 local c
@@ -3163,9 +3172,9 @@ do
 local j
 j = I0((R() * (i + 1)))
 do
-local _t215 = ARR({[0] = l[j], (l[i])}, 2)
-l[i] = _t215[0]
-l[j] = _t215[1]
+local _t216 = ARR({[0] = l[j], (l[i])}, 2)
+l[i] = _t216[0]
+l[j] = _t216[1]
 end
 end
 i = i - 1
@@ -3189,14 +3198,14 @@ end))
 deck = (T(self.first) and ARR({[0] = "store", ("ambush")}, 2) or ARR({[0] = "store", (((LT(0, zi) or T(self.deep)) or LT(2, self.p.stats.runs)) and "elite" or "ambush"), "ambush", "fight", ("store")}, 5))
 forEach(side, function(q, i)
 q.kind = OR(deck[i], "fight")
-local _t216 = q.kind
-return _t216
+local _t217 = q.kind
+return _t217
 end)
 d2 = ARR({[0] = "ambush", "fight", "fight", ("store")}, 4)
 forEach(main, function(q, i)
 q.kind = OR(d2[i], "fight")
-local _t217 = q.kind
-return _t217
+local _t218 = q.kind
+return _t218
 end)
 do
 local k
@@ -3207,27 +3216,27 @@ do
 local c, q, cc, rr
 c = ARR({}, 0)
 do
-local _t218, _t219 = ITER(mid), 0
-while _t219 < _t218.n do
+local _t219, _t220 = ITER(mid), 0
+while _t220 < _t219.n do
 local q
-q = _t218[_t219]
-_t219 = _t219 + 1
+q = _t219[_t220]
+_t220 = _t220 + 1
 do
 if (not some(links, function(l)
-local _t220 = l.hid
-if T(_t220) then
-_t220 = ((l.a == q.id) or (l.b == q.id))
+local _t221 = l.hid
+if T(_t221) then
+_t221 = ((l.a == q.id) or (l.b == q.id))
 end
-return _t220
+return _t221
 end)) then
 do
-local _t221, _t222 = ITER(ARR({[0] = ARR({[0] = 1, (0)}, 2), ARR({[0] = (-1), (0)}, 2), ARR({[0] = 0, (1)}, 2), (ARR({[0] = 0, ((-1))}, 2))}, 4)), 0
-while _t222 < _t221.n do
+local _t222, _t223 = ITER(ARR({[0] = ARR({[0] = 1, (0)}, 2), ARR({[0] = (-1), (0)}, 2), ARR({[0] = 0, (1)}, 2), (ARR({[0] = 0, ((-1))}, 2))}, 4)), 0
+while _t223 < _t222.n do
 local dc, dr
-local _t223 = _t221[_t222]
-dc = _t223[0]
-dr = _t223[1]
-_t222 = _t222 + 1
+local _t224 = _t222[_t223]
+dc = _t224[0]
+dr = _t224[1]
+_t223 = _t223 + 1
 do
 if (((LT(0, (q.c + dc)) and LE((q.c + dc), (M + 1))) and (Mabs((q.r + dr)) < 3)) and (not T(at((q.c + dc), (q.r + dr))))) then
 push(c, ARR({[0] = q, (q.c + dc), ((q.r + dr))}, 3))
@@ -3243,10 +3252,10 @@ if (not TN(LEN(c))) then
 do break end
 end
 do
-local _t224 = c[I0((R() * LEN(c)))]
-q = _t224[0]
-cc = _t224[1]
-rr = _t224[2]
+local _t225 = c[I0((R() * LEN(c)))]
+q = _t225[0]
+cc = _t225[1]
+rr = _t225[2]
 end
 link(q, add_(cc, rr, "secret"), true)
 end
@@ -3257,59 +3266,59 @@ end
 N = _M.D.ROOMS[self.z.id]
 used = OBJ({}, nil)
 do
-local _t225, _t226 = ITER(rooms), 0
-while _t226 < _t225.n do
+local _t226, _t227 = ITER(rooms), 0
+while _t227 < _t226.n do
 local q
-q = _t225[_t226]
-_t226 = _t226 + 1
+q = _t226[_t227]
+_t227 = _t227 + 1
 do
 local key, l, v
 do
-local _t227
+local _t228
 if T(N[q.kind]) then
-_t227 = q.kind
+_t228 = q.kind
 else
-_t227 = (LT(q.r, 0) and "up" or (LT(0, q.r) and "down" or "main"))
+_t228 = (LT(q.r, 0) and "up" or (LT(0, q.r) and "down" or "main"))
 end
-key = _t227
+key = _t228
 end
 l = N[key]
 if (used[key] == nil) then
 used[key] = I0((R() * LEN(l)))
 end
 do
-local _t228 = used[key]
-used[key] = _t228 + 1
-v = l[MOD(_t228, LEN(l))]
+local _t229 = used[key]
+used[key] = _t229 + 1
+v = l[MOD(_t229, LEN(l))]
 end
 q.name = v[0]
 q.look = v[1]
 do
-local _t229
-if T(v[2]) then
-_t229 = split(v[2], ",")
-else
-_t229 = nil
-end
-q.goods = _t229
-end
-q.art = OR(v[3], 0)
-do
 local _t230
-if T(v[4]) then
-_t230 = split(v[4], "|")
+if T(v[2]) then
+_t230 = split(v[2], ",")
 else
 _t230 = nil
 end
-q.sign = _t230
+q.goods = _t230
+end
+q.art = OR(v[3], 0)
+do
+local _t231
+if T(v[4]) then
+_t231 = split(v[4], "|")
+else
+_t231 = nil
+end
+q.sign = _t231
 end
 if (q.kind == "secret") then
 local w_
 w_ = OBJ({}, nil)
 do
-local _t231 = Object_keys(_M.D.SECRETS)
-for _t232 = 0, _t231.n - 1 do
-local k = _t231[_t232]
+local _t232 = Object_keys(_M.D.SECRETS)
+for _t233 = 0, _t232.n - 1 do
+local k = _t232[_t233]
 do
 w_[k] = _M.D.SECRETS[k].w
 end
@@ -3326,11 +3335,11 @@ self.links = links
 end
 _M.Run.load = function(self, q)
 do
-local _t233, _t234 = ITER(_M.KEEP), 0
-while _t234 < _t233.n do
+local _t234, _t235 = ITER(_M.KEEP), 0
+while _t235 < _t234.n do
 local k
-k = _t233[_t234]
-_t234 = _t234 + 1
+k = _t234[_t235]
+_t235 = _t235 + 1
 do
 self[k] = q[k]
 end
@@ -3342,11 +3351,11 @@ self.arena = (T(q.gate) and 60 or 1000000000)
 end
 _M.Run.stash = function(self)
 do
-local _t235, _t236 = ITER(_M.KEEP), 0
-while _t236 < _t235.n do
+local _t236, _t237 = ITER(_M.KEEP), 0
+while _t237 < _t236.n do
 local k
-k = _t235[_t236]
-_t236 = _t236 + 1
+k = _t236[_t237]
+_t237 = _t237 + 1
 do
 self.room[k] = self[k]
 end
@@ -3372,13 +3381,13 @@ e = find(q.exits, function(x)
 return (x.to == id)
 end)
 do
-local _t237
+local _t238
 if T(e) then
-_t237 = e.x
+_t238 = e.x
 else
-_t237 = (q.len / 2)
+_t238 = (q.len / 2)
 end
-return _t237
+return _t238
 end
 end
 _M.Run.build = function(self)
@@ -3403,19 +3412,19 @@ step = function(a, b)
 return (LT(a.c, b.c) and "r" or (LT(b.c, a.c) and "l" or (LT(a.r, b.r) and "d" or "u")))
 end
 do
-local _t238, _t239 = ITER(self.rooms), 0
-while _t239 < _t238.n do
+local _t239, _t240 = ITER(self.rooms), 0
+while _t240 < _t239.n do
 local q
-q = _t238[_t239]
-_t239 = _t239 + 1
+q = _t239[_t240]
+_t240 = _t240 + 1
 do
 local K, big, T_, W, pick, plat, cont, nb, door
 do
-local _t240, _t241 = ITER(_M.KEEP), 0
-while _t241 < _t240.n do
+local _t241, _t242 = ITER(_M.KEEP), 0
+while _t242 < _t241.n do
 local k
-k = _t240[_t241]
-_t241 = _t241 + 1
+k = _t241[_t242]
+_t242 = _t242 + 1
 do
 q[k] = ARR({}, 0)
 end
@@ -3432,18 +3441,18 @@ W = _M.PALETTE[T_]
 pick = function(y)
 local B, k
 do
-local _t244
+local _t245
 if (T(q.goods) and LT(R(), 0.55)) then
-local _t243 = _M.D.GOODS_BOX
-local _t242 = q.goods[(LT(R(), 0.65) and 0 or 1)]
-if not T(_t242) then
-_t242 = q.goods[0]
+local _t244 = _M.D.GOODS_BOX
+local _t243 = q.goods[(LT(R(), 0.65) and 0 or 1)]
+if not T(_t243) then
+_t243 = q.goods[0]
 end
-_t244 = _t243[_t242]
+_t245 = _t244[_t243]
 else
-_t244 = W.c
+_t245 = W.c
 end
-B = _t244
+B = _t245
 end
 k = B[I0((R() * LEN(B)))]
 do
@@ -3464,27 +3473,27 @@ end
 nb = map(filter(self.links, function(l)
 return ((l.a == q.id) or (l.b == q.id))
 end), function(l)
-local _t247 = l
-local _t246 = self.rooms
-local _t245
+local _t248 = l
+local _t247 = self.rooms
+local _t246
 if (l.a == q.id) then
-_t245 = l.b
+_t246 = l.b
 else
-_t245 = l.a
+_t246 = l.a
 end
-return OBJ({l = _t247, o = _t246[_t245]}, _K[47])
+return OBJ({l = _t248, o = _t247[_t246]}, _K[47])
 end)
 door = function(o, hid)
 return OBJ({x = 0, kind = "door", dir = step(q, o), to = o.id}, _K[48])
 end
 do
-local _t248, _t249 = ITER(nb), 0
-while _t249 < _t248.n do
+local _t249, _t250 = ITER(nb), 0
+while _t250 < _t249.n do
 local l, o
-local _t250 = _t248[_t249]
-l = _t250.l
-o = _t250.o
-_t249 = _t249 + 1
+local _t251 = _t249[_t250]
+l = _t251.l
+o = _t251.o
+_t250 = _t250 + 1
 do
 if ((not T(l.hid)) or (K == "secret")) then
 local d
@@ -3515,7 +3524,9 @@ plat(530, (-92), 130, ((W.p[1] == "awning") and "crate" or W.p[1]))
 bk = z.boss
 if T(self.dm.guest) then
 local l
-l = filter(map(_M.D.ZONES, function(a)
+l = filter(map(filter(_M.D.ZONES, function(a)
+return (not T(a.p2))
+end), function(a)
 return a.boss
 end), function(a)
 return (a ~= bk)
@@ -3526,11 +3537,11 @@ if T(fresh) then
 self.boss = self:spawn(bk, (T(self.first) and 780 or 620), 0, OBJ({boss = true}, _K[50]))
 else
 do
-local _t251, _t252 = ITER(ARR({[0] = 480, (620)}, 2)), 0
-while _t252 < _t251.n do
+local _t252, _t253 = ITER(ARR({[0] = 480, (620)}, 2)), 0
+while _t253 < _t252.n do
 local x
-x = _t251[_t252]
-_t252 = _t252 + 1
+x = _t252[_t253]
+_t253 = _t253 + 1
 do
 self:spawn(_M.wpick(R, z.foes), x, 0, OBJ({elite = true}, _K[51])).rm = 1
 end
@@ -3547,13 +3558,13 @@ end
 else
 if (K == "secret") then
 do
-local _t253, _t254 = ITER(_M.D.SECRETS[q.sec].c), 0
-while _t254 < _t253.n do
+local _t254, _t255 = ITER(_M.D.SECRETS[q.sec].c), 0
+while _t255 < _t254.n do
 local k, x
-local _t255 = _t253[_t254]
-k = _t255[0]
-x = _t255[1]
-_t254 = _t254 + 1
+local _t256 = _t254[_t255]
+k = _t256[0]
+x = _t256[1]
+_t255 = _t255 + 1
 do
 cont(x, 0, (((k == "box") and T(_M.zone1(self))) and "locker" or k))
 end
@@ -3571,9 +3582,9 @@ local x0, pool, wantOwn, sh, Q, rich, cn
 x0 = (80 + (i * 500))
 pool = OBJ({}, nil)
 do
-local _t256 = Object_keys(_M.D.SHAPES)
-for _t257 = 0, _t256.n - 1 do
-local k = _t256[_t257]
+local _t257 = Object_keys(_M.D.SHAPES)
+for _t258 = 0, _t257.n - 1 do
+local k = _t257[_t258]
 do
 if ((k ~= prev) and (k ~= own)) then
 pool[k] = (T(_M.D.SHAPES[k].zone) and 0.45 or 1)
@@ -3583,19 +3594,19 @@ end
 end
 wantOwn = (((((K ~= "start") and (K ~= "exit")) and LT(ownN, 2)) and (prev ~= own)) and LT(R(), 0.34))
 do
-local _t259
+local _t260
 if ((K == "start") or (K == "exit")) then
-_t259 = (LT(R(), 0.5) and "low" or "open")
+_t260 = (LT(R(), 0.5) and "low" or "open")
 else
-local _t258
+local _t259
 if T(wantOwn) then
-_t258 = own
+_t259 = own
 else
-_t258 = _M.wpick(R, pool)
+_t259 = _M.wpick(R, pool)
 end
-_t259 = _t258
+_t260 = _t259
 end
-sh = _t259
+sh = _t260
 end
 Q = _M.D.SHAPES[sh]
 prev = sh
@@ -3605,15 +3616,15 @@ end
 push(self.shapes, sh)
 rich = ((K == "store") or (K == "elite"))
 do
-local _t260, _t261 = ITER(Q.p), 0
-while _t261 < _t260.n do
+local _t261, _t262 = ITER(Q.p), 0
+while _t262 < _t261.n do
 local x, y, w_, k
-local _t262 = _t260[_t261]
-x = _t262[0]
-y = _t262[1]
-w_ = _t262[2]
-k = _t262[3]
-_t261 = _t261 + 1
+local _t263 = _t261[_t262]
+x = _t263[0]
+y = _t263[1]
+w_ = _t263[2]
+k = _t263[3]
+_t262 = _t262 + 1
 do
 plat((x0 + x), y, w_, W.p[k]).line = ((T(Q.line) and (_M.D.ZONES[self.zi].theme == T_)) and 1 or 0)
 end
@@ -3621,40 +3632,40 @@ end
 end
 cn = 0
 do
-local _t263, _t264 = ITER(Q.c), 0
-while _t264 < _t263.n do
+local _t264, _t265 = ITER(Q.c), 0
+while _t265 < _t264.n do
 local x, y, k, pr, k2, p2
-local _t265 = _t263[_t264]
-x = _t265[0]
-y = _t265[1]
-k = _t265[2]
-pr = _t265[3]
-k2 = _t265[4]
-p2 = _t265[5]
-_t264 = _t264 + 1
+local _t266 = _t264[_t265]
+x = _t266[0]
+y = _t266[1]
+k = _t266[2]
+pr = _t266[3]
+k2 = _t266[4]
+p2 = _t266[5]
+_t265 = _t265 + 1
 do
 if (T(rich) or (((pr == nil) or LT(R(), pr)) and (LT(cn, 1) or LT(R(), ((K == "fight") and 0.45 or 0.7))))) then
 local kk
 do
-local _t266
+local _t267
 if (T(k2) and LT(R(), p2)) then
-_t266 = k2
+_t267 = k2
 else
-_t266 = k
+_t267 = k
 end
-kk = _t266
+kk = _t267
 end
 cn = cn + 1
 do
-local _t268 = ((x0 + x) + ((y == 0) and ((R() - 0.5) * 24) or 0))
-local _t269 = y
-local _t267
+local _t269 = ((x0 + x) + ((y == 0) and ((R() - 0.5) * 24) or 0))
+local _t270 = y
+local _t268
 if (kk == "a") then
-_t267 = pick(y)
+_t268 = pick(y)
 else
-_t267 = kk
+_t268 = kk
 end
-cont(_t268, _t269, _t267)
+cont(_t269, _t270, _t268)
 end
 if (K == "start") then
 do break end
@@ -3668,13 +3679,13 @@ i = i + 1
 end
 end
 do
-local _t270, _t271 = ITER(nb), 0
-while _t271 < _t270.n do
+local _t271, _t272 = ITER(nb), 0
+while _t272 < _t271.n do
 local l, o
-local _t272 = _t270[_t271]
-l = _t272.l
-o = _t272.o
-_t271 = _t271 + 1
+local _t273 = _t271[_t272]
+l = _t273.l
+o = _t273.o
+_t272 = _t272 + 1
 do
 if (not T(l.hid)) then
 local d
@@ -3691,37 +3702,37 @@ if (K == "exit") then
 push(self.exits, OBJ({x = self:doorAt(110, (q.len - 110)), kind = "mid"}, _K[49]))
 end
 do
-local _t273, _t274 = ITER(nb), 0
-while _t274 < _t273.n do
+local _t274, _t275 = ITER(nb), 0
+while _t275 < _t274.n do
 local l, o
-local _t275 = _t273[_t274]
-l = _t275.l
-o = _t275.o
-_t274 = _t274 + 1
+local _t276 = _t274[_t275]
+l = _t276.l
+o = _t276.o
+_t275 = _t275 + 1
 do
 if T(l.hid) then
 local d, x
 d = door(o)
 do
-local _t277
+local _t278
 if (d.dir == "l") then
-_t277 = self:doorAt(90, 240)
+_t278 = self:doorAt(90, 240)
 else
-local _t276
+local _t277
 if (d.dir == "r") then
-_t276 = self:doorAt((q.len - 240), (q.len - 90))
+_t277 = self:doorAt((q.len - 240), (q.len - 90))
 else
-_t276 = self:doorAt(110, (q.len - 110))
+_t277 = self:doorAt(110, (q.len - 110))
 end
-_t277 = _t276
+_t278 = _t277
 end
-x = _t277
+x = _t278
 end
 do
-local _t279 = self.props
-local _t278 = self.pid
-self.pid = _t278 + 1
-push(_t279, OBJ({id = _t278, k = "crack", x = x, y = 0, w = 46, h = 88, hp = 3, used = 0, to = o.id, dir = d.dir}, _K[52]))
+local _t280 = self.props
+local _t279 = self.pid
+self.pid = _t279 + 1
+push(_t280, OBJ({id = _t279, k = "crack", x = x, y = 0, w = 46, h = 88, hp = 3, used = 0, to = o.id, dir = d.dir}, _K[52]))
 end
 end
 end
@@ -3742,29 +3753,29 @@ ps = filter(self.plats, function(a)
 return (LT(a.y, (-100)) and LT(80, a.w))
 end)
 do
-local _t280
+local _t281
 if (TN(LEN(ps)) and LT(R(), 0.5)) then
-_t280 = ps[I0((R() * LEN(ps)))]
+_t281 = ps[I0((R() * LEN(ps)))]
 else
-_t280 = nil
+_t281 = nil
 end
-a = _t280
+a = _t281
 end
 do
-local _t281
-if T(a) then
-_t281 = (a.x + (a.w * 0.5))
-else
-_t281 = self:freeX(110, (q.len - 110))
-end
-local _t283 = _t281
 local _t282
 if T(a) then
-_t282 = a.y
+_t282 = (a.x + (a.w * 0.5))
 else
-_t282 = 0
+_t282 = self:freeX(110, (q.len - 110))
 end
-cont(_t283, _t282, "stash", OBJ({hid = 1}, _K[53]))
+local _t284 = _t282
+local _t283
+if T(a) then
+_t283 = a.y
+else
+_t283 = 0
+end
+cont(_t284, _t283, "stash", OBJ({hid = 1}, _K[53]))
 end
 end
 f = ((z.dens * (0.95 + (R() * 0.7))) * Mpow(big, 0.6))
@@ -3794,8 +3805,8 @@ e.mean = 1
 e.dmg = (e.dmg * _M.C.elite.dmg)
 do
 e.max = Mround((e.max * _M.C.elite.hp))
-local _t284 = e.max
-e.hp = _t284
+local _t285 = e.max
+e.hp = _t285
 end
 do
 local j
@@ -3816,11 +3827,11 @@ end
 end
 end
 do
-local _t285, _t286 = ITER(slice(self.conts)), 0
-while _t286 < _t285.n do
+local _t286, _t287 = ITER(slice(self.conts)), 0
+while _t287 < _t286.n do
 local c
-c = _t285[_t286]
-_t286 = _t286 + 1
+c = _t286[_t287]
+_t287 = _t287 + 1
 do
 if ((c.y == 0) and some(self.exits, function(e)
 return ((((e.dir == "u") or (e.dir == "d")) or (e.kind ~= "door")) and (Mabs((e.x - c.x)) < 52))
@@ -3866,22 +3877,22 @@ ps = filter(self.plats, function(a)
 return LT(a.y, (-90))
 end)
 do
-local _t287
+local _t288
 if (T(onP) and TN(LEN(ps))) then
-_t287 = ps[I0((R() * LEN(ps)))]
+_t288 = ps[I0((R() * LEN(ps)))]
 else
-_t287 = nil
+_t288 = nil
 end
-a = _t287
+a = _t288
 end
 do
-local _t288
+local _t289
 if T(a) then
-_t288 = (a.x + (a.w * (0.3 + (R() * 0.4))))
+_t289 = (a.x + (a.w * (0.3 + (R() * 0.4))))
 else
-_t288 = 0
+_t289 = 0
 end
-x = _t288
+x = _t289
 end
 if (not T(a)) then
 local b
@@ -3895,14 +3906,14 @@ do
 local c, s
 c = (220 + (R() * (q.len - 440)))
 do
-local _t289 = ARR({}, 0)
-EXT(_t289, map(self.exits, function(e)
+local _t290 = ARR({}, 0)
+EXT(_t290, map(self.exits, function(e)
 return Mabs((e.x - c))
 end))
-EXT(_t289, map(self.foes, function(e)
+EXT(_t290, map(self.foes, function(e)
 return (Mabs((e.x - c)) * 1.6)
 end))
-s = MminV(UNPACK(_t289))
+s = MminV(UNPACK(_t290))
 end
 if LT(b, s) then
 b = s
@@ -3914,15 +3925,15 @@ end
 end
 end
 do
-local _t291 = type_
-local _t292 = x
-local _t290
+local _t292 = type_
+local _t293 = x
+local _t291
 if T(a) then
-_t290 = a.y
+_t291 = a.y
 else
-_t290 = 0
+_t291 = 0
 end
-e = self:spawn(_t291, _t292, _t290, o)
+e = self:spawn(_t292, _t293, _t291, o)
 end
 e.rm = 1
 do
@@ -3938,11 +3949,11 @@ _M.Run.left = function(self)
 local n, a
 n = 0
 do
-local _t293, _t294 = ITER(self.foes), 0
-while _t294 < _t293.n do
+local _t294, _t295 = ITER(self.foes), 0
+while _t295 < _t294.n do
 local e
-e = _t293[_t294]
-_t294 = _t294 + 1
+e = _t294[_t295]
+_t295 = _t295 + 1
 do
 if ((T(e.rm) and (not T(e.dead))) and (not LT(0, e.charm))) then
 n = n + 1
@@ -3952,14 +3963,14 @@ end
 end
 a = self.room.amb
 do
-local _t296 = n
-local _t295
+local _t297 = n
+local _t296
 if ((T(a) and T(a.on)) and LT(0, a.t)) then
-_t295 = a.n
+_t296 = a.n
 else
-_t295 = 0
+_t296 = 0
 end
-return (_t296 + _t295)
+return (_t297 + _t296)
 end
 end
 _M.Run.canPass = function(self, e)
@@ -3988,15 +3999,15 @@ pets = filter(self.foes, function(e)
 return (LT(0, e.charm) and (not T(e.dead)))
 end)
 hunt = find(self.foes, function(e)
-local _t297 = e.chaser
-if T(_t297) then
-_t297 = (not T(e.dead))
-end
-local _t298 = _t297
+local _t298 = e.chaser
 if T(_t298) then
-_t298 = (not LT(0, e.charm))
+_t298 = (not T(e.dead))
 end
-return _t298
+local _t299 = _t298
+if T(_t299) then
+_t299 = (not LT(0, e.charm))
+end
+return _t299
 end)
 self.foes = filter(self.foes, function(e)
 return (((not T(e.dead)) and (not LT(0, e.charm))) and (e ~= hunt))
@@ -4004,13 +4015,13 @@ end)
 self:stash()
 self:load(q)
 do
-local _t299 = find(q.exits, function(e)
+local _t300 = find(q.exits, function(e)
 return (e.to == a.id)
 end)
-if not T(_t299) then
-_t299 = q.exits[0]
+if not T(_t300) then
+_t300 = q.exits[0]
 end
-d = _t299
+d = _t300
 end
 p.x = ((d.dir == "l") and 88 or ((d.dir == "r") and (q.len - 88) or d.x))
 if (d.dir == "l") then
@@ -4023,23 +4034,23 @@ end
 p.y = 0
 do
 p.vy = 0
-local _t300 = p.vy
-p.vx = _t300
+local _t301 = p.vy
+p.vx = _t301
 end
 p.ground = true
 p.plat = nil
 do
 p.drag = nil
-local _t301 = p.drag
-p.blink = _t301
-local _t302 = p.blink
-p.flurry = _t302
-local _t303 = p.flurry
-p.dash = _t303
-local _t304 = p.dash
-p.pass = _t304
-local _t305 = p.pass
-p.search = _t305
+local _t302 = p.drag
+p.blink = _t302
+local _t303 = p.blink
+p.flurry = _t303
+local _t304 = p.flurry
+p.dash = _t304
+local _t305 = p.dash
+p.pass = _t305
+local _t306 = p.pass
+p.search = _t306
 end
 p.atkT = 0
 p.dodgeT = 0
@@ -4066,11 +4077,11 @@ s.d = 0
 s.cd = Mmax(s.cd, 6)
 end
 do
-local _t306, _t307 = ITER(self.foes), 0
-while _t307 < _t306.n do
+local _t307, _t308 = ITER(self.foes), 0
+while _t308 < _t307.n do
 local e
-e = _t306[_t307]
-_t307 = _t307 + 1
+e = _t307[_t308]
+_t308 = _t308 + 1
 do
 if (not T(e.boss)) then
 e.aware = false
@@ -4084,11 +4095,11 @@ end
 end
 end
 do
-local _t308, _t309 = ITER(pets), 0
-while _t309 < _t308.n do
+local _t309, _t310 = ITER(pets), 0
+while _t310 < _t309.n do
 local e
-e = _t308[_t309]
-_t309 = _t309 + 1
+e = _t309[_t310]
+_t310 = _t310 + 1
 do
 e.x = _M.clamp((p.x - (p.dir * 40)), 20, (q.len - 24))
 e.y = 0
@@ -4128,24 +4139,24 @@ _M.Run.known = function(self, id)
 local q
 q = self.rooms[id]
 do
-local _t313 = q.visited
-if not T(_t313) then
-_t313 = some(self.links, function(l)
-local _t312 = ((not T(l.hid)) and ((l.a == id) or (l.b == id)))
-if _t312 then
-local _t311 = self.rooms
-local _t310
+local _t314 = q.visited
+if not T(_t314) then
+_t314 = some(self.links, function(l)
+local _t313 = ((not T(l.hid)) and ((l.a == id) or (l.b == id)))
+if _t313 then
+local _t312 = self.rooms
+local _t311
 if (l.a == id) then
-_t310 = l.b
+_t311 = l.b
 else
-_t310 = l.a
+_t311 = l.a
 end
-_t312 = _t311[_t310].visited
-end
-return _t312
-end)
+_t313 = _t312[_t311].visited
 end
 return _t313
+end)
+end
+return _t314
 end
 end
 _M.Run.path = function(self, id, all)
@@ -4157,9 +4168,9 @@ return ARR({}, 0)
 end
 end
 do
-local _t314 = OBJ({}, nil)
-_t314[from] = from
-prev = _t314
+local _t315 = OBJ({}, nil)
+_t315[from] = from
+prev = _t315
 end
 q = ARR({[0] = from}, 1)
 while true do
@@ -4168,11 +4179,11 @@ do
 local c
 c = shift(q)
 do
-local _t315, _t316 = ITER(self.links), 0
-while _t316 < _t315.n do
+local _t316, _t317 = ITER(self.links), 0
+while _t317 < _t316.n do
 local l
-l = _t315[_t316]
-_t316 = _t316 + 1
+l = _t316[_t317]
+_t317 = _t317 + 1
 repeat
 do
 local o
@@ -4180,13 +4191,13 @@ if (T(l.hid) or ((l.a ~= c) and (l.b ~= c))) then
 do break end
 end
 do
-local _t317
+local _t318
 if (l.a == c) then
-_t317 = l.b
+_t318 = l.b
 else
-_t317 = l.a
+_t318 = l.a
 end
-o = _t317
+o = _t318
 end
 if (prev[o] ~= nil) then
 do break end
@@ -4224,19 +4235,19 @@ end
 _M.Run.canTravel = function(self, id)
 local w_
 if (((((T(self.over) or T(self.gate)) or T(self.room.hot)) or (id == self.room.id)) or (not T(self:known(id)))) or some(self.foes, function(e)
-local _t318 = e.aware
-if T(_t318) then
-_t318 = (not T(e.dead))
-end
-local _t319 = _t318
+local _t319 = e.aware
 if T(_t319) then
-_t319 = (not T(e.boss))
+_t319 = (not T(e.dead))
 end
 local _t320 = _t319
 if T(_t320) then
-_t320 = (not LT(0, e.charm))
+_t320 = (not T(e.boss))
 end
-return _t320
+local _t321 = _t320
+if T(_t321) then
+_t321 = (not LT(0, e.charm))
+end
+return _t321
 end)) then
 do
 return 0
@@ -4269,20 +4280,20 @@ local q, p, a
 q = self.room
 p = self.pl
 do
-local _t322 = q.amb
-if not T(_t322) then
+local _t323 = q.amb
+if not T(_t323) then
 q.amb = OBJ({n = n}, _K[57])
-local _t321 = q.amb
-_t322 = _t321
+local _t322 = q.amb
+_t323 = _t322
 end
-a = _t322
+a = _t323
 end
 a.on = true
 a.n = n
 do
 a.t0 = _M.D.AMBUSH
-local _t323 = a.t0
-a.t = _t323
+local _t324 = a.t0
+a.t = _t324
 end
 a.pts = ARR({}, 0)
 if (not T(q.hot)) then
@@ -4321,13 +4332,13 @@ if LT(0, self.lockT) then
 self.lockT = (self.lockT - dt)
 end
 do
-local _t325 = T(self.follow)
-if _t325 then
+local _t326 = T(self.follow)
+if _t326 then
 self.follow.t = (self.follow.t - dt)
-local _t324 = self.follow.t
-_t325 = LE(_t324, 0)
+local _t325 = self.follow.t
+_t326 = LE(_t325, 0)
 end
-if _t325 then
+if _t326 then
 local f
 f = self.follow
 self.follow = nil
@@ -4352,41 +4363,41 @@ end
 end
 end
 do
-local _t328 = (((T(a) and (not T(a.on))) and (not T(q.cleared))) and LT(0.7, q.t))
-if _t328 then
-local _t327
+local _t329 = (((T(a) and (not T(a.on))) and (not T(q.cleared))) and LT(0.7, q.t))
+if _t329 then
+local _t328
 if (a.by == "mid") then
-_t327 = (Mabs((p.x - (self.len / 2))) < 90)
+_t328 = (Mabs((p.x - (self.len / 2))) < 90)
 else
-local _t326 = p.search
-if T(_t326) then
-_t326 = LT(0.45, p.search.prog)
+local _t327 = p.search
+if T(_t327) then
+_t327 = LT(0.45, p.search.prog)
 end
-_t327 = _t326
+_t328 = _t327
 end
-_t328 = T(_t327)
+_t329 = T(_t328)
 end
-if _t328 then
+if _t329 then
 p.search = nil
 self:spring(a.n)
 end
 end
 do
-local _t330 = ((T(a) and T(a.on)) and LT(0, a.t))
-if _t330 then
+local _t331 = ((T(a) and T(a.on)) and LT(0, a.t))
+if _t331 then
 a.t = (a.t - dt)
-local _t329 = a.t
-_t330 = LE(_t329, 0)
+local _t330 = a.t
+_t331 = LE(_t330, 0)
 end
-if _t330 then
+if _t331 then
 a.on = false
 a.done = true
 do
-local _t331, _t332 = ITER(a.pts), 0
-while _t332 < _t331.n do
+local _t332, _t333 = ITER(a.pts), 0
+while _t333 < _t332.n do
 local s
-s = _t331[_t332]
-_t332 = _t332 + 1
+s = _t332[_t333]
+_t333 = _t333 + 1
 do
 local heavy, e
 heavy = (((s.type == "bloater") or (s.type == "riot")) or (s.type == "crawler"))
@@ -4420,11 +4431,11 @@ end
 end
 if (not T(q.hot)) then
 do
-local _t333, _t334 = ITER(self.conts), 0
-while _t334 < _t333.n do
+local _t334, _t335 = ITER(self.conts), 0
+while _t335 < _t334.n do
 local c
-c = _t333[_t334]
-_t334 = _t334 + 1
+c = _t334[_t335]
+_t335 = _t335 + 1
 do
 if ((T(c.hid) and (Mabs((c.x - p.x)) < 62)) and (Mabs((c.y - p.y)) < 12)) then
 c.hid = 0
@@ -4449,11 +4460,11 @@ local x, s
 x = (a + (((b - a) * i) / 23))
 s = 220
 do
-local _t335, _t336 = ITER(self.conts), 0
-while _t336 < _t335.n do
+local _t336, _t337 = ITER(self.conts), 0
+while _t337 < _t336.n do
 local c
-c = _t335[_t336]
-_t336 = _t336 + 1
+c = _t336[_t337]
+_t337 = _t337 + 1
 do
 if LT((-20), c.y) then
 s = Mmin(s, Mabs((c.x - x)))
@@ -4462,33 +4473,33 @@ end
 end
 end
 do
-local _t337, _t338 = ITER(self.exits), 0
-while _t338 < _t337.n do
+local _t338, _t339 = ITER(self.exits), 0
+while _t339 < _t338.n do
 local q
-q = _t337[_t338]
-_t338 = _t338 + 1
+q = _t338[_t339]
+_t339 = _t339 + 1
 do
 s = Mmin(s, (Mabs((q.x - x)) * 0.55))
 end
 end
 end
 do
-local _t339, _t340 = ITER(self.props), 0
-while _t340 < _t339.n do
+local _t340, _t341 = ITER(self.props), 0
+while _t341 < _t340.n do
 local q
-q = _t339[_t340]
-_t340 = _t340 + 1
+q = _t340[_t341]
+_t341 = _t341 + 1
 do
 s = Mmin(s, (Mabs((q.x - x)) * 0.8))
 end
 end
 end
 do
-local _t341, _t342 = ITER(self.wires), 0
-while _t342 < _t341.n do
+local _t342, _t343 = ITER(self.wires), 0
+while _t343 < _t342.n do
 local q
-q = _t341[_t342]
-_t342 = _t342 + 1
+q = _t342[_t343]
+_t343 = _t343 + 1
 do
 s = Mmin(s, Mabs((q.x - x)))
 end
@@ -4496,11 +4507,11 @@ end
 end
 if T(wide) then
 do
-local _t343, _t344 = ITER(self.plats), 0
-while _t344 < _t343.n do
+local _t344, _t345 = ITER(self.plats), 0
+while _t345 < _t344.n do
 local q
-q = _t343[_t344]
-_t344 = _t344 + 1
+q = _t344[_t345]
+_t345 = _t345 + 1
 do
 s = Mmin(s, (MmaxV((q.x - x), ((x - q.x) - q.w), 0) * 1.4))
 end
@@ -4535,22 +4546,22 @@ x = (a + (((b - a) * i) / 30))
 d = 999
 c = 60
 do
-local _t345, _t346 = ITER(self.exits), 0
-while _t346 < _t345.n do
+local _t346, _t347 = ITER(self.exits), 0
+while _t347 < _t346.n do
 local e
-e = _t345[_t346]
-_t346 = _t346 + 1
+e = _t346[_t347]
+_t347 = _t347 + 1
 do
 d = Mmin(d, Mabs((e.x - x)))
 end
 end
 end
 do
-local _t347, _t348 = ITER(self.plats), 0
-while _t348 < _t347.n do
+local _t348, _t349 = ITER(self.plats), 0
+while _t349 < _t348.n do
 local q
-q = _t347[_t348]
-_t348 = _t348 + 1
+q = _t348[_t349]
+_t349 = _t349 + 1
 do
 if LT((-130), q.y) then
 c = Mmin(c, MmaxV((q.x - x), ((x - q.x) - q.w), 0))
@@ -4574,12 +4585,12 @@ end
 _M.Run.addCont = function(self, x, y, k, o)
 local c
 do
-local _t350 = x
-local _t351 = y
-local _t352 = k
-local _t349 = self.cid
-self.cid = _t349 + 1
-c = Object_assign(OBJ({x = _t350, y = _t351, k = _t352, done = false, prog = 0, id = _t349, room = self.room.id}, _K[64]), o)
+local _t351 = x
+local _t352 = y
+local _t353 = k
+local _t350 = self.cid
+self.cid = _t350 + 1
+c = Object_assign(OBJ({x = _t351, y = _t352, k = _t353, done = false, prog = 0, id = _t350, room = self.room.id}, _K[64]), o)
 end
 push(self.conts, c)
 do
@@ -4610,19 +4621,19 @@ return self:freeX(120, (self.len - 120), w_)
 end
 if (r.id == "alarm") then
 do
-local _t353, _t354 = ITER(self:spread(2, function(a)
+local _t354, _t355 = ITER(self:spread(2, function(a)
 return (a.kind == "fight")
 end)), 0
-while _t354 < _t353.n do
+while _t355 < _t354.n do
 local q
-q = _t353[_t354]
-_t354 = _t354 + 1
+q = _t354[_t355]
+_t355 = _t355 + 1
 do
 self:into(q, function()
-local _t356 = self.props
-local _t355 = self.pid
-self.pid = _t355 + 1
-return push(_t356, Object_assign(OBJ({id = _t355, x = X(), y = 0, used = 0}, _K[65]), ((q.look == "alley") and OBJ({k = "car", w = 104, h = 52}, _K[66]) or OBJ({k = "radio", w = 60, h = 62}, _K[66]))))
+local _t357 = self.props
+local _t356 = self.pid
+self.pid = _t356 + 1
+return push(_t357, Object_assign(OBJ({id = _t356, x = X(), y = 0, used = 0}, _K[65]), ((q.look == "alley") and OBJ({k = "car", w = 104, h = 52}, _K[66]) or OBJ({k = "radio", w = 60, h = 62}, _K[66]))))
 end)
 end
 end
@@ -4630,19 +4641,19 @@ end
 end
 if (r.id == "rack") then
 do
-local _t357, _t358 = ITER(self:spread(3, function(a)
+local _t358, _t359 = ITER(self:spread(3, function(a)
 return a.need
 end)), 0
-while _t358 < _t357.n do
+while _t359 < _t358.n do
 local q
-q = _t357[_t358]
-_t358 = _t358 + 1
+q = _t358[_t359]
+_t359 = _t359 + 1
 do
 self:into(q, function()
-local _t360 = self.props
-local _t359 = self.pid
-self.pid = _t359 + 1
-return push(_t360, OBJ({id = _t359, k = "rack", x = X(true), y = 0, w = 40, h = 150, hp = 2, used = 0}, _K[67]))
+local _t361 = self.props
+local _t360 = self.pid
+self.pid = _t360 + 1
+return push(_t361, OBJ({id = _t360, k = "rack", x = X(true), y = 0, w = 40, h = 150, hp = 2, used = 0}, _K[67]))
 end)
 end
 end
@@ -4651,10 +4662,10 @@ if (not T(self.mini)) then
 self:into(find(self.rooms, function(q)
 return (q.kind == "boss")
 end), function()
-local _t362 = self.props
-local _t361 = self.pid
-self.pid = _t361 + 1
-return push(_t362, OBJ({id = _t361, k = "rack", x = 450, y = 0, w = 40, h = 150, hp = 2, used = 0}, _K[67]))
+local _t363 = self.props
+local _t362 = self.pid
+self.pid = _t362 + 1
+return push(_t363, OBJ({id = _t362, k = "rack", x = 450, y = 0, w = 40, h = 150, hp = 2, used = 0}, _K[67]))
 end)
 end
 end
@@ -4674,8 +4685,8 @@ self:into(find(self.rooms, function(q)
 return (q.kind == "exit")
 end), function()
 self.armory = self:addCont(X(), 0, "armory")
-local _t363 = self.armory
-return _t363
+local _t364 = self.armory
+return _t364
 end)
 end
 end
@@ -4692,8 +4703,8 @@ _M.E.pay(self.p, fee)
 end
 do
 self.order = OBJ({id = f.id, star = f.star, mat = f.mat, need = f.need, n = 0, up = up, done = false, broken = false, hits = 0, pts = ARR({}, 0)}, _K[69])
-local _t364 = self.order
-o = _t364
+local _t365 = self.order
+o = _t365
 end
 put = function(q, k, high)
 return self:into(q, function()
@@ -4702,18 +4713,18 @@ ps = (T(high) and filter(self.plats, function(a)
 return (LT(a.y, (-50)) and LT((-160), a.y))
 end) or ARR({}, 0))
 do
-local _t365, _t366 = ITER(ps), 0
-while _t366 < _t365.n do
+local _t366, _t367 = ITER(ps), 0
+while _t367 < _t366.n do
 local c
-c = _t365[_t366]
-_t366 = _t366 + 1
+c = _t366[_t367]
+_t367 = _t367 + 1
 do
 do
-local _t367, _t368 = ITER(ARR({[0] = 0.8, 0.2, (0.5)}, 3)), 0
-while _t368 < _t367.n do
+local _t368, _t369 = ITER(ARR({[0] = 0.8, 0.2, (0.5)}, 3)), 0
+while _t369 < _t368.n do
 local m
-m = _t367[_t368]
-_t368 = _t368 + 1
+m = _t368[_t369]
+_t369 = _t369 + 1
 do
 local x
 x = (c.x + (c.w * m))
@@ -4747,22 +4758,22 @@ local l
 l = sort(filter(self.rooms, function(q)
 return ((q.kind == "elite") or (q.kind == "fight"))
 end), function(a, b)
-local _t369 = ((b.kind == "elite") - (a.kind == "elite"))
-if not T(_t369) then
-_t369 = (b.c - a.c)
+local _t370 = ((b.kind == "elite") - (a.kind == "elite"))
+if not T(_t370) then
+_t370 = (b.c - a.c)
 end
-return _t369
+return _t370
 end)
 self:into(l[0], function()
 local e, k
 do
-local _t370 = find(self.foes, function(q)
+local _t371 = find(self.foes, function(q)
 return q.elite
 end)
-if not T(_t370) then
-_t370 = self.foes[0]
+if not T(_t371) then
+_t371 = self.foes[0]
 end
-e = _t370
+e = _t371
 end
 k = (T(e.elite) and 1.5 or 3.15)
 if (not T(e.elite)) then
@@ -4773,8 +4784,8 @@ self:trait(e)
 end
 do
 e.max = Mround((e.max * k))
-local _t371 = e.max
-e.hp = _t371
+local _t372 = e.max
+e.hp = _t372
 end
 e.tag = _M.D.BOUNTY[self.z.id]
 e.room = l[0].id
@@ -4802,12 +4813,12 @@ local J, s
 self.uq = OBJ({}, nil)
 self.pk = OBJ({}, nil)
 do
-local _t372 = Object_keys(self.p.eq)
-for _t373 = 0, _t372.n - 1 do
-local k = _t372[_t373]
+local _t373 = Object_keys(self.cp.eq)
+for _t374 = 0, _t373.n - 1 do
+local k = _t373[_t374]
 do
 local g
-g = _M.E.gearOf(self.p, k)
+g = _M.E.gearOf(self.cp, k)
 if (T(g) and T(_M.D.PERK[g.base])) then
 local as
 self.pk[g.base] = 1
@@ -4820,39 +4831,39 @@ end
 end
 end
 do
-local _t374 = Object_keys(self.p.eq)
-for _t375 = 0, _t374.n - 1 do
-local k = _t374[_t375]
+local _t375 = Object_keys(self.cp.eq)
+for _t376 = 0, _t375.n - 1 do
+local k = _t375[_t376]
 do
 local u
-u = _M.E.uniqOf(self.p, k)
+u = _M.E.uniqOf(self.cp, k)
 if T(u) then
 self.uq[u] = 1
 end
 end
 end
 end
-J = self.p.jobs
+J = self.cp.jobs
 do
-local _t377 = _M.D.MOVES
-local _t376 = J[0]
-if T(_t376) then
-_t376 = _M.D.JOBS[J[0]].move
+local _t378 = _M.D.MOVES
+local _t377 = J[0]
+if T(_t377) then
+_t377 = _M.D.JOBS[J[0]].move
 end
-self.mv = _t377[OR(_t376, "base")]
+self.mv = _t378[OR(_t377, "base")]
 end
 do
-local _t378 = J[1]
-if T(_t378) then
-_t378 = _M.D.JOBS[J[1]].twist
+local _t379 = J[1]
+if T(_t379) then
+_t379 = _M.D.JOBS[J[1]].twist
 end
-local _t379 = _t378
-if not T(_t379) then
-_t379 = OBJ({}, nil)
+local _t380 = _t379
+if not T(_t380) then
+_t380 = OBJ({}, nil)
 end
-self.tw = _t379
+self.tw = _t380
 end
-s = _M.E.stats(self.p)
+s = _M.E.stats(self.cp)
 if T(self.mod.atk) then
 s.atk = (s.atk * self.mod.atk)
 end
@@ -4861,36 +4872,36 @@ s.spd = (s.spd * self.mod.spd)
 end
 do
 local P, w_, g
-P = self.p
+P = self.cp
 w_ = _M.E.gearOf(P, "melee")
 g = _M.E.gearOf(P, "gun")
 do
-local _t380
-if T(w_) then
-_t380 = _M.E.armMul(P, s, w_)
-else
-_t380 = 1
-end
-self.km = _t380
-end
-do
 local _t381
-if T(g) then
-_t381 = _M.E.armMul(P, s, g)
+if T(w_) then
+_t381 = _M.E.armMul(P, s, w_)
 else
 _t381 = 1
 end
-self.kg = _t381
+self.km = _t381
+end
+do
+local _t382
+if T(g) then
+_t382 = _M.E.armMul(P, s, g)
+else
+_t382 = 1
+end
+self.kg = _t382
 end
 self.ks = Mmax(self.km, self.kg)
 do
-local _t382
+local _t383
 if T(w_) then
-_t382 = _M.D.CLS[w_.base]
+_t383 = _M.D.CLS[w_.base]
 else
-_t382 = "blunt"
+_t383 = "blunt"
 end
-self.cls = _t382
+self.cls = _t383
 end
 self.ml = OBJ({blade = _M.E.msLv(P, "blade"), blunt = _M.E.msLv(P, "blunt"), gun = _M.E.msLv(P, "gun")}, _K[3])
 self.T = P.tree
@@ -4984,8 +4995,8 @@ if (q.k == "iv") then
 q.wob = 0.25
 do
 q.hp = q.hp - 1
-local _t383 = q.hp
-if (_t383 <= 0) then
+local _t384 = q.hp
+if (_t384 <= 0) then
 local b
 q.used = 1
 q.gone = 1
@@ -5014,8 +5025,8 @@ end
 q.wob = 0.25
 do
 q.hp = q.hp - 1
-local _t384 = q.hp
-if (_t384 > 0) then
+local _t385 = q.hp
+if (_t385 > 0) then
 self:emit("crackHit", OBJ({x = q.x, y = (-44), n = q.hp}, _K[75]))
 do return end
 end
@@ -5024,11 +5035,11 @@ q.used = 1
 q.gone = 1
 push(self.exits, OBJ({x = q.x, kind = "door", dir = q.dir, to = q.to, secret = 1}, _K[76]))
 do
-local _t385, _t386 = ITER(self.links), 0
-while _t386 < _t385.n do
+local _t386, _t387 = ITER(self.links), 0
+while _t387 < _t386.n do
 local l
-l = _t385[_t386]
-_t386 = _t386 + 1
+l = _t386[_t387]
+_t387 = _t387 + 1
 do
 if (T(l.hid) and ((l.a == q.to) or (l.b == q.to))) then
 l.hid = false
@@ -5044,11 +5055,11 @@ q.used = 1
 q.ring = r.dur
 self.log.rule = self.log.rule + 1
 do
-local _t387, _t388 = ITER(self.foes), 0
-while _t388 < _t387.n do
+local _t388, _t389 = ITER(self.foes), 0
+while _t389 < _t388.n do
 local e
-e = _t387[_t388]
-_t388 = _t388 + 1
+e = _t388[_t389]
+_t389 = _t389 + 1
 do
 if ((((not T(e.dead)) and (not T(e.boss))) and (not T(e.charm))) and LT(Mabs((e.x - q.x)), r.r)) then
 e.lure = r.dur
@@ -5066,8 +5077,8 @@ if (q.k == "rack") then
 q.wob = 0.25
 do
 q.hp = q.hp - 1
-local _t389 = q.hp
-if (_t389 <= 0) then
+local _t390 = q.hp
+if (_t390 <= 0) then
 self:tip(q, d)
 else
 self:emit("wobble", OBJ({x = q.x, y = ((-q.h) * 0.6)}, _K[60]))
@@ -5085,20 +5096,20 @@ self:emit("tilt", OBJ({x = q.x, y = (-q.h)}, _K[60]))
 end
 _M.Run.hitProps = function(self, test, d)
 do
-local _t390, _t391 = ITER(self.props), 0
-while _t391 < _t390.n do
+local _t391, _t392 = ITER(self.props), 0
+while _t392 < _t391.n do
 local q
-q = _t390[_t391]
-_t391 = _t391 + 1
+q = _t391[_t392]
+_t392 = _t392 + 1
 do
 if ((not T(q.used)) and T(test(q))) then
 do
-local _t393 = q
-local _t392 = d
-if not T(_t392) then
-_t392 = _M.sign((q.x - self.pl.x))
+local _t394 = q
+local _t393 = d
+if not T(_t393) then
+_t393 = _M.sign((q.x - self.pl.x))
 end
-self:hitProp(_t393, _t392)
+self:hitProp(_t394, _t393)
 end
 end
 end
@@ -5113,29 +5124,29 @@ p = self.pl
 ui = nil
 say = function(text, n, warn)
 ui = OBJ({text = text, n = n, warn = warn}, _K[78])
-local _t394 = ui
-return _t394
+local _t395 = ui
+return _t395
 end
 if (r.id == "alarm") then
 do
-local _t395, _t396 = ITER(self.props), 0
-while _t396 < _t395.n do
+local _t396, _t397 = ITER(self.props), 0
+while _t397 < _t396.n do
 local q
-q = _t395[_t396]
-_t396 = _t396 + 1
+q = _t396[_t397]
+_t397 = _t397 + 1
 do
 if LT(0, q.ring) then
 q.ring = (q.ring - dt)
 do
-local _t397
+local _t398
 if some(self.foes, function(e)
 return (LT(0, e.lure) and (not T(e.dead)))
 end) then
-_t397 = r.on
+_t398 = r.on
 else
-_t397 = r.none
+_t398 = r.none
 end
-say(_t397, Mceil(q.ring), 0)
+say(_t398, Mceil(q.ring), 0)
 end
 end
 end
@@ -5146,11 +5157,11 @@ if (r.id == "rack") then
 local b
 b = self.boss
 do
-local _t398, _t399 = ITER(self.props), 0
-while _t399 < _t398.n do
+local _t399, _t400 = ITER(self.props), 0
+while _t400 < _t399.n do
 local q
-q = _t398[_t399]
-_t399 = _t399 + 1
+q = _t399[_t400]
+_t400 = _t400 + 1
 do
 if LT(0, q.wob) then
 q.wob = (q.wob - dt)
@@ -5168,11 +5179,11 @@ if LE(q.tilt, 0) then
 q.fallen = 1
 s.say = 1.2
 do
-local _t400, _t401 = ITER(self.foes), 0
-while _t401 < _t400.n do
+local _t401, _t402 = ITER(self.foes), 0
+while _t402 < _t401.n do
 local e
-e = _t400[_t401]
-_t401 = _t401 + 1
+e = _t401[_t402]
+_t402 = _t402 + 1
 repeat
 do
 local dx
@@ -5242,30 +5253,30 @@ say("정비차", 0, 1)
 a = c.x
 b = (c.x + r.w)
 do
-local _t402, _t403 = ITER(self.foes), 0
-while _t403 < _t402.n do
+local _t403, _t404 = ITER(self.foes), 0
+while _t404 < _t403.n do
 local e
-e = _t402[_t403]
-_t403 = _t403 + 1
+e = _t403[_t404]
+_t404 = _t404 + 1
 do
 if ((((((((not T(e.dead)) and (not LT(0, e.charm))) and (not has(s.hit, e.id))) and LT((-r.h), e.y)) and LT(a, e.x)) and LT(e.x, b)) and (Mabs((e.x - p.x)) < 600)) and (not (T(e.boss) and (not T(self.gate))))) then
 add(s.hit, e.id)
 do
-local _t407 = e
-local _t406 = e.max
-local _t405
+local _t408 = e
+local _t407 = e.max
+local _t406
 if T(e.boss) then
-_t405 = r.bossPct
+_t406 = r.bossPct
 else
-local _t404
+local _t405
 if T(e.elite) then
-_t404 = r.elite
+_t405 = r.elite
 else
-_t404 = r.foe
+_t405 = r.foe
 end
-_t405 = _t404
+_t406 = _t405
 end
-self:rawHit(_t407, (_t406 * _t405))
+self:rawHit(_t408, (_t407 * _t406))
 end
 if (not T(e.dead)) then
 e.stagger = Mmax(e.stagger, 1.1)
@@ -5285,11 +5296,11 @@ end
 if ((((not T(s.pl)) and LT((-r.h), p.y)) and LT(a, (p.x + 8))) and LT((p.x - 8), b)) then
 local roll
 do
-local _t408 = (LT(0.04, p.dodgeT) or p.dash)
-if not T(_t408) then
-_t408 = p.blink
+local _t409 = (LT(0.04, p.dodgeT) or p.dash)
+if not T(_t409) then
+_t409 = p.blink
 end
-roll = _t408
+roll = _t409
 end
 if T(self:hurt((self.st.hp * r.pl), a, "cart", OBJ({min = 1}, _K[82]))) then
 s.pl = true
@@ -5319,11 +5330,11 @@ if LT(0, s.dark) then
 s.dark = (s.dark - dt)
 say("정전", Mceil(s.dark), 0)
 do
-local _t409, _t410 = ITER(self.foes), 0
-while _t410 < _t409.n do
+local _t410, _t411 = ITER(self.foes), 0
+while _t411 < _t410.n do
 local e
-e = _t409[_t410]
-_t410 = _t410 + 1
+e = _t410[_t411]
+_t411 = _t411 + 1
 do
 if ((((((((not T(e.dead)) and (not T(e.boss))) and (not LT(0, e.charm))) and (not T(e.chaser))) and T(e.aware)) and ((e.st == "chase") or (e.st == "rec"))) and (not LT(0, e.hitT))) and LT(r.lose, Mabs((e.x - p.x)))) then
 e.aware = false
@@ -5360,35 +5371,35 @@ else
 if (r.id == "wire") then
 local x0, mv
 do
-local _t411
+local _t412
 if (s.px == nil) then
-_t411 = p.x
+_t412 = p.x
 else
-_t411 = s.px
+_t412 = s.px
 end
-x0 = _t411
+x0 = _t412
 end
 mv = (p.x - x0)
 if ((((TN(mv) and (Mabs(mv) < 24)) and (not LT(0, p.dodgeT))) and (not T(p.dash))) and (not T(p.blink))) then
 do
-local _t412, _t413 = ITER(self.wires), 0
-while _t413 < _t412.n do
+local _t413, _t414 = ITER(self.wires), 0
+while _t414 < _t413.n do
 local w_
-w_ = _t412[_t413]
-_t413 = _t413 + 1
+w_ = _t413[_t414]
+_t414 = _t414 + 1
 do
 do
-local _t415 = ((not T(w_.done)) and (((x0 - w_.x) * (p.x - w_.x)) <= 0))
-if _t415 then
-local _t414
+local _t416 = ((not T(w_.done)) and (((x0 - w_.x) * (p.x - w_.x)) <= 0))
+if _t416 then
+local _t415
 if T(w_.low) then
-_t414 = LT((-26), p.y)
+_t415 = LT((-26), p.y)
 else
-_t414 = (LT(p.y, (-22)) and LT((-84), p.y))
+_t415 = (LT(p.y, (-22)) and LT((-84), p.y))
 end
-_t415 = _t414
+_t416 = _t415
 end
-if _t415 then
+if _t416 then
 w_.done = true
 self.log.ruleHit = self.log.ruleHit + 1
 if (not T(s.trip)) then
@@ -5399,11 +5410,11 @@ end
 end
 self:emit("wire", OBJ({x = w_.x, y = (T(w_.low) and (-20) or (-84))}, _K[60]))
 do
-local _t416, _t417 = ITER(self.foes), 0
-while _t417 < _t416.n do
+local _t417, _t418 = ITER(self.foes), 0
+while _t418 < _t417.n do
 local e
-e = _t416[_t417]
-_t417 = _t417 + 1
+e = _t417[_t418]
+_t418 = _t418 + 1
 do
 if (((((not T(e.dead)) and (not T(e.boss))) and (not LT(0, e.charm))) and LT(Mabs((e.x - w_.x)), r.r)) and (not T(e.aware))) then
 e.aware = true
@@ -5429,11 +5440,11 @@ if LT(0, s.gust) then
 s.gust = (s.gust - dt)
 say(("돌풍 " .. (LT(0, s.d) and "→" or "←")), Mceil(s.gust), 1)
 do
-local _t418, _t419 = ITER(self.shots), 0
-while _t419 < _t418.n do
+local _t419, _t420 = ITER(self.shots), 0
+while _t420 < _t419.n do
 local q
-q = _t418[_t419]
-_t419 = _t419 + 1
+q = _t419[_t420]
+_t420 = _t420 + 1
 do
 if ((not T(q.own)) and (q.kind ~= "wave")) then
 q.vx = (q.vx + ((s.d * 260) * dt))
@@ -5443,14 +5454,14 @@ end
 end
 if (not T(p.ground)) then
 do
-local _t421 = (p.x + ((s.d * r.drift) * dt))
-local _t420
+local _t422 = (p.x + ((s.d * r.drift) * dt))
+local _t421
 if T(self.gate) then
-_t420 = (self.arena + 10)
+_t421 = (self.arena + 10)
 else
-_t420 = 14
+_t421 = 14
 end
-p.x = _M.clamp(_t421, _t420, (self.len - 14))
+p.x = _M.clamp(_t422, _t421, (self.len - 14))
 end
 end
 if LE(s.gust, 0) then
@@ -5483,13 +5494,13 @@ self.ruleUi = ui
 end
 _M.Run.wind = function(self)
 do
-local _t422
+local _t423
 if LT(0, self.rs.gust) then
-_t422 = self.rs.d
+_t423 = self.rs.d
 else
-_t422 = 0
+_t423 = 0
 end
-return _t422
+return _t423
 end
 end
 _M.Run.openSp = function(self, c, k)
@@ -5510,13 +5521,13 @@ if (k.sp == "note") then
 local l, seen, id, i, neu
 l = _M.D.NOTES[self.z.id]
 do
-local _t424 = self.p.notes
-if not T(_t424) then
+local _t425 = self.p.notes
+if not T(_t425) then
 self.p.notes = OBJ({}, nil)
-local _t423 = self.p.notes
-_t424 = _t423
+local _t424 = self.p.notes
+_t425 = _t424
 end
-seen = _t424
+seen = _t425
 end
 id = self.z.id
 i = MOD(OR(seen[id], 0), LEN(l))
@@ -5644,79 +5655,79 @@ end
 _M.Run.spawn = function(self, type_, x, y, o)
 local b, dn, DP, top, Z, L, ov, bh, bd, nh, nd, hs, ds, e
 do
-local _t425 = o
-if not T(_t425) then
-_t425 = OBJ({}, nil)
+local _t426 = o
+if not T(_t426) then
+_t426 = OBJ({}, nil)
 end
-o = _t425
+o = _t426
 end
-do
-local _t426
-if T(o.boss) then
-_t426 = _M.D.BOSSES[type_]
-else
-_t426 = _M.D.ENEMIES[type_]
-end
-b = _t426
-end
-dn = self.deep
-DP = _M.D.DEEP
-top = _M.D.ZONES[(LEN(_M.D.ZONES) - 1)]
-Z = (T(dn) and Object_assign(OBJ({}, nil), top, DP.base) or self.z)
 do
 local _t427
 if T(o.boss) then
-_t427 = Z.lv
+_t427 = _M.D.BOSSES[type_]
 else
-_t427 = self.elv
+_t427 = _M.D.ENEMIES[type_]
 end
-L = (_t427 - 1)
+b = _t427
 end
+dn = self.deep
+DP = _M.D.DEEP
+top = _M.D.ZONES[_M.D.TOWER]
+Z = (T(dn) and Object_assign(OBJ({}, nil), top, DP.base) or self.z)
 do
 local _t428
-if (T(o.boss) and (not T(dn))) then
-_t428 = _M.clamp((self.p.lv - self.z.lv), 0, _M.C.bossOver.max)
+if T(o.boss) then
+_t428 = Z.lv
 else
-_t428 = 0
+_t428 = self.elv
 end
-ov = _t428
+L = (_t428 - 1)
+end
+do
+local _t429
+if (T(o.boss) and (not T(dn))) then
+_t429 = _M.clamp((self.p.lv - self.z.lv), 0, _M.C.bossOver.max)
+else
+_t429 = 0
+end
+ov = _t429
 end
 bh = ((not T(o.boss)) and 1 or (T(dn) and (((DP.base.hp / b.hp) * DP.bossHp) * Mpow(DP.bossUp, (dn - 1))) or ((1 + (ov * _M.C.bossOver.hp)) * OR(self.z.bhp, 1))))
 do
-local _t432
+local _t433
 if (not T(o.boss)) then
-_t432 = 1
+_t433 = 1
 else
-local _t431
+local _t432
 if T(dn) then
-_t431 = (DP.base.dmg / b.dmg)
+_t432 = (DP.base.dmg / b.dmg)
 else
-local _t430 = ((1 + (ov * _M.C.bossOver.dmg)) * OR(self.z.bdmg, 1))
-local _t429
+local _t431 = ((1 + (ov * _M.C.bossOver.dmg)) * OR(self.z.bdmg, 1))
+local _t430
 if T(self.first) then
-_t429 = _M.C.bossOver.first
+_t430 = _M.C.bossOver.first
 else
-_t429 = 1
+_t430 = 1
 end
-_t431 = (_t430 * _t429)
+_t432 = (_t431 * _t430)
 end
-_t432 = _t431
+_t433 = _t432
 end
-bd = _t432
+bd = _t433
 end
 nh = ((T(o.boss) or (not T(dn))) and 1 or Mpow(DP.hp, dn))
 nd = Mpow(DP.dmg, dn)
 hs = ((((1 + (0.17 * L)) + ((0.006 * L) * L)) * Z.hpK) * nh)
 ds = ((1 + (0.085 * L)) * Z.dmgK)
 do
-local _t433 = self.eid
-self.eid = _t433 + 1
-e = OBJ({id = _t433, type = type_, b = b, boss = (not (not T(o.boss))), elite = ((not (not T(o.elite))) and (not T(o.boss))), x = x, y = y, vx = 0, vy = 0, dir = (LT(self.R(), 0.5) and (-1) or 1), w = b.w, h = b.h, ground = true, dmg = ((((b.dmg * nd) * bd) * (T(o.boss) and (1 + (_M.C.bossLv * L)) or ds)) * (T(o.elite) and 1.55 or 1)), spd = ((b.spd * (0.9 + (self.R() * 0.2))) * (T(o.elite) and 1.12 or 1)), xp = Mround((((b.xp * (T(o.boss) and (_M.C.bossXp * (T(dn) and 1 or OR(self.z.bxp, 1))) or 1)) * (1 + (0.09 * L))) * (T(o.elite) and 2.6 or 1))), st = "idle", t = (self.R() * 2), aware = false, sus = 0, flash = 0, poise = 0, stagger = 0, burn = 0, burnD = 0, slow = 0, root = 0, charm = 0, climb = 0, walkT = (self.R() * 9), atkCd = 0, home = x, phase = 1}, _K[85])
+local _t434 = self.eid
+self.eid = _t434 + 1
+e = OBJ({id = _t434, type = type_, b = b, boss = (not (not T(o.boss))), elite = ((not (not T(o.elite))) and (not T(o.boss))), x = x, y = y, vx = 0, vy = 0, dir = (LT(self.R(), 0.5) and (-1) or 1), w = b.w, h = b.h, ground = true, dmg = ((((b.dmg * nd) * bd) * (T(o.boss) and (1 + (_M.C.bossLv * L)) or ds)) * (T(o.elite) and 1.55 or 1)), spd = ((b.spd * (0.9 + (self.R() * 0.2))) * (T(o.elite) and 1.12 or 1)), xp = Mround((((b.xp * (T(o.boss) and (_M.C.bossXp * (T(dn) and 1 or OR(self.z.bxp, 1))) or 1)) * (1 + (0.09 * L))) * (T(o.elite) and 2.6 or 1))), st = "idle", t = (self.R() * 2), aware = false, sus = 0, flash = 0, poise = 0, stagger = 0, burn = 0, burnD = 0, slow = 0, root = 0, charm = 0, climb = 0, walkT = (self.R() * 9), atkCd = 0, home = x, phase = 1}, _K[85])
 end
 do
 e.max = Mround((((b.hp * bh) * (T(o.boss) and (1 + (0.02 * L)) or hs)) * (T(o.elite) and 2.1 or 1)))
-local _t434 = e.max
-e.hp = _t434
+local _t435 = e.max
+e.hp = _t435
 end
 if T(o.aware) then
 e.aware = true
@@ -5766,13 +5777,13 @@ ok = function(e)
 return ((((((((((not T(e.dead)) and (not T(e.boss))) and (not T(e.elite))) and (not T(e.tag))) and (not LT(0, e.charm))) and (not T(e.b.ranged))) and (not T(e.b.scream))) and (not T(e.b.burst))) and LT(e.x, self.arena)) and (Mabs((e.x - p.x)) > 300))
 end
 do
-local _t435 = sort(filter(self.foes, ok), function(a, b)
+local _t436 = sort(filter(self.foes, ok), function(a, b)
 return (Mabs((a.x - p.x)) - Mabs((b.x - p.x)))
 end)[0]
-if not T(_t435) then
-_t435 = self:spawn((LT(2, self.zi) and "runner" or "walker"), (LT((self.len / 2), p.x) and 30 or (self.len - 30)), 0, OBJ({aware = true}, _K[61]))
+if not T(_t436) then
+_t436 = self:spawn((LT(2, self.zi) and "runner" or "walker"), (LT((self.len / 2), p.x) and 30 or (self.len - 30)), 0, OBJ({aware = true}, _K[61]))
 end
-e = _t435
+e = _t436
 end
 e.chaser = true
 e.max = Mround((e.max * K.hp))
@@ -5793,11 +5804,11 @@ end
 _M.Run.noise = function(self, x, r)
 r = (r * (1 - self.st.hush))
 do
-local _t436, _t437 = ITER(self.foes), 0
-while _t437 < _t436.n do
+local _t437, _t438 = ITER(self.foes), 0
+while _t438 < _t437.n do
 local e
-e = _t436[_t437]
-_t437 = _t437 + 1
+e = _t437[_t438]
+_t438 = _t438 + 1
 do
 if (((((not T(e.aware)) and (not T(e.boss))) and (not T(e.dead))) and (not LT(0, e.lure))) and LT(Mabs((e.x - x)), r)) then
 e.aware = true
@@ -5820,11 +5831,11 @@ _M.Run.buff = function(self, k)
 local v
 v = 0
 do
-local _t438, _t439 = ITER(self.pl.buffs), 0
-while _t439 < _t438.n do
+local _t439, _t440 = ITER(self.pl.buffs), 0
+while _t440 < _t439.n do
 local b
-b = _t438[_t439]
-_t439 = _t439 + 1
+b = _t439[_t440]
+_t440 = _t440 + 1
 do
 v = (v + OR(b.st[k], 0))
 end
@@ -5869,31 +5880,31 @@ self:emit("steps")
 end
 end
 do
-local _t441 = LT(0, self.chaseT)
-if _t441 then
+local _t442 = LT(0, self.chaseT)
+if _t442 then
 self.chaseT = (self.chaseT - dt)
-local _t440 = self.chaseT
-_t441 = LE(_t440, 0)
+local _t441 = self.chaseT
+_t442 = LE(_t441, 0)
 end
-if (_t441 and (not T(self.gate))) then
+if (_t442 and (not T(self.gate))) then
 self:startChase()
 end
 end
 do
-local _t443 = (((T(self.night) and T(self.order)) and (self.order.id == "night")) and (not T(self.order.done)))
-if _t443 then
+local _t444 = (((T(self.night) and T(self.order)) and (self.order.id == "night")) and (not T(self.order.done)))
+if _t444 then
 self.wakeT = (OR(self.wakeT, 0) - dt)
-local _t442 = self.wakeT
-_t443 = LE(_t442, 0)
+local _t443 = self.wakeT
+_t444 = LE(_t443, 0)
 end
-if _t443 then
+if _t444 then
 self.wakeT = 1
 do
-local _t444, _t445 = ITER(self.foes), 0
-while _t445 < _t444.n do
+local _t445, _t446 = ITER(self.foes), 0
+while _t446 < _t445.n do
 local e
-e = _t444[_t445]
-_t445 = _t445 + 1
+e = _t445[_t446]
+_t446 = _t446 + 1
 do
 if (((((not T(e.dead)) and (not T(e.boss))) and (not T(e.aware))) and (not LT(0, e.charm))) and (Mabs((e.x - self.pl.x)) < 700)) then
 e.aware = true
@@ -5915,13 +5926,13 @@ if ((LE(self.nightSpawn, 0) and (LEN(self.foes) < 14)) and (not T(self.gate))) t
 local s, x
 self.nightN = (OR(self.nightN, 0) + 1)
 do
-local _t446
+local _t447
 if T(self.first) then
-_t446 = _M.C.nightSpawnFirst
+_t447 = _M.C.nightSpawnFirst
 else
-_t446 = Mmax(_M.C.nightMin, (_M.C.nightSpawn - (_M.C.nightStep * self.nightN)))
+_t447 = Mmax(_M.C.nightMin, (_M.C.nightSpawn - (_M.C.nightStep * self.nightN)))
 end
-self.nightSpawn = _t446
+self.nightSpawn = _t447
 end
 s = (LT(self.R(), 0.5) and (-1) or 1)
 x = _M.clamp((self.pl.x + (s * 520)), 20, (self.len - 24))
@@ -5966,11 +5977,11 @@ self:orderTick("night", dt)
 end
 self:pressFoes(sdt)
 do
-local _t447, _t448 = ITER(self.foes), 0
-while _t448 < _t447.n do
+local _t448, _t449 = ITER(self.foes), 0
+while _t449 < _t448.n do
 local e
-e = _t447[_t448]
-_t448 = _t448 + 1
+e = _t448[_t449]
+_t449 = _t449 + 1
 do
 self:stepFoe(e, sdt)
 end
@@ -5996,17 +6007,17 @@ _M.Run.bufferInput = function(self, inp)
 local p, B, W
 p = self.pl
 do
-local _t450 = p.bf
-if not T(_t450) then
+local _t451 = p.bf
+if not T(_t451) then
 p.bf = OBJ({}, nil)
-local _t449 = p.bf
-_t450 = _t449
+local _t450 = p.bf
+_t451 = _t450
 end
-B = _t450
+B = _t451
 end
 W = 0.16
 forEach(_M.SK, function(k, i)
-if ((not T(inp[k])) or (not T(_M.E.skillsOf(self.p)[i]))) then
+if ((not T(inp[k])) or (not T(_M.E.skillsOf(self.cp)[i]))) then
 do return end
 end
 if LT((W - 0.005), p.cds[i]) then
@@ -6066,11 +6077,11 @@ _M.Run.floorAt = function(self, x, y)
 local f
 f = 0
 do
-local _t451, _t452 = ITER(self.plats), 0
-while _t452 < _t451.n do
+local _t452, _t453 = ITER(self.plats), 0
+while _t453 < _t452.n do
 local q
-q = _t451[_t452]
-_t452 = _t452 + 1
+q = _t452[_t453]
+_t453 = _t453 + 1
 do
 if (((LT((q.x - 4), x) and LT(x, ((q.x + q.w) + 4))) and LE((y - 4), q.y)) and LT(q.y, f)) then
 f = q.y
@@ -6097,11 +6108,11 @@ if (LT(o.vy, 0) or LT(0, o.drop)) then
 do return end
 end
 do
-local _t453, _t454 = ITER(self.plats), 0
-while _t454 < _t453.n do
+local _t454, _t455 = ITER(self.plats), 0
+while _t455 < _t454.n do
 local q
-q = _t453[_t454]
-_t454 = _t454 + 1
+q = _t454[_t455]
+_t455 = _t455 + 1
 do
 if (((LT((q.x - (w_ * 0.3)), o.x) and LT(o.x, ((q.x + q.w) + (w_ * 0.3)))) and LE(prevY, (q.y + 1))) and LE(q.y, o.y)) then
 o.y = q.y
@@ -6129,9 +6140,9 @@ end
 end
 B = p.bf
 do
-local _t455 = Object_keys(B)
-for _t456 = 0, _t455.n - 1 do
-local k = _t455[_t456]
+local _t456 = Object_keys(B)
+for _t457 = 0, _t456.n - 1 do
+local k = _t456[_t457]
 do
 if LT(0, B[k]) then
 B[k] = (B[k] - dt)
@@ -6140,11 +6151,11 @@ end
 end
 end
 do
-local _t457, _t458 = ITER(ARR({[0] = "jumpBuf", "coyote", "dodgeCd", "dodgeBuf", "inv", "hurt", "gunCd", "guard", "counter", "stealth", "atkBuf", "comboT", "drop", "cast", "fort", "tired", "atkLock", "turn", "rip", "block", "accT", "sick", ("finT")}, 23)), 0
-while _t458 < _t457.n do
+local _t458, _t459 = ITER(ARR({[0] = "jumpBuf", "coyote", "dodgeCd", "dodgeBuf", "inv", "hurt", "gunCd", "guard", "counter", "stealth", "atkBuf", "comboT", "drop", "cast", "fort", "tired", "atkLock", "turn", "rip", "block", "accT", "sick", ("finT")}, 23)), 0
+while _t459 < _t458.n do
 local k
-k = _t457[_t458]
-_t458 = _t458 + 1
+k = _t458[_t459]
+_t459 = _t459 + 1
 do
 if LT(0, p[k]) then
 p[k] = (p[k] - dt)
@@ -6176,15 +6187,15 @@ self:stepExec(dt)
 do return end
 end
 do
-local _t459, _t460 = ITER(p.buffs), 0
-while _t460 < _t459.n do
+local _t460, _t461 = ITER(p.buffs), 0
+while _t461 < _t460.n do
 local b
-b = _t459[_t460]
-_t460 = _t460 + 1
+b = _t460[_t461]
+_t461 = _t461 + 1
 do
 b.t = (b.t - dt)
 if T(b.regen) then
-p.hp = Mmin(Mmax(p.hp, self:cap()), (p.hp + ((b.regen * dt) * (1 + (self.p.lv * 0.12)))))
+p.hp = Mmin(Mmax(p.hp, self:cap()), (p.hp + ((b.regen * dt) * (1 + (self.cp.lv * 0.12)))))
 end
 end
 end
@@ -6215,19 +6226,19 @@ if LT(od.k.trail, p.runD) then
 local b
 p.runD = 0
 b = sort(filter(self.foes, function(e)
-local _t461 = self:canAim(e)
-if T(_t461) then
-_t461 = (e.st ~= "lurk")
-end
-local _t462 = _t461
+local _t462 = self:canAim(e)
 if T(_t462) then
-_t462 = LT(Mabs((e.x - p.x)), od.k.trailR)
+_t462 = (e.st ~= "lurk")
 end
 local _t463 = _t462
 if T(_t463) then
-_t463 = (Mabs((e.y - p.y)) < 130)
+_t463 = LT(Mabs((e.x - p.x)), od.k.trailR)
 end
-return _t463
+local _t464 = _t463
+if T(_t464) then
+_t464 = (Mabs((e.y - p.y)) < 130)
+end
+return _t464
 end), function(a, b)
 return (Mabs((a.x - p.x)) - Mabs((b.x - p.x)))
 end)[0]
@@ -6241,7 +6252,7 @@ p.stam = Mmin(s.stam, (p.stam + (((34 * s.streg) * dt) * (LT(0, p.dodgeT) and 0 
 spd = (((((178 * self:slowK()) * (s.spd + self:buff("spd"))) * (LT(0, p.stealth) and 1.15 or 1)) * (LT(0, p.daze) and 0.6 or 1)) * (T(p.snipe) and 0 or 1))
 mx = _M.clamp(OR(inp.mx, 0), (-1), 1)
 busy = (((LT(0, p.atkT) or LT(0, p.use)) or LT(0, p.cast)) or p.flurry)
-dcost = ((includes(self.p.evos, "ghost") and 14 or 28) * (T(self.pk.sneakers) and 0.7 or 1))
+dcost = ((includes(self.cp.evos, "ghost") and 14 or 28) * (T(self.pk.sneakers) and 0.7 or 1))
 if ((((LT(0, p.dodgeBuf) and LE(p.dodgeT, 0)) and LE(p.dodgeCd, 0)) and LT(p.stam, dcost)) and (not LT(0, p.tired))) then
 p.tired = 0.8
 self:emit("tired")
@@ -6282,11 +6293,11 @@ p.x = (p.x + (p.dir * mv))
 p.vx = 0
 p.inv = Mmax(p.inv, 0.08)
 do
-local _t464, _t465 = ITER(self.foes), 0
-while _t465 < _t464.n do
+local _t465, _t466 = ITER(self.foes), 0
+while _t466 < _t465.n do
 local e
-e = _t464[_t465]
-_t465 = _t465 + 1
+e = _t465[_t466]
+_t466 = _t466 + 1
 do
 if (((((not T(e.dead)) and (not T(e.charm))) and (not has(d.hit, e.id))) and (Mabs((e.x - p.x)) < (34 + (e.w / 2)))) and (Mabs(((e.y - (e.h / 2)) - (p.y - 31))) < 60)) then
 add(d.hit, e.id)
@@ -6307,11 +6318,11 @@ if (not T(p.bootHit)) then
 p.bootHit = NewSet()
 end
 do
-local _t466, _t467 = ITER(self.foes), 0
-while _t467 < _t466.n do
+local _t467, _t468 = ITER(self.foes), 0
+while _t468 < _t467.n do
 local e
-e = _t466[_t467]
-_t467 = _t467 + 1
+e = _t467[_t468]
+_t468 = _t468 + 1
 do
 if ((((T(self:canAim(e)) and (not T(e.boss))) and (not has(p.bootHit, e.id))) and (Mabs((e.x - p.x)) < (24 + (e.w / 2)))) and (Mabs((e.y - p.y)) < 50)) then
 add(p.bootHit, e.id)
@@ -6336,11 +6347,11 @@ end
 if T(p.cutHit) then
 p.atkBuf = 0
 do
-local _t468, _t469 = ITER(self.foes), 0
-while _t469 < _t468.n do
+local _t469, _t470 = ITER(self.foes), 0
+while _t470 < _t469.n do
 local e
-e = _t468[_t469]
-_t469 = _t469 + 1
+e = _t469[_t470]
+_t470 = _t470 + 1
 do
 if (((((not T(e.dead)) and (not LT(0, e.charm))) and (not has(p.cutHit, e.id))) and (Mabs((e.x - p.x)) < (40 + (e.w / 2)))) and (Mabs((e.y - p.y)) < 66)) then
 add(p.cutHit, e.id)
@@ -6350,13 +6361,13 @@ end
 end
 end
 end
-if includes(self.p.evos, "ghost") then
+if includes(self.cp.evos, "ghost") then
 do
-local _t470, _t471 = ITER(self.foes), 0
-while _t471 < _t470.n do
+local _t471, _t472 = ITER(self.foes), 0
+while _t472 < _t471.n do
 local e
-e = _t470[_t471]
-_t471 = _t471 + 1
+e = _t471[_t472]
+_t472 = _t472 + 1
 do
 if ((((not T(e.dead)) and (not has(p.ghostHit, e.id))) and (Mabs((e.x - p.x)) < (26 + (e.w / 2)))) and (Mabs((e.y - p.y)) < 60)) then
 add(p.ghostHit, e.id)
@@ -6377,20 +6388,20 @@ end
 k = (T(p.search) and 0 or (LT(0, p.use) and 0.35 or (LT(0, p.atkT) and (T(p.ground) and 0.28 or 0.8) or 1)))
 wd = self:wind()
 do
-local _t474 = ((mx * spd) * k)
-local _t473
+local _t475 = ((mx * spd) * k)
+local _t474
 if ((T(wd) and T(mx)) and T(p.ground)) then
-local _t472
+local _t473
 if (_M.sign(mx) == wd) then
-_t472 = self.rule.with
+_t473 = self.rule.with
 else
-_t472 = self.rule.against
+_t473 = self.rule.against
 end
-_t473 = _t472
+_t474 = _t473
 else
-_t473 = 1
+_t474 = 1
 end
-tgt = (_t474 * _t473)
+tgt = (_t475 * _t474)
 end
 acc = (T(p.ground) and 2300 or 1300)
 p.vx = (p.vx + _M.clamp((tgt - p.vx), ((-acc) * dt), (acc * dt)))
@@ -6440,23 +6451,23 @@ p.airN = 0
 do
 local t
 t = find(self.foes, function(e)
-local _t475 = e.launch
-if T(_t475) then
-_t475 = (not T(e.dead))
-end
-local _t476 = _t475
+local _t476 = e.launch
 if T(_t476) then
-_t476 = (not T(e.ground))
+_t476 = (not T(e.dead))
 end
 local _t477 = _t476
 if T(_t477) then
-_t477 = (Mabs((e.x - p.x)) < 190)
+_t477 = (not T(e.ground))
 end
 local _t478 = _t477
 if T(_t478) then
-_t478 = LT((p.y - 170), e.y)
+_t478 = (Mabs((e.x - p.x)) < 190)
 end
-return _t478
+local _t479 = _t478
+if T(_t479) then
+_t479 = LT((p.y - 170), e.y)
+end
+return _t479
 end)
 if T(t) then
 p.dir = _M.sign((t.x - p.x))
@@ -6472,27 +6483,27 @@ if ((not T(inp.jumpHeld)) and LT(p.vy, (-260))) then
 p.vy = (p.vy + (2600 * dt))
 end
 do
-local _t483 = p.vy
-local _t482 = (_M.G * dt)
-local _t481
+local _t484 = p.vy
+local _t483 = (_M.G * dt)
+local _t482
 if T(p.dive) then
-_t481 = 1
+_t482 = 1
+else
+local _t481
+if LT(0, p.airT) then
+_t481 = _M.D.ACT.hang
 else
 local _t480
-if LT(0, p.airT) then
-_t480 = _M.D.ACT.hang
-else
-local _t479
 if (T(inp.jumpHeld) and (Mabs(p.vy) < 95)) then
-_t479 = _M.D.ACT.apex
+_t480 = _M.D.ACT.apex
 else
-_t479 = 1
-end
-_t480 = _t479
+_t480 = 1
 end
 _t481 = _t480
 end
-p.vy = Mmin(900, (_t483 + (_t482 * _t481)))
+_t482 = _t481
+end
+p.vy = Mmin(900, (_t484 + (_t483 * _t482)))
 end
 if T(p.dive) then
 p.vy = _M.D.ACT.dive.v
@@ -6508,13 +6519,13 @@ end
 p.x = (p.x + (p.vx * dt))
 if (not T(p.ground)) then
 do
-local _t484
+local _t485
 if (p.topY == nil) then
-_t484 = p.y
+_t485 = p.y
 else
-_t484 = p.topY
+_t485 = p.topY
 end
-p.topY = Mmin(_t484, p.y)
+p.topY = Mmin(_t485, p.y)
 end
 end
 self:land(p, _M.PW, py)
@@ -6533,14 +6544,14 @@ self:diveLand()
 end
 end
 do
-local _t486 = p.x
-local _t485
+local _t487 = p.x
+local _t486
 if T(self.gate) then
-_t485 = (self.arena + 10)
+_t486 = (self.arena + 10)
 else
-_t485 = 14
+_t486 = 14
 end
-p.x = _M.clamp(_t486, _t485, (self.len - 14))
+p.x = _M.clamp(_t487, _t486, (self.len - 14))
 end
 if ((((T(self.boss) and (not T(self.boss.dead))) and (not T(self.gate))) and LT(self:gateX(), p.x)) and (not (T(self.first) and LT(self.room.t, 1.9)))) then
 self.gate = true
@@ -6579,24 +6590,24 @@ n = LEN(M.steps)
 p.combo = (LT(0, p.comboT) and (MOD(p.combo, n) + 1) or 1)
 p.air = (not T(p.ground))
 do
-local _t487 = p.ground
-if T(_t487) then
-_t487 = (not T(p.block))
+local _t488 = p.ground
+if T(_t488) then
+_t488 = (not T(p.block))
 end
-local _t490 = _t487
-if T(_t490) then
-local _t489 = self.t
-local _t488 = self.dodgeAt
-if not T(_t488) then
-_t488 = (-9)
-end
-_t490 = LT((_t489 - _t488), (0.34 + _M.D.ACT.up))
-end
-local _t491 = _t490
+local _t491 = _t488
 if T(_t491) then
-_t491 = (self.upAt ~= self.dodgeAt)
+local _t490 = self.t
+local _t489 = self.dodgeAt
+if not T(_t489) then
+_t489 = (-9)
 end
-p.up = _t491
+_t491 = LT((_t490 - _t489), (0.34 + _M.D.ACT.up))
+end
+local _t492 = _t491
+if T(_t492) then
+_t492 = (self.upAt ~= self.dodgeAt)
+end
+p.up = _t492
 end
 if T(p.up) then
 self.upAt = self.dodgeAt
@@ -6604,27 +6615,27 @@ self:emit("upper", OBJ({x = p.x, y = p.y, d = p.dir}, _K[95]))
 end
 do
 p.step = M.steps[(p.combo - 1)]
-local _t492 = p.step
-S_ = _t492
+local _t493 = p.step
+S_ = _t493
 end
 rg = (w_.range * s.reach)
 if LT(0, p.turn) then
 local nr
 nr = function(d)
 return some(self.foes, function(f)
-local _t493 = self:canAim(f)
-if T(_t493) then
-_t493 = (((f.x - p.x) * d) > ((-f.w) * 0.3))
-end
-local _t494 = _t493
+local _t494 = self:canAim(f)
 if T(_t494) then
-_t494 = (((f.x - p.x) * d) < (rg + (f.w / 2)))
+_t494 = (((f.x - p.x) * d) > ((-f.w) * 0.3))
 end
 local _t495 = _t494
 if T(_t495) then
-_t495 = (Mabs((f.y - p.y)) < 70)
+_t495 = (((f.x - p.x) * d) < (rg + (f.w / 2)))
 end
-return _t495
+local _t496 = _t495
+if T(_t496) then
+_t496 = (Mabs((f.y - p.y)) < 70)
+end
+return _t496
 end)
 end
 if ((not T(nr(p.dir))) and T(nr((-p.dir)))) then
@@ -6632,44 +6643,44 @@ p.dir = (-p.dir)
 end
 end
 do
-local _t496
-if LT(0, p.turn) then
-_t496 = (1 + OR(M.turn, 0))
-else
-_t496 = 1
-end
-local _t498 = _t496
 local _t497
-if LT(0, p.rip) then
-_t497 = (1 + M.block.up)
+if LT(0, p.turn) then
+_t497 = (1 + OR(M.turn, 0))
 else
 _t497 = 1
 end
-p.swK = (_t498 * _t497)
+local _t499 = _t497
+local _t498
+if LT(0, p.rip) then
+_t498 = (1 + M.block.up)
+else
+_t498 = 1
+end
+p.swK = (_t499 * _t498)
 end
 p.turn = 0
 p.rip = 0
 if (T(M.block) and (p.combo == 1)) then
 do
-local _t499 = tw.win
-if not T(_t499) then
-_t499 = M.block.win
+local _t500 = tw.win
+if not T(_t500) then
+_t500 = M.block.win
 end
-p.block = _t499
+p.block = _t500
 end
 end
 do
-local _t504 = S_.t
-local _t503 = w_.spd
-local _t502 = (s.aspd + self:buff("aspd"))
-local _t501 = p.acc
-local _t500
+local _t505 = S_.t
+local _t504 = w_.spd
+local _t503 = (s.aspd + self:buff("aspd"))
+local _t502 = p.acc
+local _t501
 if (T(tw.v) and (tw.id == "accel")) then
-_t500 = tw.v
+_t501 = tw.v
 else
-_t500 = 0
+_t501 = 0
 end
-p.atkDur = (_t504 / (_t503 * (_t502 + (_t501 * _t500))))
+p.atkDur = (_t505 / (_t504 * (_t503 + (_t502 * _t501))))
 end
 p.atkT = p.atkDur
 p.atkHit = nil
@@ -6685,11 +6696,11 @@ local b, bd, off, x1
 b = nil
 bd = S_.pass
 do
-local _t505, _t506 = ITER(self.foes), 0
-while _t506 < _t505.n do
+local _t506, _t507 = ITER(self.foes), 0
+while _t507 < _t506.n do
 local f
-f = _t505[_t506]
-_t506 = _t506 + 1
+f = _t506[_t507]
+_t507 = _t507 + 1
 do
 if ((T(self:canAim(f)) and (f.st ~= "lurk")) and (Mabs((f.y - p.y)) < 60)) then
 local dx
@@ -6704,26 +6715,26 @@ end
 end
 off = (T(b) and Mmax(S_.behind, (T(b.boss) and ((b.w * 0.35) + 26) or 0)) or 0)
 do
-local _t507
+local _t508
 if T(b) then
-_t507 = (b.x + (p.dir * off))
+_t508 = (b.x + (p.dir * off))
 else
-_t507 = (p.x + (p.dir * S_.dash))
+_t508 = (p.x + (p.dir * S_.dash))
 end
-x1 = _t507
+x1 = _t508
 end
 if (T(p.ground) and T(p.plat)) then
 x1 = _M.clamp(x1, (p.plat.x + 4), ((p.plat.x + p.plat.w) - 4))
 end
 do
-local _t509 = x1
-local _t508
+local _t510 = x1
+local _t509
 if T(self.gate) then
-_t508 = (self.arena + 12)
+_t509 = (self.arena + 12)
 else
-_t508 = 16
+_t509 = 16
 end
-x1 = _M.clamp(_t509, _t508, (self.len - 16))
+x1 = _M.clamp(_t510, _t509, (self.len - 16))
 end
 if (T(b) and (((x1 - b.x) * p.dir) < 20)) then
 x1 = ((((b.x - p.x) * p.dir) > 44) and (b.x - (p.dir * 40)) or p.x)
@@ -6737,32 +6748,32 @@ self:emit("pass", OBJ({x = p.x, y = p.y, x2 = x1, d = p.dir}, _K[104]))
 else
 if T(p.ground) then
 do
-local _t512 = p.dir
-local _t511
+local _t513 = p.dir
+local _t512
 if (T(tw.lunge) and (p.combo == 1)) then
-_t511 = tw.lunge
+_t512 = tw.lunge
 else
-local _t510 = S_.lunge
-if not T(_t510) then
-_t510 = (T(S_.fin) and 210 or 120)
+local _t511 = S_.lunge
+if not T(_t511) then
+_t511 = (T(S_.fin) and 210 or 120)
 end
-_t511 = _t510
+_t512 = _t511
 end
-p.vx = (_t512 * _t511)
+p.vx = (_t513 * _t512)
 end
 self:lungeTo(rg, mx)
 end
 end
 do
-local _t514 = p.x
-local _t515 = p.y
-local _t516 = p.dir
-local _t517 = ((S_.pose == 2) and 2 or (T(S_.fin) and 3 or 1))
-local _t513 = S_.fin
-if T(_t513) then
-_t513 = s.back
+local _t515 = p.x
+local _t516 = p.y
+local _t517 = p.dir
+local _t518 = ((S_.pose == 2) and 2 or (T(S_.fin) and 3 or 1))
+local _t514 = S_.fin
+if T(_t514) then
+_t514 = s.back
 end
-self:emit("swing", OBJ({x = _t514, y = _t515, d = _t516, c = _t517, back = _t513, mv = self.p.jobs[0], dur = p.atkDur, n = p.combo, fin = S_.fin, wt = w_.wt}, _K[105]))
+self:emit("swing", OBJ({x = _t515, y = _t516, d = _t517, c = _t518, back = _t514, mv = self.cp.jobs[0], dur = p.atkDur, n = p.combo, fin = S_.fin, wt = w_.wt}, _K[105]))
 end
 end
 if LT(0, p.atkT) then
@@ -6792,20 +6803,20 @@ if (not T(p.atkHit)) then
 p.atkHit = NewSet()
 end
 do
-local _t519 = (w_.range * s.reach)
-local _t518 = S_.rng
-if not T(_t518) then
-_t518 = (T(fin) and 1.15 or 1)
+local _t520 = (w_.range * s.reach)
+local _t519 = S_.rng
+if not T(_t519) then
+_t519 = (T(fin) and 1.15 or 1)
 end
-rng = (_t519 * _t518)
+rng = (_t520 * _t519)
 end
 n0 = p.atkHit.size
 do
-local _t520, _t521 = ITER(self.foes), 0
-while _t521 < _t520.n do
+local _t521, _t522 = ITER(self.foes), 0
+while _t522 < _t521.n do
 local e
-e = _t520[_t521]
-_t521 = _t521 + 1
+e = _t521[_t522]
+_t522 = _t522 + 1
 repeat
 do
 local dx, m, o, one
@@ -6821,14 +6832,14 @@ do break end
 end
 add(p.atkHit, e.id)
 do
-local _t523 = Sm
-local _t522
+local _t524 = Sm
+local _t523
 if T(fin) then
-_t522 = s.fin
+_t523 = s.fin
 else
-_t522 = 1
+_t523 = 1
 end
-m = ((_t523 * _t522) * p.swK)
+m = ((_t524 * _t523) * p.swK)
 end
 if T(p.air) then
 m = (m * 1.12)
@@ -6837,48 +6848,48 @@ if T(p.aimed) then
 m = (m * (1 + tw.m))
 end
 do
-local _t525 = ((((dx < 0) and T(fin)) and (-1) or 1) * p.dir)
-local _t524
+local _t526 = ((((dx < 0) and T(fin)) and (-1) or 1) * p.dir)
+local _t525
 if (S_.kx ~= nil) then
-_t524 = S_.kx
+_t525 = S_.kx
 else
-_t524 = (T(fin) and ((tw.id == "drag") and 30 or ((260 * w_.kb) * (T(self.T.mi4) and 1.6 or 1))) or (90 * w_.kb))
+_t525 = (T(fin) and ((tw.id == "drag") and 30 or ((260 * w_.kb) * (T(self.T.mi4) and 1.6 or 1))) or (90 * w_.kb))
 end
-local _t532 = (_t525 * _t524)
-local _t528
+local _t533 = (_t526 * _t525)
+local _t529
 if T(p.up) then
-_t528 = self:liftV(e)
+_t529 = self:liftV(e)
+else
+local _t528
+if (S_.ky ~= nil) then
+_t528 = S_.ky
 else
 local _t527
-if (S_.ky ~= nil) then
-_t527 = S_.ky
-else
-local _t526
 if (T(fin) and (not T(p.air))) then
-_t526 = self:liftV(e)
+_t527 = self:liftV(e)
 else
-_t526 = 0
-end
-_t527 = _t526
+_t527 = 0
 end
 _t528 = _t527
 end
-local _t533 = _t528
-local _t530 = w_.poise
-local _t529 = S_.poise
-if not T(_t529) then
-_t529 = (T(fin) and 2 or 1)
+_t529 = _t528
 end
-local _t534 = (_t530 * _t529)
-local _t535 = fin
-local _t536 = M.proc
-local _t531
+local _t534 = _t529
+local _t531 = w_.poise
+local _t530 = S_.poise
+if not T(_t530) then
+_t530 = (T(fin) and 2 or 1)
+end
+local _t535 = (_t531 * _t530)
+local _t536 = fin
+local _t537 = M.proc
+local _t532
 if T(S_.bag) then
-_t531 = M.matP
+_t532 = M.matP
 else
-_t531 = 0
+_t532 = 0
 end
-o = OBJ({kx = _t532, ky = _t533, poise = _t534, src = "melee", fin = _t535, proc = _t536, matP = _t531}, _K[106])
+o = OBJ({kx = _t533, ky = _t534, poise = _t535, src = "melee", fin = _t536, proc = _t537, matP = _t532}, _K[106])
 end
 one = (not T(p.first))
 p.first = true
@@ -6922,31 +6933,31 @@ end
 end, p.dir)
 if (T(fin) and (not T(p.quaked))) then
 p.quaked = true
-if includes(self.p.evos, "quake") then
+if includes(self.cp.evos, "quake") then
 push(self.shots, OBJ({x = (p.x + (p.dir * 30)), y = (p.y - 10), vx = (p.dir * 420), vy = 0, life = 0.75, dmg = (self:wdmg() * 0.9), own = 1, kind = "wave", pierce = 9, hit = NewSet(), r = 26}, _K[109]))
 end
 self:onFin()
 if (((self.cls == "blade") and LE(10, self.ml.blade)) and (tw.id ~= "after")) then
 do
-local _t537
-if T(p.pass) then
-_t537 = p.pass.x0
-else
-_t537 = p.x
-end
-self.after = OBJ({t = 0.24, x = _t537, y = p.y, d = p.dir, r = rng, dmg = (((self:wdmg() * S_.m) * s.fin) * 0.4), reach = (T(p.pass) and Mabs((p.pass.x1 - p.pass.x0)) or 0)}, _K[110])
-end
-end
-if (tw.id == "after") then
-do
-local _t539 = tw.delay
 local _t538
 if T(p.pass) then
 _t538 = p.pass.x0
 else
 _t538 = p.x
 end
-self.after = OBJ({t = _t539, x = _t538, y = p.y, d = p.dir, r = rng, dmg = (((self:wdmg() * S_.m) * s.fin) * tw.m), reach = (T(p.pass) and Mabs((p.pass.x1 - p.pass.x0)) or 0)}, _K[110])
+self.after = OBJ({t = 0.24, x = _t538, y = p.y, d = p.dir, r = rng, dmg = (((self:wdmg() * S_.m) * s.fin) * 0.4), reach = (T(p.pass) and Mabs((p.pass.x1 - p.pass.x0)) or 0)}, _K[110])
+end
+end
+if (tw.id == "after") then
+do
+local _t540 = tw.delay
+local _t539
+if T(p.pass) then
+_t539 = p.pass.x0
+else
+_t539 = p.x
+end
+self.after = OBJ({t = _t540, x = _t539, y = p.y, d = p.dir, r = rng, dmg = (((self:wdmg() * S_.m) * s.fin) * tw.m), reach = (T(p.pass) and Mabs((p.pass.x1 - p.pass.x0)) or 0)}, _K[110])
 end
 end
 end
@@ -6972,11 +6983,11 @@ if LE(a.t, 0) then
 self.after = nil
 self:emit("after", OBJ({x = a.x, y = a.y, d = a.d, r = a.r}, _K[108]))
 do
-local _t540, _t541 = ITER(self.foes), 0
-while _t541 < _t540.n do
+local _t541, _t542 = ITER(self.foes), 0
+while _t542 < _t541.n do
 local e
-e = _t540[_t541]
-_t541 = _t541 + 1
+e = _t541[_t542]
+_t542 = _t542 + 1
 do
 local dx
 dx = ((e.x - a.x) * a.d)
@@ -6998,11 +7009,11 @@ f.t = 0.085
 f.n = f.n - 1
 tot = 0
 do
-local _t542, _t543 = ITER(self.foes), 0
-while _t543 < _t542.n do
+local _t543, _t544 = ITER(self.foes), 0
+while _t544 < _t543.n do
 local e
-e = _t542[_t543]
-_t543 = _t543 + 1
+e = _t543[_t544]
+_t544 = _t544 + 1
 do
 if ((not T(e.dead)) and (not T(e.charm))) then
 local dx
@@ -7031,11 +7042,11 @@ local c
 b.t = 0.11
 b.n = b.n - 1
 c = filter(self.foes, function(e)
-local _t544 = self:canAim(e)
-if T(_t544) then
-_t544 = (Mabs((e.x - p.x)) < 430)
+local _t545 = self:canAim(e)
+if T(_t545) then
+_t545 = (Mabs((e.x - p.x)) < 430)
 end
-return _t544
+return _t545
 end)
 if TN(LEN(c)) then
 local e
@@ -7043,14 +7054,14 @@ e = c[I0((self.R() * LEN(c)))]
 self:emit("blink", OBJ({x = p.x, y = p.y, x2 = e.x, y2 = e.y}, _K[91]))
 p.dir = (LT(self.R(), 0.5) and 1 or (-1))
 do
-local _t546 = (e.x - (p.dir * 34))
-local _t545
+local _t547 = (e.x - (p.dir * 34))
+local _t546
 if T(self.gate) then
-_t545 = (self.arena + 10)
+_t546 = (self.arena + 10)
 else
-_t545 = 14
+_t546 = 14
 end
-p.x = _M.clamp(_t546, _t545, (self.len - 14))
+p.x = _M.clamp(_t547, _t546, (self.len - 14))
 end
 p.y = e.y
 p.vy = 0
@@ -7075,8 +7086,8 @@ b.t = (b.t + b.g.gap)
 self:fireGun(b.g, b.dmg, b.cost, b.calm)
 do
 b.n = b.n - 1
-local _t547 = b.n
-if (_t547 <= 0) then
+local _t548 = b.n
+if (_t548 <= 0) then
 p.bst = nil
 end
 end
@@ -7118,10 +7129,10 @@ self.p.items.molotov = self.p.items.molotov - 1
 end
 p.cast = 0.3
 do
-local _t548 = self:lob()
-vx = _t548[0]
-vy = _t548[1]
-ty = _t548[2]
+local _t549 = self:lob()
+vx = _t549[0]
+vy = _t549[1]
+ty = _t549[2]
 end
 push(self.shots, OBJ({x = (p.x + (p.dir * 14)), y = (p.y - 48), vx = vx, vy = vy, ty = ty, g = 1100, life = 3, own = 1, kind = "molotov", dmg = self:wdmg(), r = 8}, _K[112]))
 self:emit("throw", OBJ({x = p.x, y = p.y}, _K[60]))
@@ -7130,11 +7141,11 @@ self.near = nil
 best = 46
 if (T(p.ground) and (not T(self.gate))) then
 do
-local _t549, _t550 = ITER(self.conts), 0
-while _t550 < _t549.n do
+local _t550, _t551 = ITER(self.conts), 0
+while _t551 < _t550.n do
 local c
-c = _t549[_t550]
-_t550 = _t550 + 1
+c = _t550[_t551]
+_t551 = _t551 + 1
 repeat
 do
 local d
@@ -7154,11 +7165,11 @@ end
 self.nearExit = nil
 bx = 44
 do
-local _t551, _t552 = ITER(self.exits), 0
-while _t552 < _t551.n do
+local _t552, _t553 = ITER(self.exits), 0
+while _t553 < _t552.n do
 local x
-x = _t551[_t552]
-_t552 = _t552 + 1
+x = _t552[_t553]
+_t553 = _t553 + 1
 do
 local d
 d = Mabs((x.x - p.x))
@@ -7173,28 +7184,28 @@ do
 local e, d
 e = ((LT(mx, (-0.3)) and LT(p.x, 20)) and "l" or ((LT(0.3, mx) and LT((self.len - 20), p.x)) and "r" or nil))
 do
-local _t553 = e
-if T(_t553) then
-_t553 = LT((-20), p.y)
-end
-local _t554 = _t553
+local _t554 = e
 if T(_t554) then
-_t554 = (not T(p.dash))
+_t554 = LT((-20), p.y)
 end
 local _t555 = _t554
 if T(_t555) then
-_t555 = find(self.exits, function(x)
+_t555 = (not T(p.dash))
+end
+local _t556 = _t555
+if T(_t556) then
+_t556 = find(self.exits, function(x)
 return ((x.dir == e) and (not T(x.secret)))
 end)
 end
-d = _t555
+d = _t556
 end
 if (T(d) and (not T(self.gate))) then
 if (T(self:canPass(d)) and (not T(self.room.hot))) then
 do
 self.push = (self.push + dt)
-local _t556 = self.push
-if LT(0.08, _t556) then
+local _t557 = self.push
+if LT(0.08, _t557) then
 self:enter(d.to)
 do return end
 end
@@ -7214,13 +7225,13 @@ if LT(0, B.swap) then
 self:wear(self.offer.g)
 else
 do
-local _t558 = (((not T(self.near)) and (not T(self.nearExit))) and (not T(p.search)))
-if _t558 then
+local _t559 = (((not T(self.near)) and (not T(self.nearExit))) and (not T(p.search)))
+if _t559 then
 self.offer.t = (self.offer.t - dt)
-local _t557 = self.offer.t
-_t558 = LE(_t557, 0)
+local _t558 = self.offer.t
+_t559 = LE(_t558, 0)
 end
-if _t558 then
+if _t559 then
 self.offer = nil
 end
 end
@@ -7321,32 +7332,32 @@ end
 if (tw.id == "cog") then
 local l
 l = slice(sort(filter(self.foes, function(f)
-local _t559 = self:canAim(f)
-if T(_t559) then
-_t559 = (f.st ~= "lurk")
-end
-local _t560 = _t559
+local _t560 = self:canAim(f)
 if T(_t560) then
-_t560 = (((f.x - p.x) * p.dir) > 0)
+_t560 = (f.st ~= "lurk")
 end
 local _t561 = _t560
 if T(_t561) then
-_t561 = LT(((f.x - p.x) * p.dir), tw.r)
+_t561 = (((f.x - p.x) * p.dir) > 0)
 end
 local _t562 = _t561
 if T(_t562) then
-_t562 = (Mabs((f.y - p.y)) < 90)
+_t562 = LT(((f.x - p.x) * p.dir), tw.r)
 end
-return _t562
+local _t563 = _t562
+if T(_t563) then
+_t563 = (Mabs((f.y - p.y)) < 90)
+end
+return _t563
 end), function(a, b)
 return (Mabs((b.x - p.x)) - Mabs((a.x - p.x)))
 end), 0, tw.n)
 do
-local _t563, _t564 = ITER(l), 0
-while _t564 < _t563.n do
+local _t564, _t565 = ITER(l), 0
+while _t565 < _t564.n do
 local f
-f = _t563[_t564]
-_t564 = _t564 + 1
+f = _t564[_t565]
+_t565 = _t565 + 1
 do
 self:emit("cog", OBJ({x = (p.x + (p.dir * 30)), y = (p.y - 34), x2 = f.x, y2 = (f.y - (f.h * 0.5))}, _K[91]))
 self:hitFoe(f, (W * tw.m), OBJ({src = "echo", poise = 3}, _K[92]))
@@ -7354,11 +7365,11 @@ end
 end
 end
 do
-local _t565, _t566 = ITER(self.turrets), 0
-while _t566 < _t565.n do
+local _t566, _t567 = ITER(self.turrets), 0
+while _t567 < _t566.n do
 local t
-t = _t565[_t566]
-_t566 = _t566 + 1
+t = _t566[_t567]
+_t567 = _t567 + 1
 do
 t.cd = 0
 end
@@ -7368,23 +7379,23 @@ end
 if (tw.id == "drag") then
 local l
 l = filter(self.foes, function(f)
-local _t567 = self:canAim(f)
-if T(_t567) then
-_t567 = (not T(f.boss))
-end
-local _t568 = _t567
+local _t568 = self:canAim(f)
 if T(_t568) then
-_t568 = (((f.x - p.x) * p.dir) > 45)
+_t568 = (not T(f.boss))
 end
 local _t569 = _t568
 if T(_t569) then
-_t569 = LT(((f.x - p.x) * p.dir), tw.r)
+_t569 = (((f.x - p.x) * p.dir) > 45)
 end
 local _t570 = _t569
 if T(_t570) then
-_t570 = (Mabs((f.y - p.y)) < 60)
+_t570 = LT(((f.x - p.x) * p.dir), tw.r)
 end
-return _t570
+local _t571 = _t570
+if T(_t571) then
+_t571 = (Mabs((f.y - p.y)) < 60)
+end
+return _t571
 end)
 if T(e.boss) then
 e.slow = tw.slow
@@ -7393,11 +7404,11 @@ end
 if TN(LEN(l)) then
 self.pulls = OBJ({t = 0.14, l = l, x = p.x}, _K[119])
 do
-local _t571, _t572 = ITER(l), 0
-while _t572 < _t571.n do
+local _t572, _t573 = ITER(l), 0
+while _t573 < _t572.n do
 local f
-f = _t571[_t572]
-_t572 = _t572 + 1
+f = _t572[_t573]
+_t573 = _t573 + 1
 do
 f.stagger = Mmax(f.stagger, 0.25)
 f.aware = true
@@ -7417,20 +7428,20 @@ _M.Run.bite = function(self, e)
 local w_
 w_ = self.tw
 do
-local _t575 = e.dmg
-local _t574
+local _t576 = e.dmg
+local _t575
 if ((w_.id == "train") and LE(w_.need, OR(e.tox, 0))) then
-local _t573
+local _t574
 if T(e.boss) then
-_t573 = w_.boss
+_t574 = w_.boss
 else
-_t573 = w_.cut
+_t574 = w_.cut
 end
-_t574 = (1 - _t573)
+_t575 = (1 - _t574)
 else
-_t574 = 1
+_t575 = 1
 end
-return ((_t575 * _t574) * (LT(self.t, e.hex) and (1 - w_.take) or 1))
+return ((_t576 * _t575) * (LT(self.t, e.hex) and (1 - w_.take) or 1))
 end
 end
 _M.Run.lob = function(self)
@@ -7439,11 +7450,11 @@ p = self.pl
 b = nil
 bd = 330
 do
-local _t576, _t577 = ITER(self.foes), 0
-while _t577 < _t576.n do
+local _t577, _t578 = ITER(self.foes), 0
+while _t578 < _t577.n do
 local e
-e = _t576[_t577]
-_t577 = _t577 + 1
+e = _t577[_t578]
+_t578 = _t578 + 1
 do
 if (T(self:canAim(e)) and (e.st ~= "lurk")) then
 local dx
@@ -7474,18 +7485,18 @@ local w_, b, a
 w_ = self.wep
 b = _M.D.MELEE[w_.base]
 a = (self.st.atk + self:buff("atk"))
-if (includes(self.p.evos, "vampire") and LT(self.pl.hp, (self.st.hp * 0.4))) then
+if (includes(self.cp.evos, "vampire") and LT(self.pl.hp, (self.st.hp * 0.4))) then
 a = (a * 1.3)
 end
 do
-local _t579 = ((b.dmg * _M.E.gearPower(w_)) * a)
-local _t578
+local _t580 = ((b.dmg * _M.E.gearPower(w_)) * a)
+local _t579
 if T(sk) then
-_t578 = self.ks
+_t579 = self.ks
 else
-_t578 = (self.km * 1.2)
+_t579 = (self.km * 1.2)
 end
-return (_t579 * _t578)
+return (_t580 * _t579)
 end
 end
 _M.Run.heal = function(self, n, quiet)
@@ -7516,15 +7527,15 @@ g = _M.D.GUN[self.gun.base]
 m = self.p.mats
 need = OR(g.cost, 1)
 do
-local _t580 = self.st.charge
-if T(_t580) then
-_t580 = LE(3, p.chg)
+local _t581 = self.st.charge
+if T(_t581) then
+_t581 = LE(3, p.chg)
 end
-local _t581 = _t580
-if not T(_t581) then
-_t581 = (LE(3, self.ml.gun) and LT(self.R(), 0.2))
+local _t582 = _t581
+if not T(_t582) then
+_t582 = (LE(3, self.ml.gun) and LT(self.R(), 0.2))
 end
-free = _t581
+free = _t582
 end
 if (LE(m.ammo, 0) and (not T(free))) then
 if (not T(p.dry)) then
@@ -7538,22 +7549,22 @@ p.dry = false
 cost = OBJ({on = false}, _K[121])
 low = ((T(self.uq.laststock) and LT(m.ammo, 5)) and 1.8 or 1)
 do
-local _t583 = self.t
-local _t582 = p.shotAt
-if not T(_t582) then
-_t582 = (-9)
+local _t584 = self.t
+local _t583 = p.shotAt
+if not T(_t583) then
+_t583 = (-9)
 end
-gap = (_t583 - _t582)
+gap = (_t584 - _t583)
 end
 calm = (LE(10, self.ml.gun) and (gap > 1.2))
 do
-local _t584
+local _t585
 if LT(0, p.load) then
-_t584 = p.loadK
+_t585 = p.loadK
 else
-_t584 = 1
+_t585 = 1
 end
-load = _t584
+load = _t585
 end
 p.heat = Mmax(0, (OR(p.heat, 0) - (gap * 2.4)))
 p.spin = ((gap < 0.4) and Mmin(1, (OR(p.spin, 0) + (T(g.spin) and 0.05 or 0))) or 0)
@@ -7562,11 +7573,11 @@ if LT(0, p.load) then
 p.load = p.load - 1
 end
 do
-local _t585 = self.st.charge
-if T(_t585) then
-_t585 = LE(3, p.chg)
+local _t586 = self.st.charge
+if T(_t586) then
+_t586 = LE(3, p.chg)
 end
-full = _t585
+full = _t586
 end
 if T(free) then
 if T(full) then
@@ -7582,14 +7593,14 @@ end
 p.gunCd = ((g.cd * (1 - (OR(g.spin, 0) * p.spin))) / (1 + ((self.st.aspd - 1) * 0.6)))
 p.search = nil
 do
-local _t587 = (((((((g.dmg * _M.E.gearPower(self.gun)) * (self.st.atk + self:buff("atk"))) * self.st.gun) * self.kg) * low) * load) * (T(calm) and 1.6 or 1))
-local _t586
+local _t588 = (((((((g.dmg * _M.E.gearPower(self.gun)) * (self.st.atk + self:buff("atk"))) * self.st.gun) * self.kg) * low) * load) * (T(calm) and 1.6 or 1))
+local _t587
 if T(p.aimed) then
-_t586 = (1 + self.tw.m)
+_t587 = (1 + self.tw.m)
 else
-_t586 = 1
+_t587 = 1
 end
-dmg = ((_t587 * _t586) * (T(full) and (1 + (_M.D.CARD_VAL.charge(self.st.charge) / 100)) or 1))
+dmg = ((_t588 * _t587) * (T(full) and (1 + (_M.D.CARD_VAL.charge(self.st.charge) / 100)) or 1))
 end
 p.aimed = false
 self:fireGun(g, dmg, cost, calm)
@@ -7603,21 +7614,21 @@ p = self.pl
 p.shootT = 0.18
 ang = 0
 do
-local _t588
+local _t589
 if T(g.reach) then
-_t588 = (g.reach + 60)
+_t589 = (g.reach + 60)
 else
-_t588 = 520
+_t589 = 520
 end
-bd = _t588
+bd = _t589
 end
 tgt = nil
 do
-local _t589, _t590 = ITER(self.foes), 0
-while _t590 < _t589.n do
+local _t590, _t591 = ITER(self.foes), 0
+while _t591 < _t590.n do
 local e
-e = _t589[_t590]
-_t590 = _t590 + 1
+e = _t590[_t591]
+_t591 = _t591 + 1
 repeat
 do
 local dx
@@ -7670,15 +7681,15 @@ self:noise(p.x, g.noise)
 end
 _M.Run.isOpen = function(self, e)
 do
-local _t591 = e.boss
-if T(_t591) then
-_t591 = (not T(e.dead))
-end
-local _t592 = _t591
+local _t592 = e.boss
 if T(_t592) then
-_t592 = (((e.st == "rec") and (not T(e.did))) or LT(0, e.stagger))
+_t592 = (not T(e.dead))
 end
-return _t592
+local _t593 = _t592
+if T(_t593) then
+_t593 = (((e.st == "rec") and (not T(e.did))) or LT(0, e.stagger))
+end
+return _t593
 end
 end
 _M.Run.armored = function(self, e)
@@ -7742,14 +7753,14 @@ p.counter = 0
 self:emit("counter", OBJ({x = e.x, y = (e.y - e.h)}, _K[60]))
 end
 do
-local _t594 = OR(e.b.front, 0)
-local _t593
+local _t595 = OR(e.b.front, 0)
+local _t594
 if (T(e.tr) and T(e.tr.hard)) then
-_t593 = _M.D.TRAITS.hard.front
+_t594 = _M.D.TRAITS.hard.front
 else
-_t593 = 0
+_t594 = 0
 end
-fr = Mmax(_t594, _t593)
+fr = Mmax(_t595, _t594)
 end
 if (((((TN(fr) and (not T(o.ignore))) and LE(e.stagger, 0)) and (e.st ~= "rec")) and (((p.x - e.x) * e.dir) > 0)) and (o.src ~= "dot")) then
 m = (m * (1 - fr))
@@ -7779,32 +7790,32 @@ if ((T(o.fin) and T(self.uq.grip)) and LT(self.R(), 0.3)) then
 crit = true
 end
 do
-local _t595 = e.boss
-if T(_t595) then
-_t595 = (o.src ~= "dot")
-end
-local _t596 = _t595
+local _t596 = e.boss
 if T(_t596) then
-_t596 = self:isOpen(e)
+_t596 = (o.src ~= "dot")
 end
-open = _t596
+local _t597 = _t596
+if T(_t597) then
+_t597 = self:isOpen(e)
+end
+open = _t597
 end
 if (T(e.boss) and (o.src ~= "dot")) then
 do
-local _t597
+local _t598
 if T(open) then
-_t597 = _M.C.bossOpen
+_t598 = _M.C.bossOpen
 else
-_t597 = _M.C.bossGuard
+_t598 = _M.C.bossGuard
 end
-m = (m * _t597)
+m = (m * _t598)
 end
 end
 if T(crit) then
 m = (m * (1 + s.cdmg))
 end
 dmg = Mmax(1, ((dmg * m) * (0.94 + (self.R() * 0.12))))
-if ((((T(crit) and includes(self.p.evos, "reaper")) and (not T(e.boss))) and ((e.hp - dmg) < (e.max * 0.25))) and (o.src ~= "dot")) then
+if ((((T(crit) and includes(self.cp.evos, "reaper")) and (not T(e.boss))) and ((e.hp - dmg) < (e.max * 0.25))) and (o.src ~= "dot")) then
 dmg = (e.hp + 1)
 self:emit("reap", OBJ({x = e.x, y = (e.y - (e.h / 2))}, _K[60]))
 end
@@ -7827,32 +7838,32 @@ e.st = "chase"
 end
 self.log.dmgDealt = (self.log.dmgDealt + dmg)
 do
-local _t599 = e.x
-local _t600 = (e.y - (e.h * 0.6))
-local _t601 = Mround(dmg)
-local _t602 = crit
-local _t603 = o.fin
-local _t604 = o.src
-local _t605 = o.tox
-local _t606 = e.id
-local _t607 = e.boss
-local _t608 = open
-local _t598
+local _t600 = e.x
+local _t601 = (e.y - (e.h * 0.6))
+local _t602 = Mround(dmg)
+local _t603 = crit
+local _t604 = o.fin
+local _t605 = o.src
+local _t606 = o.tox
+local _t607 = e.id
+local _t608 = e.boss
+local _t609 = open
+local _t599
 if (o.src == "melee") then
-_t598 = self.wep.base
+_t599 = self.wep.base
 else
-_t598 = nil
+_t599 = nil
 end
-self:emit("hit", OBJ({x = _t599, y = _t600, dmg = _t601, crit = _t602, fin = _t603, src = _t604, tox = _t605, id = _t606, boss = _t607, open = _t608, w = _t598}, _K[129]))
+self:emit("hit", OBJ({x = _t600, y = _t601, dmg = _t602, crit = _t603, fin = _t604, src = _t605, tox = _t606, id = _t607, boss = _t608, open = _t609, w = _t599}, _K[129]))
 end
 do
-local _t610 = (((o.src == "melee") and T(s.charge)) and LT(p.chg, 3))
-if _t610 then
+local _t611 = (((o.src == "melee") and T(s.charge)) and LT(p.chg, 3))
+if _t611 then
 p.chg = p.chg + 1
-local _t609 = p.chg
-_t610 = (_t609 == 3)
+local _t610 = p.chg
+_t611 = (_t610 == 3)
 end
-if _t610 then
+if _t611 then
 self:emit("charged", OBJ({x = p.x, y = p.y}, _K[60]))
 end
 end
@@ -7930,14 +7941,14 @@ e.shoved = true
 end
 wd = self:wind()
 do
-local _t612 = (OR(o.kx, 0) / (T(hv) and 2 or (LE(e.b.poise, 8) and 0.8 or 1)))
-local _t611
+local _t613 = (OR(o.kx, 0) / (T(hv) and 2 or (LE(e.b.poise, 8) and 0.8 or 1)))
+local _t612
 if (T(wd) and (_M.sign(OR(o.kx, 0)) == wd)) then
-_t611 = self.rule.push
+_t612 = self.rule.push
 else
-_t611 = 1
+_t612 = 1
 end
-e.vx = (e.vx + (_t612 * _t611))
+e.vx = (e.vx + (_t613 * _t612))
 end
 if (T(o.ky) and (T(e.ground) or T(e.launch))) then
 e.vy = o.ky
@@ -7969,8 +7980,8 @@ e.dir = _M.sign((p.x - e.x))
 e.st = "wind"
 do
 e.tot = Mmax(0.36, (e.b.wind * 0.62))
-local _t613 = e.tot
-e.t = _t613
+local _t614 = e.tot
+e.t = _t614
 end
 e.vx = 0
 self:emit("wind", OBJ({id = e.id}, _K[131]))
@@ -7999,10 +8010,10 @@ self:ignite(e, dmg)
 end
 if LT(self.R(), ((s.shock + self:buff("shock")) * pr)) then
 self:spark(e, (dmg * 0.6))
-self:zap(e, (dmg * 0.6), (includes(self.p.evos, "storm") and 4 or 2))
+self:zap(e, (dmg * 0.6), (includes(self.cp.evos, "storm") and 4 or 2))
 end
 self.hits = self.hits + 1
-if (includes(self.p.evos, "storm") and (MOD(self.hits, 10) == 0)) then
+if (includes(self.cp.evos, "storm") and (MOD(self.hits, 10) == 0)) then
 self:emit("thunder", OBJ({x = e.x, y = e.y}, _K[60]))
 self:blast(e.x, (e.y - 20), 80, (self:wdmg() * 2), OBJ({src = "echo"}, _K[89]))
 end
@@ -8019,15 +8030,15 @@ self:kill(e, o)
 if (((T(e.dead) and T(self.uq.carry)) and (o.src == "melee")) and (over > 4)) then
 local f
 f = sort(filter(self.foes, function(q)
-local _t614 = self:canAim(q)
-if T(_t614) then
-_t614 = (q ~= e)
-end
-local _t615 = _t614
+local _t615 = self:canAim(q)
 if T(_t615) then
-_t615 = (Mhypot((q.x - e.x), (q.y - e.y)) < 220)
+_t615 = (q ~= e)
 end
-return _t615
+local _t616 = _t615
+if T(_t616) then
+_t616 = (Mhypot((q.x - e.x), (q.y - e.y)) < 220)
+end
+return _t616
 end), function(a, b)
 return (Mabs((a.x - e.x)) - Mabs((b.x - e.x)))
 end)[0]
@@ -8062,11 +8073,11 @@ local b, bd
 b = nil
 bd = 210
 do
-local _t616, _t617 = ITER(self.foes), 0
-while _t617 < _t616.n do
+local _t617, _t618 = ITER(self.foes), 0
+while _t618 < _t617.n do
 local f
-f = _t616[_t617]
-_t617 = _t617 + 1
+f = _t617[_t618]
+_t618 = _t618 + 1
 do
 if (((not T(f.dead)) and (not T(f.charm))) and (not has(seen, f.id))) then
 local q
@@ -8101,11 +8112,11 @@ self:hitProps(function(q)
 return (LT(Mabs((q.x - x)), (r + (q.w / 2))) and LT(((-q.h) - r), y))
 end, 0)
 do
-local _t618, _t619 = ITER(self.foes), 0
-while _t619 < _t618.n do
+local _t619, _t620 = ITER(self.foes), 0
+while _t620 < _t619.n do
 local e
-e = _t618[_t619]
-_t619 = _t619 + 1
+e = _t619[_t620]
+_t620 = _t620 + 1
 do
 if (((not T(e.dead)) and (not T(e.charm))) and LT(Mhypot((e.x - x), ((e.y - (e.h / 2)) - y)), (r + (e.w / 2)))) then
 self:hitFoe(e, dmg, Object_assign(OBJ({kx = (_M.sign((e.x - x)) * 260), ky = (-160), poise = 40}, _K[134]), o))
@@ -8149,20 +8160,20 @@ self.streak = self.streak + 1
 self.streakT = 9
 self.bestStreak = Mmax(self.bestStreak, self.streak)
 do
-local _t621 = (e.xp * (1 + Mmin(0.5, ((self.streak - 1) * 0.08))))
-local _t620
+local _t622 = (e.xp * (1 + Mmin(0.5, ((self.streak - 1) * 0.08))))
+local _t621
 if T(self.night) then
-_t620 = _M.C.nightXp
+_t621 = _M.C.nightXp
 else
-_t620 = 1
+_t621 = 1
 end
-self:gainXp((_t621 * _t620), e.x, (e.y - e.h))
+self:gainXp((_t622 * _t621), e.x, (e.y - e.h))
 end
 if T(e.tag) then
 self:orderTick("bounty", 1)
 end
 l = self.st.leech
-if includes(self.p.evos, "vampire") then
+if includes(self.cp.evos, "vampire") then
 l = (l * 2)
 end
 self:heal(l, true)
@@ -8176,18 +8187,18 @@ self:onKill(e, o)
 if ((self.tw.id == "spread") and LE(self.tw.need, OR(e.tox, 0))) then
 local l
 l = filter(self.foes, function(f)
-local _t622 = self:canAim(f)
-if T(_t622) then
-_t622 = LT(Mhypot((f.x - e.x), (f.y - e.y)), self.tw.r)
+local _t623 = self:canAim(f)
+if T(_t623) then
+_t623 = LT(Mhypot((f.x - e.x), (f.y - e.y)), self.tw.r)
 end
-return _t622
+return _t623
 end)
 do
-local _t623, _t624 = ITER(l), 0
-while _t624 < _t623.n do
+local _t624, _t625 = ITER(l), 0
+while _t625 < _t624.n do
 local f
-f = _t623[_t624]
-_t624 = _t624 + 1
+f = _t624[_t625]
+_t625 = _t625 + 1
 do
 f.tox = Mmin(5, (OR(f.tox, 0) + self.tw.n))
 f.toxT = 3
@@ -8198,7 +8209,7 @@ self:emit("spread", OBJ({x = e.x, y = (e.y - (e.h / 2)), l = map(l, function(f)
 return f.id
 end)}, _K[120]))
 end
-inferno = (includes(self.p.evos, "inferno") and LT(0, e.burn))
+inferno = (includes(self.cp.evos, "inferno") and LT(0, e.burn))
 if (T(inferno) or LT(self.R(), self.st.boom)) then
 push(self.bombs, OBJ({x = e.x, y = (e.y - 20), t = 0.12, r = 105, dmg = ((self:wdmg() * 1.9) + (e.max * 0.1)), fire = inferno}, _K[136]))
 end
@@ -8207,21 +8218,21 @@ push(self.bombs, OBJ({x = e.x, y = (e.y - 20), t = 0.55, r = e.b.burst, dmg = ((
 end
 if (T(self.uq.ember) and LT(0, e.burn)) then
 do
-local _t625, _t626 = ITER(slice(filter(self.foes, function(q)
-local _t627 = self:canAim(q)
-if T(_t627) then
-_t627 = (not LT(0, q.burn))
-end
-local _t628 = _t627
+local _t626, _t627 = ITER(slice(filter(self.foes, function(q)
+local _t628 = self:canAim(q)
 if T(_t628) then
-_t628 = (Mhypot((q.x - e.x), (q.y - e.y)) < 220)
+_t628 = (not LT(0, q.burn))
 end
-return _t628
+local _t629 = _t628
+if T(_t629) then
+_t629 = (Mhypot((q.x - e.x), (q.y - e.y)) < 220)
+end
+return _t629
 end), 0, 2)), 0
-while _t626 < _t625.n do
+while _t627 < _t626.n do
 local f
-f = _t625[_t626]
-_t626 = _t626 + 1
+f = _t626[_t627]
+_t627 = _t627 + 1
 do
 self:ignite(f, (e.burnD / 0.28))
 self:emit("zap", OBJ({x = e.x, y = (e.y - 30), x2 = f.x, y2 = (f.y - 30)}, _K[91]))
@@ -8230,11 +8241,11 @@ end
 end
 end
 do
-local _t629, _t630 = ITER(self.clouds), 0
-while _t630 < _t629.n do
+local _t630, _t631 = ITER(self.clouds), 0
+while _t631 < _t630.n do
 local c
-c = _t629[_t630]
-_t630 = _t630 + 1
+c = _t630[_t631]
+_t631 = _t631 + 1
 do
 if (T(c.spread) and LT(Mabs((c.x - e.x)), c.r)) then
 push(self.clouds, OBJ({x = e.x, y = e.y, r = 90, t = 4, dmg = c.dmg, own = 1, color = c.color, tick = 0}, _K[138]))
@@ -8279,11 +8290,11 @@ self.p.stats.bosses = self.p.stats.bosses + 1
 self.stop = 0.25
 self.slow = 0.8
 do
-local _t631, _t632 = ITER(self.shots), 0
-while _t632 < _t631.n do
+local _t632, _t633 = ITER(self.shots), 0
+while _t633 < _t632.n do
 local s
-s = _t631[_t632]
-_t632 = _t632 + 1
+s = _t632[_t633]
+_t633 = _t633 + 1
 do
 if (not T(s.own)) then
 s.life = 0
@@ -8292,11 +8303,11 @@ end
 end
 end
 do
-local _t633, _t634 = ITER(self.clouds), 0
-while _t634 < _t633.n do
+local _t634, _t635 = ITER(self.clouds), 0
+while _t635 < _t634.n do
 local c
-c = _t633[_t634]
-_t634 = _t634 + 1
+c = _t634[_t635]
+_t635 = _t635 + 1
 do
 if (not T(c.own)) then
 c.t = 0
@@ -8305,11 +8316,11 @@ end
 end
 end
 do
-local _t635, _t636 = ITER(self.bombs), 0
-while _t636 < _t635.n do
+local _t636, _t637 = ITER(self.bombs), 0
+while _t637 < _t636.n do
 local b
-b = _t635[_t636]
-_t636 = _t636 + 1
+b = _t636[_t637]
+_t637 = _t637 + 1
 do
 b.hurt = 0
 end
@@ -8320,11 +8331,11 @@ self.blind = 0
 self.pl.drag = nil
 self.pl.inv = Mmax(self.pl.inv, 2.5)
 do
-local _t637, _t638 = ITER(self.foes), 0
-while _t638 < _t637.n do
+local _t638, _t639 = ITER(self.foes), 0
+while _t639 < _t638.n do
 local f
-f = _t637[_t638]
-_t638 = _t638 + 1
+f = _t638[_t639]
+_t639 = _t639 + 1
 do
 if (((not T(f.dead)) and (not T(f.boss))) and LT(self.arena, f.x)) then
 f.stagger = 2
@@ -8350,7 +8361,7 @@ end
 end
 self.log.bossMat = (self.log.bossMat + 12)
 self:emit("bossDown", OBJ({x = e.x, y = e.y, name = e.b.name, part = self.z.part, first = self.firstBoss, dark = self.nightShut}, _K[139]))
-if ((self.zi == (LEN(_M.D.ZONES) - 1)) and (not T(self.deep))) then
+if ((self.zi == _M.D.TOWER) and (not T(self.deep))) then
 self.p.won = true
 end
 end
@@ -8377,8 +8388,8 @@ _M.Run.refresh = function(self)
 local h0
 h0 = self.st.hp
 self.st = self:calc()
-self.wep = _M.E.gearOf(self.p, "melee")
-self.gun = _M.E.gearOf(self.p, "gun")
+self.wep = _M.E.gearOf(self.cp, "melee")
+self.gun = _M.E.gearOf(self.cp, "gun")
 self.pl.hp = _M.clamp((self.pl.hp + Mmax(0, (self.st.hp - h0))), 1, Mmax(1, self:cap()))
 end
 _M.Run.dropMat = function(self, x, y, id, n, free)
@@ -8390,13 +8401,13 @@ if T(self.T.lok) then
 tier = (tier + 0.7)
 end
 do
-local _t639
+local _t640
 if T(slots) then
-_t639 = slots[I0((self.R() * LEN(slots)))]
+_t640 = slots[I0((self.R() * LEN(slots)))]
 else
-_t639 = _M.E.rollSlot(self.R, (not T(self.gun)))
+_t640 = _M.E.rollSlot(self.R, (not T(self.gun)))
 end
-slot = _t639
+slot = _t640
 end
 rar = Mmax(OR(minR, 0), _M.E.rollRarity(self.R, self.st.luck, tier))
 g = _M.E.makeGear(self.p, self.R, slot, nil, rar, (self.elv + (self.R() * 1.5)))
@@ -8419,18 +8430,18 @@ end
 got = 0
 while true do
 do
-local _t640 = n
-n = _t640 - 1
-if not (_t640 > 0) then break end
+local _t641 = n
+n = _t641 - 1
+if not (_t641 > 0) then break end
 end
 do
 if LE(self.st.bag, self.bagN) then
 local w_
 w_ = nil
 do
-local _t641 = Object_keys(self.bag)
-for _t642 = 0, _t641.n - 1 do
-local k = _t641[_t642]
+local _t642 = Object_keys(self.bag)
+for _t643 = 0, _t642.n - 1 do
+local k = _t642[_t643]
 do
 if (((LT(0, self.bag[k]) and (not (T(self.order) and (self.order.mat == k)))) and LT(_M.D.MATS[k].val, (_M.D.MATS[id].val + (((T(self.order) and (self.order.mat == id)) and (not T(self.order.done))) and 99 or 0)))) and ((not T(w_)) or LT(_M.D.MATS[k].val, _M.D.MATS[w_].val))) then
 w_ = k
@@ -8467,53 +8478,53 @@ _M.Run.fieldList = function(self)
 local p, N, hot
 p = self.pl
 do
-local _t644 = self.fieldN
-if not T(_t644) then
+local _t645 = self.fieldN
+if not T(_t645) then
 self.fieldN = OBJ({}, nil)
-local _t643 = self.fieldN
-_t644 = _t643
+local _t644 = self.fieldN
+_t645 = _t644
 end
-N = _t644
+N = _t645
 end
 do
-local _t645 = self.room.hot
-if not T(_t645) then
-_t645 = self.gate
+local _t646 = self.room.hot
+if not T(_t646) then
+_t646 = self.gate
 end
-local _t649 = _t645
-if not T(_t649) then
-_t649 = some(self.foes, function(e)
-local _t646 = e.aware
-if T(_t646) then
-_t646 = (not T(e.dead))
-end
-local _t647 = _t646
+local _t650 = _t646
+if not T(_t650) then
+_t650 = some(self.foes, function(e)
+local _t647 = e.aware
 if T(_t647) then
-_t647 = (not T(e.boss))
+_t647 = (not T(e.dead))
 end
 local _t648 = _t647
 if T(_t648) then
-_t648 = (not LT(0, e.charm))
+_t648 = (not T(e.boss))
 end
-return _t648
+local _t649 = _t648
+if T(_t649) then
+_t649 = (not LT(0, e.charm))
+end
+return _t649
 end)
 end
-hot = _t649
+hot = _t650
 end
 do
-return map(Object_entries(_M.D.FIELD), function(_t650)
+return map(Object_entries(_M.D.FIELD), function(_t651)
 local k, f0
-k = _t650[0]
-f0 = _t650[1]
+k = _t651[0]
+f0 = _t651[1]
 local f, why
 f = ((T(self.pk.cargo) and T(f0.heal)) and Object_assign(OBJ({}, nil), f0, OBJ({heal = (f0.heal * 2), max = (f0.max + 1), desc = replace(f0.desc, REGEX("(\\d+)%", ""), function(_, n)
 return (S((n * 2)) .. "%")
 end)}, _K[145])) or f0)
 why = ""
 do
-local _t651 = Object_keys(f.cost)
-for _t652 = 0, _t651.n - 1 do
-local m = _t651[_t652]
+local _t652 = Object_keys(f.cost)
+for _t653 = 0, _t652.n - 1 do
+local m = _t652[_t653]
 do
 if LT(OR(self.bag[m], 0), f.cost[m]) then
 why = "재료 부족"
@@ -8552,9 +8563,9 @@ end
 f = q.f
 p = self.pl
 do
-local _t653 = Object_keys(f.cost)
-for _t654 = 0, _t653.n - 1 do
-local m = _t653[_t654]
+local _t654 = Object_keys(f.cost)
+for _t655 = 0, _t654.n - 1 do
+local m = _t654[_t655]
 do
 self.bag[m] = (self.bag[m] - f.cost[m])
 self.bagN = (self.bagN - f.cost[m])
@@ -8583,9 +8594,9 @@ end
 end
 _M.Run.bagLow = function(self)
 do
-local _t655 = Object_keys(self.bag)
-for _t656 = 0, _t655.n - 1 do
-local k = _t655[_t656]
+local _t656 = Object_keys(self.bag)
+for _t657 = 0, _t656.n - 1 do
+local k = _t656[_t657]
 do
 if (LT(0, self.bag[k]) and LT(_M.D.MATS[k].val, 2)) then
 do
@@ -8603,20 +8614,20 @@ _M.Run.roomLoot = function(self)
 local b, G, o, key, sum, t, rest
 b = self.z.loot
 do
-local _t657 = self.room.goods
-if not T(_t657) then
-_t657 = ARR({}, 0)
+local _t658 = self.room.goods
+if not T(_t658) then
+_t658 = ARR({}, 0)
 end
-G = _t657
+G = _t658
 end
 do
-local _t658
+local _t659
 if (T(self.order) and (self.order.id == "stock")) then
-_t658 = self.order.mat
+_t659 = self.order.mat
 else
-_t658 = ""
+_t659 = ""
 end
-o = _t658
+o = _t659
 end
 key = (self.room.id + o)
 if (T(self.rl) and (self.rl.key == key)) then
@@ -8626,9 +8637,9 @@ end
 end
 sum = 0
 do
-local _t659 = Object_keys(b)
-for _t660 = 0, _t659.n - 1 do
-local k = _t659[_t660]
+local _t660 = Object_keys(b)
+for _t661 = 0, _t660.n - 1 do
+local k = _t660[_t661]
 do
 sum = (sum + b[k])
 end
@@ -8636,25 +8647,25 @@ end
 end
 t = OBJ({}, nil)
 do
-local _t661
-if T(G[0]) then
-_t661 = _M.D.GOODS[0]
-else
-_t661 = 0
-end
-local _t663 = (1 - _t661)
 local _t662
-if T(G[1]) then
-_t662 = _M.D.GOODS[1]
+if T(G[0]) then
+_t662 = _M.D.GOODS[0]
 else
 _t662 = 0
 end
-rest = (_t663 - _t662)
+local _t664 = (1 - _t662)
+local _t663
+if T(G[1]) then
+_t663 = _M.D.GOODS[1]
+else
+_t663 = 0
+end
+rest = (_t664 - _t663)
 end
 do
-local _t664 = Object_keys(b)
-for _t665 = 0, _t664.n - 1 do
-local k = _t664[_t665]
+local _t665 = Object_keys(b)
+for _t666 = 0, _t665.n - 1 do
+local k = _t665[_t666]
 do
 t[k] = ((b[k] / sum) * rest)
 end
@@ -8662,17 +8673,17 @@ end
 end
 forEach(G, function(k, i)
 t[k] = (OR(t[k], 0) + _M.D.GOODS[i])
-local _t666 = t[k]
-return _t666
+local _t667 = t[k]
+return _t667
 end)
 if T(o) then
 local w_, m
 w_ = Mmax(OR(t[o], 0), _M.D.STOCK[(includes(G, o) and 0 or 1)])
 m = ((1 - w_) / Mmax(0.000001, (1 - OR(t[o], 0))))
 do
-local _t667 = Object_keys(t)
-for _t668 = 0, _t667.n - 1 do
-local k = _t667[_t668]
+local _t668 = Object_keys(t)
+for _t669 = 0, _t668.n - 1 do
+local k = _t668[_t669]
 do
 t[k] = (t[k] * m)
 end
@@ -8704,7 +8715,7 @@ end
 if (self.room.kind == "store") then
 n = n + 1
 end
-dbl = (includes(self.p.evos, "jackpot") and LT(R(), 0.2))
+dbl = (includes(self.cp.evos, "jackpot") and LT(R(), 0.2))
 if T(dbl) then
 n = (n * 2)
 end
@@ -8716,13 +8727,13 @@ if not LT(i, n) then break end
 do
 local id
 do
-local _t669
+local _t670
 if T(k.only) then
-_t669 = k.only[I0((R() * LEN(k.only)))]
+_t670 = k.only[I0((R() * LEN(k.only)))]
 else
-_t669 = _M.wpick(R, self:roomLoot())
+_t670 = _M.wpick(R, self:roomLoot())
 end
-id = _t669
+id = _t670
 end
 if T(self:addMat(id, ((id == "ammo") and 2 or 1))) then
 got[id] = (OR(got[id], 0) + 1)
@@ -8736,32 +8747,32 @@ self:tellSwap(Object_keys(got))
 N = self.night
 self.log[(T(N) and "contNight" or "contDay")] = self.log[(T(N) and "contNight" or "contDay")] + 1
 do
-local _t672 = R()
-local _t671 = ((k.gear * (T(self.T.lok) and 1.4 or 1)) * (1 + self.st.luck))
-local _t670
+local _t673 = R()
+local _t672 = ((k.gear * (T(self.T.lok) and 1.4 or 1)) * (1 + self.st.luck))
+local _t671
 if T(N) then
-_t670 = _M.C.nightGear
+_t671 = _M.C.nightGear
 else
-_t670 = 1
+_t671 = 1
 end
-if LT(_t672, (_t671 * _t670)) then
+if LT(_t673, (_t672 * _t671)) then
 do
-local _t679 = self.log[(T(N) and "gearNight" or "gearDay")]
-local _t676 = c.x
-local _t677 = (c.y - 30)
-local _t674 = k.tier
-local _t673
+local _t680 = self.log[(T(N) and "gearNight" or "gearDay")]
+local _t677 = c.x
+local _t678 = (c.y - 30)
+local _t675 = k.tier
+local _t674
 if T(N) then
-_t673 = _M.C.nightTier
+_t674 = _M.C.nightTier
 else
-_t673 = 0
+_t674 = 0
 end
-local _t678 = (_t674 + _t673)
-local _t675 = k.min
-if not T(_t675) then
-_t675 = (T(self.dm.empty) and 2 or 0)
+local _t679 = (_t675 + _t674)
+local _t676 = k.min
+if not T(_t676) then
+_t676 = (T(self.dm.empty) and 2 or 0)
 end
-push(_t679, self:dropGear(_t676, _t677, _t678, _t675, k.slots))
+push(_t680, self:dropGear(_t677, _t678, _t679, _t676, k.slots))
 end
 end
 end
@@ -8784,23 +8795,23 @@ dmg = (dmg * _M.C.nightDmg)
 end
 sb = self.boss
 do
-local _t683 = ((T(sb) and T(sb.b.name)) and (src == sb.type))
-if _t683 then
-local _t682 = ((T(self.hazNow) or (sb.atk == "needle")) or (sb.atk == "shove"))
-if not _t682 then
-local _t681 = T(sb.atk)
-if _t681 then
-local _t680 = _M.D.BOSS_MOVES[sb.atk]
-if not T(_t680) then
-_t680 = OBJ({}, nil)
+local _t684 = ((T(sb) and T(sb.b.name)) and (src == sb.type))
+if _t684 then
+local _t683 = ((T(self.hazNow) or (sb.atk == "needle")) or (sb.atk == "shove"))
+if not _t683 then
+local _t682 = T(sb.atk)
+if _t682 then
+local _t681 = _M.D.BOSS_MOVES[sb.atk]
+if not T(_t681) then
+_t681 = OBJ({}, nil)
 end
-_t681 = T(_t680.cd)
-end
-_t682 = _t681
+_t682 = T(_t681.cd)
 end
 _t683 = _t682
 end
-self.sigHit = (not (not _t683))
+_t684 = _t683
+end
+self.sigHit = (not (not _t684))
 end
 p = self.pl
 if T(self.over) then
@@ -8850,7 +8861,7 @@ do
 return false
 end
 end
-if (includes(self.p.evos, "fortress") and LE(p.fort, 0)) then
+if (includes(self.cp.evos, "fortress") and LE(p.fort, 0)) then
 p.fort = 20
 p.inv = 0.5
 self:emit("fort", OBJ({x = p.x, y = p.y}, _K[60]))
@@ -8868,15 +8879,15 @@ if ((T(fk) and (fk.f == "guard")) and LT(0, fk.t)) then
 local f
 d = (d * 0.4)
 f = sort(filter(self.foes, function(e)
-local _t684 = self:canAim(e)
-if T(_t684) then
-_t684 = (e.type == src)
-end
-local _t685 = _t684
+local _t685 = self:canAim(e)
 if T(_t685) then
-_t685 = (Mabs((e.x - x)) < 60)
+_t685 = (e.type == src)
 end
-return _t685
+local _t686 = _t685
+if T(_t686) then
+_t686 = (Mabs((e.x - x)) < 60)
+end
+return _t686
 end), function(a, b)
 return (Mabs((a.x - x)) - Mabs((b.x - x)))
 end)[0]
@@ -8900,16 +8911,16 @@ if (T(K.beanie) and LT(p.hp, (self.st.hp * 0.4))) then
 d = (d * 0.84)
 end
 do
-local _t688 = T(K.hiking)
-if _t688 then
-local _t687 = self.t
-local _t686 = self.dodgeAt
-if not T(_t686) then
-_t686 = (-9)
+local _t689 = T(K.hiking)
+if _t689 then
+local _t688 = self.t
+local _t687 = self.dodgeAt
+if not T(_t687) then
+_t687 = (-9)
 end
-_t688 = ((_t687 - _t686) < 2.5)
+_t689 = ((_t688 - _t687) < 2.5)
 end
-if _t688 then
+if _t689 then
 d = (d * 0.85)
 end
 end
@@ -8921,15 +8932,15 @@ p.bulStore = (p.bulStore + d)
 d = (d * 0.2)
 end
 do
-local _t689 = (LT(0, p.block) and self.mv.block)
-if T(_t689) then
-_t689 = (src ~= "cart")
-end
-local _t690 = _t689
+local _t690 = (LT(0, p.block) and self.mv.block)
 if T(_t690) then
-_t690 = (((x - p.x) * p.dir) > (-6))
+_t690 = (src ~= "cart")
 end
-blk = _t690
+local _t691 = _t690
+if T(_t691) then
+_t691 = (((x - p.x) * p.dir) > (-6))
+end
+blk = _t691
 end
 if T(blk) then
 d = (d * (1 - self.mv.block.cut))
@@ -9003,13 +9014,13 @@ do
 local q
 q = self.order
 do
-local _t692 = ((T(q) and (q.id == "parcel")) and (not T(q.broken)))
-if _t692 then
+local _t693 = ((T(q) and (q.id == "parcel")) and (not T(q.broken)))
+if _t693 then
 q.hits = q.hits + 1
-local _t691 = q.hits
-_t692 = (_t691 >= 3)
+local _t692 = q.hits
+_t693 = (_t692 >= 3)
 end
-if _t692 then
+if _t693 then
 q.broken = true
 self:emit("broken")
 end
@@ -9069,11 +9080,11 @@ local b, bd
 b = nil
 bd = r
 do
-local _t693, _t694 = ITER(self.foes), 0
-while _t694 < _t693.n do
+local _t694, _t695 = ITER(self.foes), 0
+while _t695 < _t694.n do
 local f
-f = _t693[_t694]
-_t694 = _t694 + 1
+f = _t694[_t695]
+_t695 = _t695 + 1
 do
 if ((T(self:canAim(f)) and (f.st ~= "lurk")) and (Mabs((f.y - p.y)) < 60)) then
 local q
@@ -9152,11 +9163,11 @@ end
 W = self:wdmg()
 self:rawHit(e, (W * 0.5))
 do
-local _t695, _t696 = ITER(self.foes), 0
-while _t696 < _t695.n do
+local _t696, _t697 = ITER(self.foes), 0
+while _t697 < _t696.n do
 local f
-f = _t695[_t696]
-_t696 = _t696 + 1
+f = _t696[_t697]
+_t697 = _t697 + 1
 do
 if ((((((f ~= e) and (not T(f.dead))) and (not T(f.boss))) and (not LT(0, f.charm))) and (Mabs((f.x - e.x)) < 74)) and (Mabs((f.y - e.y)) < 40)) then
 self:rawHit(f, (W * 0.4))
@@ -9180,11 +9191,11 @@ do return end
 end
 d = _M.sign(e.vx)
 do
-local _t697, _t698 = ITER(self.foes), 0
-while _t698 < _t697.n do
+local _t698, _t699 = ITER(self.foes), 0
+while _t699 < _t698.n do
 local f
-f = _t697[_t698]
-_t698 = _t698 + 1
+f = _t698[_t699]
+_t699 = _t699 + 1
 repeat
 do
 local v
@@ -9234,11 +9245,11 @@ self:noise(p.x, 260)
 W = (self:wdmg() * A.m)
 w_ = _M.D.MELEE[self.wep.base]
 do
-local _t699, _t700 = ITER(self.foes), 0
-while _t700 < _t699.n do
+local _t700, _t701 = ITER(self.foes), 0
+while _t701 < _t700.n do
 local e
-e = _t699[_t700]
-_t700 = _t700 + 1
+e = _t700[_t701]
+_t701 = _t701 + 1
 do
 if ((T(self:canAim(e)) and LT(Mabs((e.x - p.x)), (A.r + (e.w / 2)))) and (Mabs((e.y - p.y)) < 62)) then
 self:hitFoe(e, W, OBJ({src = "melee", fin = 1, kx = (_M.sign((e.x - p.x)) * 190), ky = (self:liftV(e) * 0.8), poise = (w_.poise * 2)}, _K[154]))
@@ -9263,28 +9274,28 @@ X = _M.D.ACT.exe
 t = nil
 bd = X.r
 do
-local _t701, _t702 = ITER(self.foes), 0
-while _t702 < _t701.n do
+local _t702, _t703 = ITER(self.foes), 0
+while _t703 < _t702.n do
 local e
-e = _t701[_t702]
-_t702 = _t702 + 1
+e = _t702[_t703]
+_t703 = _t703 + 1
 do
 if ((T(self:canAim(e)) and T(self:isGrog(e))) and (Mabs((e.y - p.y)) < 40)) then
 local dx, q
 dx = (e.x - p.x)
 q = Mabs(dx)
 do
-local _t704 = LT(q, bd)
-if _t704 then
-local _t703
+local _t705 = LT(q, bd)
+if _t705 then
+local _t704
 if (Mabs(mx) < 0.2) then
-_t703 = ((q < 70) or ((dx * p.dir) > 0))
+_t704 = ((q < 70) or ((dx * p.dir) > 0))
 else
-_t703 = ((dx * mx) > 0)
+_t704 = ((dx * mx) > 0)
 end
-_t704 = _t703
+_t705 = _t704
 end
-if _t704 then
+if _t705 then
 bd = q
 t = e
 end
@@ -9369,11 +9380,11 @@ end
 end
 n = 0
 do
-local _t705, _t706 = ITER(self.foes), 0
-while _t706 < _t705.n do
+local _t706, _t707 = ITER(self.foes), 0
+while _t707 < _t706.n do
 local f
-f = _t705[_t706]
-_t706 = _t706 + 1
+f = _t706[_t707]
+_t707 = _t707 + 1
 do
 if ((((not T(f.dead)) and (not T(f.boss))) and (f.st == "wind")) and ((not (not T(f.b.ranged))) == (not (not T(e.b.ranged))))) then
 n = n + 1
@@ -9406,8 +9417,8 @@ p.x = (self.len / 2)
 p.y = 0
 do
 p.vy = 0
-local _t707 = p.vy
-p.vx = _t707
+local _t708 = p.vy
+p.vx = _t708
 end
 self:dojoFoes()
 end
@@ -9426,13 +9437,13 @@ k = LEN(filter(self.foes, function(e)
 return (not T(e.dead))
 end))
 do
-local _t708
+local _t709
 if (T(L.line) or (L.foes == 1)) then
-_t708 = s0
+_t709 = s0
 else
-_t708 = (TN(MOD(k, 2)) and (-s0) or s0)
+_t709 = (TN(MOD(k, 2)) and (-s0) or s0)
 end
-s = _t708
+s = _t709
 end
 e = self:spawn("walker", _M.clamp((p.x + (s * (110 + (k * 34)))), 30, (self.len - 30)), 0, OBJ({aware = true}, _K[61]))
 e.max = Mround((self:wdmg(1) * 9))
@@ -9463,11 +9474,11 @@ if T(p.ground) then
 p.stam = Mmin(self.st.stam, (p.stam + (30 * dt)))
 end
 do
-local _t709, _t710 = ITER(self.foes), 0
-while _t710 < _t709.n do
+local _t710, _t711 = ITER(self.foes), 0
+while _t711 < _t710.n do
 local e
-e = _t709[_t710]
-_t710 = _t710 + 1
+e = _t710[_t711]
+_t711 = _t711 + 1
 do
 if (not T(e.dead)) then
 if (not T(L.hit)) then
@@ -9482,11 +9493,11 @@ end
 end
 if (T_.id == "dodge") then
 do
-local _t711, _t712 = ITER(self.foes), 0
-while _t712 < _t711.n do
+local _t712, _t713 = ITER(self.foes), 0
+while _t713 < _t712.n do
 local e
-e = _t711[_t712]
-_t712 = _t712 + 1
+e = _t712[_t713]
+_t713 = _t713 + 1
 do
 local w_
 if ((e.st ~= "wind") and LT(0.8, e.atkCd)) then
@@ -9494,16 +9505,16 @@ e.atkCd = 0.8
 end
 w_ = (e.st == "wind")
 do
-local _t715 = (((T(e.dw) and (not w_)) and LE(e.stagger, 0)) and (not LT(0, p.counter)))
-if _t715 then
-local _t714 = self.t
-local _t713 = self.dodgeAt
-if not T(_t713) then
-_t713 = (-9)
+local _t716 = (((T(e.dw) and (not w_)) and LE(e.stagger, 0)) and (not LT(0, p.counter)))
+if _t716 then
+local _t715 = self.t
+local _t714 = self.dodgeAt
+if not T(_t714) then
+_t714 = (-9)
 end
-_t715 = ((_t714 - _t713) < 0.3)
+_t716 = ((_t715 - _t714) < 0.3)
 end
-if (_t715 and (Mabs((e.x - p.x)) < 150)) then
+if (_t716 and (Mabs((e.x - p.x)) < 150)) then
 p.counter = 1.6
 self.slow = 0.42
 self.perfAt = self.t
@@ -9529,11 +9540,11 @@ k = has_("perfect")
 else
 if (T_.id == "upper") then
 do
-local _t716 = has_("lift")
-if T(_t716) then
-_t716 = p.up
+local _t717 = has_("lift")
+if T(_t717) then
+_t717 = p.up
 end
-k = _t716
+k = _t717
 end
 else
 if (T_.id == "air") then
@@ -9543,20 +9554,20 @@ end))
 else
 if (T_.id == "dive") then
 do
-local _t717 = has_("diveLand")
-if T(_t717) then
-_t717 = has_("hit")
+local _t718 = has_("diveLand")
+if T(_t718) then
+_t718 = has_("hit")
 end
-k = _t717
+k = _t718
 end
 else
 if (T_.id == "bowl") then
 do
-local _t718 = has_("bowl")
-if not T(_t718) then
-_t718 = has_("wallHit")
+local _t719 = has_("bowl")
+if not T(_t719) then
+_t719 = has_("wallHit")
 end
-k = _t718
+k = _t719
 end
 else
 k = has_("exe")
@@ -9599,11 +9610,11 @@ end
 t = nil
 bd = 320
 do
-local _t719, _t720 = ITER(self.foes), 0
-while _t720 < _t719.n do
+local _t720, _t721 = ITER(self.foes), 0
+while _t721 < _t720.n do
 local e
-e = _t719[_t720]
-_t720 = _t720 + 1
+e = _t720[_t721]
+_t721 = _t721 + 1
 repeat
 do
 local q
@@ -9753,33 +9764,33 @@ self:stepBoss(e, dt)
 else
 local dc, T_, dx, adx, dy, sp
 do
-local _t721 = self.decoy
-if T(_t721) then
-_t721 = (not T(e.dead))
+local _t722 = self.decoy
+if T(_t722) then
+_t722 = (not T(e.dead))
 end
-dc = _t721
+dc = _t722
 end
 do
-local _t722
+local _t723
 if T(dc) then
-_t722 = self.decoy
+_t723 = self.decoy
 else
-_t722 = p
+_t723 = p
 end
-T_ = _t722
+T_ = _t723
 end
 dx = (T_.x - e.x)
 adx = Mabs(dx)
 dy = (T_.y - e.y)
 do
-local _t724 = (((e.spd * (T(self.night) and 1.25 or 1)) * (LT(0, e.slow) and 0.5 or 1)) * (1 + (OR(e.rageN, 0) * _M.D.TRAITS.rage.v)))
-local _t723
+local _t725 = (((e.spd * (T(self.night) and 1.25 or 1)) * (LT(0, e.slow) and 0.5 or 1)) * (1 + (OR(e.rageN, 0) * _M.D.TRAITS.rage.v)))
+local _t724
 if LT(self.t, e.rush) then
-_t723 = _M.D.ACT.turn.rush
+_t724 = _M.D.ACT.turn.rush
 else
-_t723 = 1
+_t724 = 1
 end
-sp = (_t724 * _t723)
+sp = (_t725 * _t724)
 end
 if (LT(0, e.lure) and (not T(e.aware))) then
 local lx
@@ -9846,18 +9857,18 @@ e.dir = _M.sign(dx)
 far = (not (not (T(e.b.ranged) or T(e.b.scream))))
 seen = ((not far) or self:onView(e.x))
 do
-local _t725 = (LT(adx, e.b.range) and seen)
-if T(_t725) then
-_t725 = (Mabs(dy) < (T(e.b.ranged) and 190 or 50))
+local _t726 = (LT(adx, e.b.range) and seen)
+if T(_t726) then
+_t726 = (Mabs(dy) < (T(e.b.ranged) and 190 or 50))
 end
-near = _t725
+near = _t726
 end
 if ((T(near) and LE(e.atkCd, 0)) and T(self:turnOk(e))) then
 e.st = "wind"
 do
 e.tot = (T(e.rageN) and Mmax(Mmin(e.b.wind, _M.D.TRAITS.rage.wind), (e.b.wind / (1 + (e.rageN * _M.D.TRAITS.rage.v)))) or e.b.wind)
-local _t726 = e.tot
-e.t = _t726
+local _t727 = e.tot
+e.t = _t727
 end
 e.vx = 0
 self:emit("wind", OBJ({id = e.id}, _K[131]))
@@ -9983,18 +9994,18 @@ end
 self:apart(e, dt)
 e.now = self:isNow(e)
 do
-local _t729 = (LT(self.t, e.fly) and LT(_M.D.WALL.v, Mabs(e.vx)))
-if _t729 then
-local _t728 = e.x
-local _t727
+local _t730 = (LT(self.t, e.fly) and LT(_M.D.WALL.v, Mabs(e.vx)))
+if _t730 then
+local _t729 = e.x
+local _t728
 if T(self.gate) then
-_t727 = (self.arena + 22)
+_t728 = (self.arena + 22)
 else
-_t727 = 18
+_t728 = 18
 end
-_t729 = (LT(_t728, _t727) or LT((self.len - 26), e.x))
+_t730 = (LT(_t729, _t728) or LT((self.len - 26), e.x))
 end
-if _t729 then
+if _t730 then
 local d
 d = _M.sign(e.vx)
 e.fly = 0
@@ -10014,14 +10025,14 @@ end
 end
 if (T(self.room.gate) and (T(e.boss) or (T(self.gate) and LT(self.arena, e.x)))) then
 do
-local _t731 = e.x
-local _t730
+local _t732 = e.x
+local _t731
 if (T(self.gate) or (not T(e.aware))) then
-_t730 = (self.arena + 20)
+_t731 = (self.arena + 20)
 else
-_t730 = 20
+_t731 = 20
 end
-e.x = _M.clamp(_t731, _t730, (self.len - 24))
+e.x = _M.clamp(_t732, _t731, (self.len - 24))
 end
 else
 e.x = _M.clamp(e.x, 16, (self.len - 24))
@@ -10054,13 +10065,13 @@ do return end
 end
 d = (e.x - p.x)
 do
-local _t732
+local _t733
 if (d == 0) then
-_t732 = p.dir
+_t733 = p.dir
 else
-_t732 = _M.sign(d)
+_t733 = _M.sign(d)
 end
-s = _t732
+s = _t733
 end
 gap = ((T(e.boss) and ((e.w * 0.35) + 24) or 32) - Mabs(d))
 if (gap <= 0) then
@@ -10071,14 +10082,14 @@ local m
 m = Mmin((gap / 2), (130 * dt))
 e.x = (e.x + (s * m))
 do
-local _t734 = (p.x - (s * m))
-local _t733
+local _t735 = (p.x - (s * m))
+local _t734
 if T(self.gate) then
-_t733 = (self.arena + 10)
+_t734 = (self.arena + 10)
 else
-_t733 = 14
+_t734 = 14
 end
-p.x = _M.clamp(_t734, _t733, (self.len - 14))
+p.x = _M.clamp(_t735, _t734, (self.len - 14))
 end
 else
 e.x = (e.x + (s * Mmin(gap, (280 * dt))))
@@ -10087,31 +10098,31 @@ end
 _M.Run.spread2 = function(self, dt)
 local l, p
 l = filter(self.foes, function(e)
-local _t735 = ((not T(e.dead)) and e.aware)
-if T(_t735) then
-_t735 = (not T(e.boss))
-end
-local _t736 = _t735
+local _t736 = ((not T(e.dead)) and e.aware)
 if T(_t736) then
-_t736 = (not LT(0, e.charm))
+_t736 = (not T(e.boss))
 end
 local _t737 = _t736
 if T(_t737) then
-_t737 = e.ground
+_t737 = (not LT(0, e.charm))
 end
 local _t738 = _t737
 if T(_t738) then
-_t738 = (not LT(self.t, e.fly))
+_t738 = e.ground
 end
 local _t739 = _t738
 if T(_t739) then
-_t739 = (not LT(0, e.hitT))
+_t739 = (not LT(self.t, e.fly))
 end
 local _t740 = _t739
 if T(_t740) then
-_t740 = (not LT(0, e.down))
+_t740 = (not LT(0, e.hitT))
 end
-return _t740
+local _t741 = _t740
+if T(_t741) then
+_t741 = (not LT(0, e.down))
+end
+return _t741
 end)
 p = self.pl
 do
@@ -10141,32 +10152,32 @@ end
 aw = (a.st == "wind")
 bw = (b.st == "wind")
 do
-local _t741
+local _t742
 if (Mabs(dx) > 1) then
-_t741 = _M.sign(dx)
+_t742 = _M.sign(dx)
 else
-_t741 = (LT(a.id, b.id) and 1 or (-1))
+_t742 = (LT(a.id, b.id) and 1 or (-1))
 end
-s = _t741
+s = _t742
 end
 m = Mmin(g, (_M.C.gapV * dt))
 do
-local _t742
+local _t743
 if (aw ~= bw) then
-_t742 = (not aw)
+_t743 = (not aw)
 else
-_t742 = (Mabs((a.x - p.x)) > Mabs((b.x - p.x)))
+_t743 = (Mabs((a.x - p.x)) > Mabs((b.x - p.x)))
 end
-back = _t742
+back = _t743
 end
 do
-local _t743
+local _t744
 if T(back) then
-_t743 = a
+_t744 = a
 else
-_t743 = b
+_t744 = b
 end
-e = _t743
+e = _t744
 end
 d = (T(back) and (-s) or s)
 x = (e.x + (d * m))
@@ -10212,25 +10223,25 @@ end
 end
 if (e.st == "wind") then
 do
-local _t746
+local _t747
 if T(_M.D.BOSS_MOVES[m].white) then
-_t746 = LT(e.t, (U - 0.02))
+_t747 = LT(e.t, (U - 0.02))
+else
+local _t746
+if (m == "swipe") then
+_t746 = LT(e.t, U)
 else
 local _t745
-if (m == "swipe") then
-_t745 = LT(e.t, U)
-else
-local _t744
 if (m == "slam") then
-_t744 = LT(e.t, (U - 0.12))
+_t745 = LT(e.t, (U - 0.12))
 else
-_t744 = false
-end
-_t745 = _t744
+_t745 = false
 end
 _t746 = _t745
 end
-return _t746
+_t747 = _t746
+end
+return _t747
 end
 end
 if (e.st ~= "act") then
@@ -10249,11 +10260,11 @@ e.charm = (e.charm - dt)
 b = nil
 bd = 600
 do
-local _t747, _t748 = ITER(self.foes), 0
-while _t748 < _t747.n do
+local _t748, _t749 = ITER(self.foes), 0
+while _t749 < _t748.n do
 local f
-f = _t747[_t748]
-_t748 = _t748 + 1
+f = _t748[_t749]
+_t749 = _t749 + 1
 do
 if (T(self:canAim(f)) and LT((Mabs((f.x - e.x)) - (LE(3, OR(f.tox, 0)) and 250 or 0)), bd)) then
 bd = (Mabs((f.x - e.x)) - (LE(3, OR(f.tox, 0)) and 250 or 0))
@@ -10263,13 +10274,13 @@ end
 end
 end
 do
-local _t749
+local _t750
 if T(b) then
-_t749 = b.x
+_t750 = b.x
 else
-_t749 = (self.pl.x - (self.pl.dir * 50))
+_t750 = (self.pl.x - (self.pl.dir * 50))
 end
-tx = _t749
+tx = _t750
 end
 e.dir = _M.sign((tx - e.x))
 if (Mabs((tx - e.x)) > 34) then
@@ -10279,15 +10290,15 @@ e.vx = 0
 if (T(b) and LE(e.atkCd, 0)) then
 e.atkCd = 0.7
 do
-local _t752 = b
-local _t751 = ((self:wdmg() * 1.1) + e.dmg)
-local _t750
+local _t753 = b
+local _t752 = ((self:wdmg() * 1.1) + e.dmg)
+local _t751
 if T(b.boss) then
-_t750 = _M.C.petBoss
+_t751 = _M.C.petBoss
 else
-_t750 = 1
+_t751 = 1
 end
-self:hitFoe(_t752, (_t751 * _t750), OBJ({kx = (e.dir * 120), poise = 16, src = "pet"}, _K[98]))
+self:hitFoe(_t753, (_t752 * _t751), OBJ({kx = (e.dir * 120), poise = 16, src = "pet"}, _K[98]))
 end
 self:emit("foeSwing", OBJ({x = e.x, y = e.y, d = e.dir}, _K[95]))
 end
@@ -10311,13 +10322,13 @@ return nil
 end
 end
 do
-local _t753, _t754 = ITER(sort(slice(e.sig), function(a, b)
+local _t754, _t755 = ITER(sort(slice(e.sig), function(a, b)
 return (a.cd - b.cd)
 end)), 0
-while _t754 < _t753.n do
+while _t755 < _t754.n do
 local s
-s = _t753[_t754]
-_t754 = _t754 + 1
+s = _t754[_t755]
+_t755 = _t755 + 1
 repeat
 do
 local k
@@ -10346,20 +10357,20 @@ s.cd = (k0.cd * ((e.phase == 2) and 0.9 or 1))
 if (m == "borrow") then
 local l
 l = filter(Object_keys(_M.D.BOSS_MOVES), function(q)
-local _t755 = _M.D.BOSS_MOVES[q].lend
-if T(_t755) then
-_t755 = (q ~= e.lastLent)
-end
-local _t756 = _t755
+local _t756 = _M.D.BOSS_MOVES[q].lend
 if T(_t756) then
-_t756 = (not ((q == "hook") and (Mabs((self.pl.x - e.x)) > 330)))
+_t756 = (q ~= e.lastLent)
 end
-return _t756
+local _t757 = _t756
+if T(_t757) then
+_t757 = (not ((q == "hook") and (Mabs((self.pl.x - e.x)) > 330)))
+end
+return _t757
 end)
 do
 e.lastLent = l[I0((self.R() * LEN(l)))]
-local _t757 = e.lastLent
-m = _t757
+local _t758 = e.lastLent
+m = _t758
 end
 from = find(Object_values(_M.D.BOSSES), function(b)
 return (b.sig[0] == m)
@@ -10368,21 +10379,21 @@ end
 k = _M.D.BOSS_MOVES[m]
 do
 e.lastM = m
-local _t758 = e.lastM
-e.atk = _t758
+local _t759 = e.lastM
+e.atk = _t759
 end
 e.st = "wind"
 do
-local _t760 = k.wind
-local _t759
+local _t761 = k.wind
+local _t760
 if T(from) then
-_t759 = k0.slow
+_t760 = k0.slow
 else
-_t759 = 1
+_t760 = 1
 end
-e.tot = (_t760 * _t759)
-local _t761 = e.tot
-e.t = _t761
+e.tot = (_t761 * _t760)
+local _t762 = e.tot
+e.t = _t762
 end
 e.vx = 0
 e.n = 0
@@ -10413,13 +10424,13 @@ if (m == "transfer") then
 local far
 far = ((self.pl.x - self.arena) > ((self.len - self.arena) / 2))
 do
-local _t762
+local _t763
 if far then
-_t762 = (self.arena + 30)
+_t763 = (self.arena + 30)
 else
-_t762 = (self.len - 34)
+_t763 = (self.len - 34)
 end
-e.x = _t762
+e.x = _t763
 end
 e.dir = (far and 1 or (-1))
 self:emit("vanish", OBJ({x = e.x, y = e.y}, _K[60]))
@@ -10449,11 +10460,11 @@ local p, m, k, dx, adx, dmg
 p = self.pl
 m = e.atk
 do
-local _t763 = _M.D.BOSS_MOVES[m]
-if not T(_t763) then
-_t763 = OBJ({}, nil)
+local _t764 = _M.D.BOSS_MOVES[m]
+if not T(_t764) then
+_t764 = OBJ({}, nil)
 end
-k = _t763
+k = _t764
 end
 dx = (p.x - e.x)
 adx = Mabs(dx)
@@ -10482,8 +10493,8 @@ e.atk = "slam"
 e.st = "wind"
 do
 e.tot = k["then"]
-local _t764 = e.tot
-e.t = _t764
+local _t765 = e.tot
+e.t = _t765
 end
 self:emit("tele", OBJ({m = "slam", id = e.id, chain = 1}, _K[174]))
 else
@@ -10495,19 +10506,19 @@ e.n = e.n + 1
 self:emit("slam", OBJ({x = (e.x + (e.dir * 50)), y = 0, r = 60, foe = 1}, _K[175]))
 if ((((dx * e.dir) > (-24)) and LT((dx * e.dir), k.w)) and LT((-70), p.y)) then
 do
-local _t765 = self:hurt(dmg, e.x, e.type)
-if not T(_t765) then
-_t765 = e.hitN
+local _t766 = self:hurt(dmg, e.x, e.type)
+if not T(_t766) then
+_t766 = e.hitN
 end
-e.hitN = _t765
+e.hitN = _t766
 end
 end
 if LT(e.n, k.n) then
 e.st = "wind"
 do
 e.tot = k.next
-local _t766 = e.tot
-e.t = _t766
+local _t767 = e.tot
+e.t = _t767
 end
 e.dir = _M.sign((p.x - e.x))
 e.adv = k.step
@@ -10532,11 +10543,11 @@ e.t = 0.26
 else
 if (m == "drip") then
 do
-local _t767, _t768 = ITER(ARR({[0] = (-1), (1)}, 2)), 0
-while _t768 < _t767.n do
+local _t768, _t769 = ITER(ARR({[0] = (-1), (1)}, 2)), 0
+while _t769 < _t768.n do
 local s
-s = _t767[_t768]
-_t768 = _t768 + 1
+s = _t768[_t769]
+_t769 = _t769 + 1
 do
 push(self.props, OBJ({id = (100 + LEN(self.props)), k = "iv", x = _M.clamp((e.x + (s * k.gap)), (self.arena + 40), (self.len - 40)), y = 0, w = 30, h = 84, hp = 2, used = 0, t = k.dur, by = e}, _K[176]))
 end
@@ -10558,11 +10569,11 @@ if (m == "gas") then
 local s
 s = (((p.x - self.arena) > ((self.len - self.arena) / 2)) and (-1) or 1)
 do
-local _t769, _t770 = ITER(ARR({[0] = p.x, ((p.x + (s * k.gap)))}, 2)), 0
-while _t770 < _t769.n do
+local _t770, _t771 = ITER(ARR({[0] = p.x, ((p.x + (s * k.gap)))}, 2)), 0
+while _t771 < _t770.n do
 local x
-x = _t769[_t770]
-_t770 = _t770 + 1
+x = _t770[_t771]
+_t771 = _t771 + 1
 do
 push(self.haz, OBJ({k = "can", x = _M.clamp(x, (self.arena + 30), (self.len - 30)), x0 = e.x, t = 0.45, t0 = 0.45, r = k.r, dur = k.dur, dmg = dmg, by = e}, _K[177]))
 end
@@ -10606,11 +10617,11 @@ e.vx = (e.dir * k.v)
 if (((not T(e.tried)) and (adx < 46)) and (Mabs((p.y - e.y)) < 78)) then
 e.tried = true
 do
-local _t771 = self:hurt((self:bite(e) * k.dmg), e.x, e.type)
-if not T(_t771) then
-_t771 = e.hitN
+local _t772 = self:hurt((self:bite(e) * k.dmg), e.x, e.type)
+if not T(_t772) then
+_t772 = e.hitN
 end
-e.hitN = _t771
+e.hitN = _t772
 end
 end
 if (((LT(0, e.dir) and LE((self.len - 30), e.x)) or (LT(e.dir, 0) and LE(e.x, (self.arena + 26)))) or LE(e.t, 0)) then
@@ -10621,8 +10632,8 @@ e.dir = (-e.dir)
 e.st = "wind"
 do
 e.tot = k.next
-local _t772 = e.tot
-e.t = _t772
+local _t773 = e.tot
+e.t = _t773
 end
 self:emit("tele", OBJ({m = m, id = e.id, chain = 1}, _K[174]))
 else
@@ -10638,8 +10649,8 @@ e.atk = "needle"
 e.st = "wind"
 do
 e.tot = k.sting
-local _t773 = e.tot
-e.t = _t773
+local _t774 = e.tot
+e.t = _t774
 end
 e.dir = _M.sign(dx)
 self:emit("tele", OBJ({m = "needle", id = e.id, chain = 1}, _K[174]))
@@ -10673,8 +10684,8 @@ e.atk = "shove"
 e.st = "wind"
 do
 e.tot = k.shove
-local _t774 = e.tot
-e.t = _t774
+local _t775 = e.tot
+e.t = _t775
 end
 self:emit("tele", OBJ({m = "shove", id = e.id, chain = 1}, _K[174]))
 end
@@ -10688,13 +10699,13 @@ push(self.haz, OBJ({k = "ring", x = e.x, r = 24, wait = k.swell, v = k.v, lo = l
 self:emit("voice", OBJ({x = e.x, y = (e.y - e.h), lo = lo}, _K[179]))
 e.n = e.n + 1
 do
-local _t775
+local _t776
 if LT(e.n, k.n) then
-_t775 = k.step
+_t776 = k.step
 else
-_t775 = 1
+_t776 = 1
 end
-e.t = _t775
+e.t = _t776
 end
 else
 self:sigDone(e, k.rec)
@@ -10714,13 +10725,13 @@ local p, A
 p = self.pl
 A = self.arena
 do
-local _t777 = LT(0, self.blind)
-if _t777 then
+local _t778 = LT(0, self.blind)
+if _t778 then
 self.blind = (self.blind - dt)
-local _t776 = self.blind
-_t777 = LE(_t776, 0)
+local _t777 = self.blind
+_t778 = LE(_t777, 0)
 end
-if _t777 then
+if _t778 then
 self.blind = 0
 self:emit("lightsOn")
 end
@@ -10737,11 +10748,11 @@ end
 end
 self.hazNow = true
 do
-local _t778, _t779 = ITER(self.haz), 0
-while _t779 < _t778.n do
+local _t779, _t780 = ITER(self.haz), 0
+while _t780 < _t779.n do
 local h
-h = _t778[_t779]
-_t779 = _t779 + 1
+h = _t779[_t780]
+_t780 = _t780 + 1
 repeat
 do
 h.age = (OR(h.age, 0) + dt)
@@ -10761,11 +10772,11 @@ end
 end
 end
 do
-local _t780, _t781 = ITER(self.foes), 0
-while _t781 < _t780.n do
+local _t781, _t782 = ITER(self.foes), 0
+while _t782 < _t781.n do
 local e
-e = _t780[_t781]
-_t781 = _t781 + 1
+e = _t781[_t782]
+_t782 = _t782 + 1
 do
 if (((((not T(e.dead)) and (not T(e.boss))) and (not has(h.hit, e.id))) and LT((-h.h), e.y)) and (Mabs((e.x - h.x)) < ((h.w / 2) + 12))) then
 add(h.hit, e.id)
@@ -10790,7 +10801,7 @@ if (h.k == "tag") then
 h.t = (h.t - sdt)
 if LE(h.t, 0) then
 h["end"] = 1
-self:emit("boxFall", OBJ({x = h.x, y = 0, r = h.r}, _K[100]))
+self:emit(((h.tk == "geyser") and "geyser" or "boxFall"), OBJ({x = h.x, y = 0, r = h.r, k = h.tk}, _K[77]))
 if LT(Mabs((p.x - h.x)), (h.r + 6)) then
 self:hurt(h.dmg, h.x, h.by.type)
 end
@@ -10821,14 +10832,14 @@ if ((((not T(h.pl)) and LT((-h.h), p.y)) and LT(a, (p.x + 8))) and LT((p.x - 8),
 local roll
 roll = LT(0.04, p.dodgeT)
 do
-local _t783 = h.dmg
-local _t782
+local _t784 = h.dmg
+local _t783
 if LT(0, h.d) then
-_t782 = a
+_t783 = a
 else
-_t782 = b
+_t783 = b
 end
-if T(self:hurt(_t783, _t782, h.by.type)) then
+if T(self:hurt(_t784, _t783, h.by.type)) then
 h.pl = 1
 p.vy = (-280)
 p.ground = false
@@ -10853,11 +10864,11 @@ self:emit("break", OBJ({x = e.x, y = (e.y - e.h)}, _K[60]))
 end
 end
 do
-local _t784, _t785 = ITER(self.foes), 0
-while _t785 < _t784.n do
+local _t785, _t786 = ITER(self.foes), 0
+while _t786 < _t785.n do
 local f
-f = _t784[_t785]
-_t785 = _t785 + 1
+f = _t785[_t786]
+_t786 = _t786 + 1
 do
 if ((((((not T(f.dead)) and (not T(f.boss))) and LT(a, f.x)) and LT(f.x, b)) and LT((-h.h), f.y)) and (not (f.trainN == h))) then
 f.trainN = h
@@ -10874,13 +10885,13 @@ else
 if (h.k == "ring") then
 local d
 do
-local _t786
+local _t787
 if LT(0, h.wait) then
-_t786 = h.by.x
+_t787 = h.by.x
 else
-_t786 = h.x
+_t787 = h.x
 end
-h.x = _t786
+h.x = _t787
 end
 if LT(0, h.wait) then
 h.wait = (h.wait - sdt)
@@ -10889,17 +10900,17 @@ end
 h.r = (h.r + (h.v * sdt))
 d = Mabs((Mabs((p.x - h.x)) - h.r))
 do
-local _t788 = ((not T(h.pl)) and (d < 13))
-if _t788 then
-local _t787
+local _t789 = ((not T(h.pl)) and (d < 13))
+if _t789 then
+local _t788
 if T(h.lo) then
-_t787 = LT((-26), p.y)
+_t788 = LT((-26), p.y)
 else
-_t787 = (LT(p.y, (-14)) and LT((-140), p.y))
+_t788 = (LT(p.y, (-14)) and LT((-140), p.y))
 end
-_t788 = _t787
+_t789 = _t788
 end
-if _t788 then
+if _t789 then
 if T(self:hurt(h.dmg, h.x, h.by.type)) then
 h.pl = 1
 else
@@ -10926,11 +10937,11 @@ self.haz = filter(self.haz, function(h)
 return (not T(h["end"]))
 end)
 do
-local _t789, _t790 = ITER(self.props), 0
-while _t790 < _t789.n do
+local _t790, _t791 = ITER(self.props), 0
+while _t791 < _t790.n do
 local q
-q = _t789[_t790]
-_t790 = _t790 + 1
+q = _t790[_t791]
+_t791 = _t791 + 1
 repeat
 do
 if ((q.k == "iv") and (not T(q.used))) then
@@ -10984,13 +10995,13 @@ end
 dx = (p.x - e.x)
 adx = Mabs(dx)
 do
-local _t792 = T(e.say)
-if _t792 then
+local _t793 = T(e.say)
+if _t793 then
 e.say.t = (e.say.t - dt)
-local _t791 = e.say.t
-_t792 = LE(_t791, 0)
+local _t792 = e.say.t
+_t793 = LE(_t792, 0)
 end
-if _t792 then
+if _t793 then
 e.say = nil
 end
 end
@@ -11024,17 +11035,17 @@ end
 if T(mv) then
 else
 if (adx > 52) then
-e.vx = (e.vx + _M.clamp(((((e.dir * e.spd) * q) * (((LT(0, e.slow) and LT(0, e.poise)) and (self.p.jobs[1] == "jailer")) and 0.4 or 1)) - e.vx), ((-700) * dt), (700 * dt)))
+e.vx = (e.vx + _M.clamp(((((e.dir * e.spd) * q) * (((LT(0, e.slow) and LT(0, e.poise)) and (self.cp.jobs[1] == "jailer")) and 0.4 or 1)) - e.vx), ((-700) * dt), (700 * dt)))
 else
 e.vx = (e.vx * 0.8)
 end
 end
 do
-local _t793 = self.gate
-if T(_t793) then
-_t793 = self:pickSig(e, adx)
+local _t794 = self.gate
+if T(_t794) then
+_t794 = self:pickSig(e, adx)
 end
-sg = _t793
+sg = _t794
 end
 if T(sg) then
 self:startSig(e, sg)
@@ -11052,19 +11063,19 @@ if T(m) then
 e.ch = false
 do
 e.lastM = m
-local _t794 = e.lastM
-e.atk = _t794
+local _t795 = e.lastM
+e.atk = _t795
 end
 e.st = "wind"
 do
-local _t796 = BM[m].wind
-local _t795 = e.b.tune
-if T(_t795) then
-_t795 = e.b.tune[m]
+local _t797 = BM[m].wind
+local _t796 = e.b.tune
+if T(_t796) then
+_t796 = e.b.tune[m]
 end
-e.tot = ((_t796 * OR(_t795, 1)) / ((e.phase == 2) and 1.12 or 1))
-local _t797 = e.tot
-e.t = _t797
+e.tot = ((_t797 * OR(_t796, 1)) / ((e.phase == 2) and 1.12 or 1))
+local _t798 = e.tot
+e.t = _t798
 end
 e.vx = 0
 self.log.plain = (OR(self.log.plain, 0) + 1)
@@ -11175,11 +11186,11 @@ do return end
 end
 if (((((m == "swipe") and (not T(e.did))) and ((dx * e.dir) > (-20))) and (adx < 96)) and (Mabs((p.y - e.y)) < 90)) then
 do
-local _t798 = self:hurt(self:bite(e), e.x, e.type)
-if not T(_t798) then
-_t798 = e.did
+local _t799 = self:hurt(self:bite(e), e.x, e.type)
+if not T(_t799) then
+_t799 = e.did
 end
-e.did = _t798
+e.did = _t799
 end
 end
 if (m == "charge") then
@@ -11205,11 +11216,11 @@ e.did = self:hurt((self:bite(e) * 1.2), e.x, e.type)
 end
 if ((m == "slam") or (e.phase == 2)) then
 do
-local _t799, _t800 = ITER(ARR({[0] = (-1), (1)}, 2)), 0
-while _t800 < _t799.n do
+local _t800, _t801 = ITER(ARR({[0] = (-1), (1)}, 2)), 0
+while _t801 < _t800.n do
 local d
-d = _t799[_t800]
-_t800 = _t800 + 1
+d = _t800[_t801]
+_t801 = _t801 + 1
 do
 push(self.shots, OBJ({x = (e.x + (d * 40)), y = (-10), vx = (d * 300), vy = 0, life = 1.1, dmg = (self:bite(e) * 0.7), own = 0, kind = "wave", r = 20, src = e.type, by = e, past = past}, _K[182]))
 end
@@ -11225,14 +11236,14 @@ e.dir = _M.sign(dx)
 e.vx = 0
 do
 e.lastM = n
-local _t801 = e.lastM
-e.atk = _t801
+local _t802 = e.lastM
+e.atk = _t802
 end
 e.st = "wind"
 do
 e.tot = _M.C.chainWind[n]
-local _t802 = e.tot
-e.t = _t802
+local _t803 = e.tot
+e.t = _t803
 end
 self:emit("tele", OBJ({m = n, id = e.id, chain = 1}, _K[174]))
 do return end
@@ -11260,22 +11271,22 @@ local p, R
 p = self.pl
 R = self.R
 do
-local _t803, _t804 = ITER(self.shots), 0
-while _t804 < _t803.n do
+local _t804, _t805 = ITER(self.shots), 0
+while _t805 < _t804.n do
 local s
-s = _t803[_t804]
-_t804 = _t804 + 1
+s = _t804[_t805]
+_t805 = _t805 + 1
 repeat
 do
 local d
 do
-local _t805
+local _t806
 if T(s.own) then
-_t805 = dt
+_t806 = dt
 else
-_t805 = sdt
+_t806 = sdt
 end
-d = _t805
+d = _t806
 end
 s.life = (s.life - d)
 if T(s.g) then
@@ -11289,11 +11300,11 @@ local hit, gy
 hit = LE(0, s.y)
 gy = nil
 do
-local _t806, _t807 = ITER(self.foes), 0
-while _t807 < _t806.n do
+local _t807, _t808 = ITER(self.foes), 0
+while _t808 < _t807.n do
 local e
-e = _t806[_t807]
-_t807 = _t807 + 1
+e = _t807[_t808]
+_t808 = _t808 + 1
 do
 if (((((not T(e.dead)) and (not T(e.charm))) and (Mabs((e.x - s.x)) < ((e.w / 2) + 8))) and LT((e.y - e.h), s.y)) and LT(s.y, e.y)) then
 hit = true
@@ -11303,11 +11314,11 @@ end
 end
 end
 do
-local _t808, _t809 = ITER(self.plats), 0
-while _t809 < _t808.n do
+local _t809, _t810 = ITER(self.plats), 0
+while _t810 < _t809.n do
 local q
-q = _t808[_t809]
-_t809 = _t809 + 1
+q = _t809[_t810]
+_t810 = _t810 + 1
 do
 if ((((LT(0, s.vy) and (not LT(q.y, (s.ty - 10)))) and LT(q.x, s.x)) and LT(s.x, (q.x + q.w))) and (Mabs((s.y - q.y)) < 10)) then
 hit = true
@@ -11319,15 +11330,15 @@ if T(hit) then
 s.life = 0
 self:blast(s.x, s.y, 80, ((s.dmg * 1.1) + 14), OBJ({src = "echo"}, _K[89]))
 do
-local _t812 = self.clouds
-local _t811 = s.x
-local _t810
+local _t813 = self.clouds
+local _t812 = s.x
+local _t811
 if (gy == nil) then
-_t810 = self:floorAt(s.x, s.y)
+_t811 = self:floorAt(s.x, s.y)
 else
-_t810 = gy
+_t811 = gy
 end
-push(_t812, OBJ({x = _t811, y = _t810, r = 80, t = 4.5, dmg = ((s.dmg * 0.5) + 6), own = 1, fire = true, color = "#ff8a3a", tick = 0}, _K[183]))
+push(_t813, OBJ({x = _t812, y = _t811, r = 80, t = 4.5, dmg = ((s.dmg * 0.5) + 6), own = 1, fire = true, color = "#ff8a3a", tick = 0}, _K[183]))
 end
 self:emit("boom", OBJ({x = s.x, y = s.y, r = 80, fire = 1}, _K[184]))
 self:noise(s.x, 260)
@@ -11363,21 +11374,21 @@ do break end
 end
 if (s.kind ~= "wave") then
 self:hitProps(function(q)
-local _t814 = ((((Mabs((q.x - s.x)) < (q.w / 2)) and LT((-q.h), s.y)) and LT(s.y, 0)) and (not T(s.pr)))
-if _t814 then
+local _t815 = ((((Mabs((q.x - s.x)) < (q.w / 2)) and LT((-q.h), s.y)) and LT(s.y, 0)) and (not T(s.pr)))
+if _t815 then
 s.pr = 1
-local _t813 = s.pr
-_t814 = _t813
+local _t814 = s.pr
+_t815 = _t814
 end
-return _t814
+return _t815
 end, _M.sign(s.vx))
 end
 do
-local _t815, _t816 = ITER(self.foes), 0
-while _t816 < _t815.n do
+local _t816, _t817 = ITER(self.foes), 0
+while _t817 < _t816.n do
 local e
-e = _t815[_t816]
-_t816 = _t816 + 1
+e = _t816[_t817]
+_t817 = _t817 + 1
 do
 if ((((((not T(e.dead)) and (not T(e.charm))) and (not (T(s.hit) and has(s.hit, e.id)))) and LT(Mabs((e.x - s.x)), (((e.w / 2) + s.r) + 4))) and LT(((e.y - e.h) - 6), s.y)) and LT(s.y, (e.y + 8))) then
 if T(s.hit) then
@@ -11388,23 +11399,23 @@ s.cost.on = false
 self.p.mats.ammo = self.p.mats.ammo + 1
 end
 do
-local _t820 = e
-local _t821 = s.dmg
-local _t818 = ((_M.sign(s.vx) * 90) * OR(s.kb, 1))
-local _t819 = OR(s.poise, 9)
-local _t817 = s.src
-if not T(_t817) then
-_t817 = ((s.kind == "wave") and "echo" or "shot")
+local _t821 = e
+local _t822 = s.dmg
+local _t819 = ((_M.sign(s.vx) * 90) * OR(s.kb, 1))
+local _t820 = OR(s.poise, 9)
+local _t818 = s.src
+if not T(_t818) then
+_t818 = ((s.kind == "wave") and "echo" or "shot")
 end
-self:hitFoe(_t820, _t821, OBJ({kx = _t818, poise = _t819, src = _t817, crit = s.crit, gx = s.gx}, _K[186]))
+self:hitFoe(_t821, _t822, OBJ({kx = _t819, poise = _t820, src = _t818, crit = s.crit, gx = s.gx}, _K[186]))
 end
 if ((not T(s.src)) and (s.kind ~= "wave")) then
 self:ricochet(e, s)
 end
 do
-local _t822 = s.pierce
-s.pierce = _t822 - 1
-if (not (_t822 > 0)) then
+local _t823 = s.pierce
+s.pierce = _t823 - 1
+if (not (_t823 > 0)) then
 s.life = 0
 do break end
 end
@@ -11438,11 +11449,11 @@ self.shots = filter(self.shots, function(s)
 return LT(0, s.life)
 end)
 do
-local _t823, _t824 = ITER(self.clouds), 0
-while _t824 < _t823.n do
+local _t824, _t825 = ITER(self.clouds), 0
+while _t825 < _t824.n do
 local c
-c = _t823[_t824]
-_t824 = _t824 + 1
+c = _t824[_t825]
+_t825 = _t825 + 1
 repeat
 do
 c.t = (c.t - dt)
@@ -11453,23 +11464,23 @@ end
 c.tick = 0.5
 if T(c.own) then
 do
-local _t825, _t826 = ITER(self.foes), 0
-while _t826 < _t825.n do
+local _t826, _t827 = ITER(self.foes), 0
+while _t827 < _t826.n do
 local e
-e = _t825[_t826]
-_t826 = _t826 + 1
+e = _t826[_t827]
+_t827 = _t827 + 1
 do
 if (((((not T(e.dead)) and (not T(e.charm))) and LT(Mabs((e.x - c.x)), (c.r + (e.w / 2)))) and LT((c.y - 70), e.y)) and LT((e.y - e.h), (c.y + 10))) then
 do
-local _t829 = e
-local _t828 = c.dmg
-local _t827
+local _t830 = e
+local _t829 = c.dmg
+local _t828
 if (T(e.boss) and T(c.bossK)) then
-_t827 = c.bossK
+_t828 = c.bossK
 else
-_t827 = 1
+_t828 = 1
 end
-self:hitFoe(_t829, (_t828 * _t827), OBJ({src = "dot"}, _K[89]))
+self:hitFoe(_t830, (_t829 * _t828), OBJ({src = "dot"}, _K[89]))
 end
 e.slow = 0.6
 if (T(c.fire) and (not T(c.soft))) then
@@ -11492,11 +11503,11 @@ self.clouds = filter(self.clouds, function(c)
 return LT(0, c.t)
 end)
 do
-local _t830, _t831 = ITER(self.foes), 0
-while _t831 < _t830.n do
+local _t831, _t832 = ITER(self.foes), 0
+while _t832 < _t831.n do
 local e
-e = _t830[_t831]
-_t831 = _t831 + 1
+e = _t831[_t832]
+_t832 = _t832 + 1
 do
 if LT(0, e.slow) then
 e.slow = (e.slow - dt)
@@ -11509,11 +11520,11 @@ local q
 q = self.pulls
 q.t = (q.t - dt)
 do
-local _t832, _t833 = ITER(q.l), 0
-while _t833 < _t832.n do
+local _t833, _t834 = ITER(q.l), 0
+while _t834 < _t833.n do
 local e
-e = _t832[_t833]
-_t833 = _t833 + 1
+e = _t833[_t834]
+_t834 = _t834 + 1
 do
 if ((not T(e.dead)) and (not T(e.boss))) then
 local tx
@@ -11531,11 +11542,11 @@ self.pulls = nil
 end
 end
 do
-local _t834, _t835 = ITER(self.bombs), 0
-while _t835 < _t834.n do
+local _t835, _t836 = ITER(self.bombs), 0
+while _t836 < _t835.n do
 local b
-b = _t834[_t835]
-_t835 = _t835 + 1
+b = _t835[_t836]
+_t836 = _t836 + 1
 do
 if (T(b.stick) and (not T(b.stick.dead))) then
 b.x = b.stick.x
@@ -11560,11 +11571,11 @@ self.bombs = filter(self.bombs, function(b)
 return (not T(b.done))
 end)
 do
-local _t836, _t837 = ITER(self.traps), 0
-while _t837 < _t836.n do
+local _t837, _t838 = ITER(self.traps), 0
+while _t838 < _t837.n do
 local t
-t = _t836[_t837]
-_t837 = _t837 + 1
+t = _t837[_t838]
+_t838 = _t838 + 1
 repeat
 do
 t.t = (t.t - dt)
@@ -11573,11 +11584,11 @@ t.arm = (t.arm - dt)
 do break end
 end
 do
-local _t838, _t839 = ITER(self.foes), 0
-while _t839 < _t838.n do
+local _t839, _t840 = ITER(self.foes), 0
+while _t840 < _t839.n do
 local e
-e = _t838[_t839]
-_t839 = _t839 + 1
+e = _t839[_t840]
+_t840 = _t840 + 1
 do
 if ((T(self:canAim(e)) and (Mabs((e.x - t.x)) < 24)) and (Mabs((e.y - t.y)) < 20)) then
 t.t = 0
@@ -11597,11 +11608,11 @@ self.traps = filter(self.traps, function(t)
 return LT(0, t.t)
 end)
 do
-local _t840, _t841 = ITER(self.turrets), 0
-while _t841 < _t840.n do
+local _t841, _t842 = ITER(self.turrets), 0
+while _t842 < _t841.n do
 local t
-t = _t840[_t841]
-_t841 = _t841 + 1
+t = _t841[_t842]
+_t842 = _t842 + 1
 do
 t.t = (t.t - dt)
 t.cd = (t.cd - dt)
@@ -11610,11 +11621,11 @@ local b, bd
 b = nil
 bd = 380
 do
-local _t842, _t843 = ITER(self.foes), 0
-while _t843 < _t842.n do
+local _t843, _t844 = ITER(self.foes), 0
+while _t844 < _t843.n do
 local e
-e = _t842[_t843]
-_t843 = _t843 + 1
+e = _t843[_t844]
+_t844 = _t844 + 1
 do
 if (((T(self:canAim(e)) and (e.st ~= "lurk")) and LT(Mabs((e.x - t.x)), bd)) and (Mabs((e.y - t.y)) < 200)) then
 bd = Mabs((e.x - t.x))
@@ -11641,11 +11652,11 @@ self.turrets = filter(self.turrets, function(t)
 return LT(0, t.t)
 end)
 do
-local _t844, _t845 = ITER(self.drops), 0
-while _t845 < _t844.n do
+local _t845, _t846 = ITER(self.drops), 0
+while _t846 < _t845.n do
 local d
-d = _t844[_t845]
-_t845 = _t845 + 1
+d = _t845[_t846]
+_t846 = _t846 + 1
 do
 local py, dist
 d.t = (d.t + dt)
@@ -11695,8 +11706,8 @@ if (T(self.offer) and (self.offer.g.slot == g.slot)) then
 self.offer = nil
 end
 self.st = self:calc()
-self.wep = _M.E.gearOf(p, "melee")
-self.gun = _M.E.gearOf(p, "gun")
+self.wep = _M.E.gearOf(self.cp, "melee")
+self.gun = _M.E.gearOf(self.cp, "gun")
 pl.hp = _M.clamp((q * self.st.hp), 1, self.st.hp)
 pl.stam = Mmin(pl.stam, self.st.stam)
 if (g.slot == "melee") then
@@ -11720,11 +11731,11 @@ a = filter(self.p.gear, function(g)
 return includes(self.kit, g.id)
 end)
 do
-local _t846, _t847 = ITER(self.gearGot), 0
-while _t847 < _t846.n do
+local _t847, _t848 = ITER(self.gearGot), 0
+while _t848 < _t847.n do
 local g
-g = _t846[_t847]
-_t847 = _t847 + 1
+g = _t847[_t848]
+_t848 = _t848 + 1
 do
 if (not includes(a, g)) then
 push(a, g)
@@ -11766,12 +11777,12 @@ if (d.kind == "gear") then
 d.got = true
 if T(_M.E.dexGear(self.p, d.g)) then
 do
-local _t849 = (T(d.g.u) and "uniq" or (((d.g.slot == "melee") or (d.g.slot == "gun")) and "arm" or "wear"))
-local _t848 = d.g.u
-if not T(_t848) then
-_t848 = d.g.base
+local _t850 = (T(d.g.u) and "uniq" or (((d.g.slot == "melee") or (d.g.slot == "gun")) and "arm" or "wear"))
+local _t849 = d.g.u
+if not T(_t849) then
+_t849 = d.g.base
 end
-self:emit("dex", OBJ({c = _t849, k = _t848}, _K[191]))
+self:emit("dex", OBJ({c = _t850, k = _t849}, _K[191]))
 end
 end
 push(self.gearGot, d.g)
@@ -11797,7 +11808,7 @@ end
 end
 _M.Run.cdMax = function(self, i)
 local k
-k = _M.E.skill(self.p, i)
+k = _M.E.skill(self.cp, i)
 do
 return (T(k) and (k.cd * (1 - self.st.cdr)) or 1)
 end
@@ -11807,47 +11818,47 @@ local p, V
 p = self.pl
 V = _M.E.forkVal(id, f)
 do
-local _t851 = f
-local _t852 = OR(V.t, 0)
-local _t853 = OR(V.t, 1)
-local _t854 = (V.v / 100)
-local _t855 = W
-local _t856 = i
-local _t850 = V.n
-if not T(_t850) then
-_t850 = ((f == "refund") and 2 or 0)
+local _t852 = f
+local _t853 = OR(V.t, 0)
+local _t854 = OR(V.t, 1)
+local _t855 = (V.v / 100)
+local _t856 = W
+local _t857 = i
+local _t851 = V.n
+if not T(_t851) then
+_t851 = ((f == "refund") and 2 or 0)
 end
-p.fk = OBJ({f = _t851, t = _t852, t0 = _t853, v = _t854, W = _t855, i = _t856, n = _t850, m = V.m, cd = 0}, _K[194])
+p.fk = OBJ({f = _t852, t = _t853, t0 = _t854, v = _t855, W = _t856, i = _t857, n = _t851, m = V.m, cd = 0}, _K[194])
 end
 self:emit("fork", OBJ({f = f, x = p.x, y = p.y}, _K[195]))
 if (f == "echo") then
 local b
 b = sort(filter(self.foes, function(e)
-local _t858 = self:canAim(e)
-if T(_t858) then
-_t858 = (Mabs((e.x - p.x)) < 340)
-end
-local _t859 = _t858
+local _t859 = self:canAim(e)
 if T(_t859) then
-_t859 = (Mabs((e.y - p.y)) < 160)
+_t859 = (Mabs((e.x - p.x)) < 340)
 end
-return _t859
+local _t860 = _t859
+if T(_t860) then
+_t860 = (Mabs((e.y - p.y)) < 160)
+end
+return _t860
 end), function(a, c)
-local _t857 = (c.boss - a.boss)
-if not T(_t857) then
-_t857 = (Mabs((a.x - p.x)) - Mabs((c.x - p.x)))
+local _t858 = (c.boss - a.boss)
+if not T(_t858) then
+_t858 = (Mabs((a.x - p.x)) - Mabs((c.x - p.x)))
 end
-return _t857
+return _t858
 end)[0]
 do
-local _t861 = self.bombs
-local _t860
+local _t862 = self.bombs
+local _t861
 if T(b) then
-_t860 = b.x
+_t861 = b.x
 else
-_t860 = (p.x + (p.dir * 70))
+_t861 = (p.x + (p.dir * 70))
 end
-push(_t861, OBJ({x = _t860, y = (T(b) and (b.y - 20) or (p.y - 20)), stick = OR(b, nil), t = 0.75, t0 = 0.75, r = 115, dmg = (W * p.fk.v), own = 1, style = "echo"}, _K[196]))
+push(_t862, OBJ({x = _t861, y = (T(b) and (b.y - 20) or (p.y - 20)), stick = OR(b, nil), t = 0.75, t0 = 0.75, r = 115, dmg = (W * p.fk.v), own = 1, style = "echo"}, _K[196]))
 end
 p.fk = nil
 else
@@ -11857,8 +11868,8 @@ else
 if (f == "chain") then
 do
 p.fk.t0 = 12
-local _t862 = p.fk.t0
-p.fk.t = _t862
+local _t863 = p.fk.t0
+p.fk.t = _t863
 end
 end
 end
@@ -11900,8 +11911,8 @@ else
 if ((((k.f == "chain") and (o.src == "melee")) and LT(0, k.n)) and (not T(e.dead))) then
 do
 k.n = k.n - 1
-local _t863 = k.n
-if (_t863 <= 0) then
+local _t864 = k.n
+if (_t864 <= 0) then
 k.t = 0
 end
 end
@@ -11922,14 +11933,14 @@ end
 end
 _M.Run.castSkill = function(self, i)
 local id, p, k, tw, W
-id = _M.E.skillsOf(self.p)[i]
+id = _M.E.skillsOf(self.cp)[i]
 p = self.pl
 if ((((((not T(id)) or LT(0, p.cds[i])) or LT(0, p.use)) or T(p.dash)) or T(p.flurry)) or T(p.blink)) then
 do
 return false
 end
 end
-k = _M.E.skill(self.p, i)
+k = _M.E.skill(self.cp, i)
 tw = k.tw
 W = ((self:wdmg(1) / Mpow((_M.D.MELEE[self.wep.base].dmg / 15), 0.6)) * 1)
 if T(self.uq.receipt) then
@@ -11937,7 +11948,7 @@ p.echo = 3
 end
 p.cds[i] = (k.cd * (1 - self.st.cdr))
 self.castN = (OR(self.castN, 0) + 1)
-if (T(_M.D.JOBS[self.p.jobs[1]]) and (i == 2)) then
+if (T(_M.D.JOBS[self.cp.jobs[1]]) and (i == 2)) then
 self.stop = Mmax(self.stop, 0.08)
 self:emit("ult", OBJ({id = id, name = k.name}, _K[199]))
 end
@@ -11975,34 +11986,34 @@ dmg = (W * OR(k.mul, 1))
 n = OR(k.n, 1)
 repeat
 do
-local _t864 = k.kind
-if _t864 == "dash" then
+local _t865 = k.kind
+if _t865 == "dash" then
 p.dash = OBJ({left = k.dist, dmg = dmg, hit = NewSet(), stun = k.stun}, _K[204])
 if T(k.guard) then
 p.guard = k.guard
 end
 do break end
-elseif _t864 == "heal" then
+elseif _t865 == "heal" then
 if T(k.style) then
 self:emit("halo", OBJ({x = p.x, y = p.y}, _K[60]))
 end
 do
-local _t866
+local _t867
 if T(k.style) then
-_t866 = k.guard
+_t867 = k.guard
 else
-_t866 = 0
+_t867 = 0
 end
-p.halo = _t866
+p.halo = _t867
 end
 do
 local n0
 n0 = (T(k.per) and LEN(filter(self.foes, function(e)
-local _t867 = self:canAim(e)
-if T(_t867) then
-_t867 = (Mhypot((e.x - p.x), (((e.y - (e.h / 2)) - p.y) + 30)) < ((k.push * 0.5) + (e.w / 2)))
+local _t868 = self:canAim(e)
+if T(_t868) then
+_t868 = (Mhypot((e.x - p.x), (((e.y - (e.h / 2)) - p.y) + 30)) < ((k.push * 0.5) + (e.w / 2)))
 end
-return _t867
+return _t868
 end)) or 0)
 self:heal((self.st.hp * (k.pct + (OR(k.per, 0) * Mmin(3, n0)))))
 end
@@ -12012,27 +12023,27 @@ p.guard = k.guard
 end
 self:emit("slam", OBJ({x = p.x, y = p.y, r = (k.push * 0.5), soft = 1}, _K[206]))
 do break end
-elseif _t864 == "slam" then
+elseif _t865 == "slam" then
 self:blast((p.x + (p.dir * 30)), (p.y - 20), k.r, dmg, OBJ({src = "skill", stun = 0.7}, _K[205]))
 self:emit("slam", OBJ({x = (p.x + (p.dir * 30)), y = p.y, r = k.r}, _K[100]))
 self:noise(p.x, 240)
 do break end
-elseif _t864 == "stealth" then
+elseif _t865 == "stealth" then
 p.stealth = k.dur
 do
-local _t868, _t869 = ITER(self.foes), 0
-while _t869 < _t868.n do
+local _t869, _t870 = ITER(self.foes), 0
+while _t870 < _t869.n do
 local e
-e = _t868[_t869]
-_t869 = _t869 + 1
+e = _t869[_t870]
+_t870 = _t870 + 1
 do
 if (not T(e.boss)) then
 do
-local _t870 = e.aware
-if T(_t870) then
-_t870 = (Mabs((e.x - p.x)) > 900)
+local _t871 = e.aware
+if T(_t871) then
+_t871 = (Mabs((e.x - p.x)) > 900)
 end
-e.aware = _t870
+e.aware = _t871
 end
 if (e.st == "wind") then
 e.st = "chase"
@@ -12042,7 +12053,7 @@ end
 end
 end
 do break end
-elseif _t864 == "trap" then
+elseif _t865 == "trap" then
 do
 local j
 j = 0
@@ -12055,34 +12066,34 @@ j = j + 1
 end
 end
 do break end
-elseif _t864 == "buff" then
+elseif _t865 == "buff" then
 push(p.buffs, OBJ({t = k.dur, st = k.st, regen = k.regen, id = id, k = k}, _K[208]))
 do break end
-elseif _t864 == "cloud" then
+elseif _t865 == "cloud" then
 if (id == "flask") then
 local vx, vy, ty
 do
-local _t871 = self:lob()
-vx = _t871[0]
-vy = _t871[1]
-ty = _t871[2]
+local _t872 = self:lob()
+vx = _t872[0]
+vy = _t872[1]
+ty = _t872[2]
 end
 push(self.shots, OBJ({x = p.x, y = (p.y - 45), vx = vx, vy = vy, ty = ty, g = 1100, life = 3, own = 1, kind = "flask", dmg = dmg, cr = k.r, dur = k.dur, color = k.color, r = 8}, _K[209]))
 else
 push(self.clouds, OBJ({x = (p.x + (p.dir * 70)), y = self:floorAt((p.x + (p.dir * 70)), p.y), r = k.r, t = k.dur, dmg = dmg, bossK = k.boss, own = 1, color = k.color, fire = k.fire, spread = k.spread, tick = 0}, _K[210]))
 end
 do break end
-elseif _t864 == "bomb" then
+elseif _t865 == "bomb" then
 do
 local b, bd
 b = nil
 bd = 260
 do
-local _t872, _t873 = ITER(self.foes), 0
-while _t873 < _t872.n do
+local _t873, _t874 = ITER(self.foes), 0
+while _t874 < _t873.n do
 local e
-e = _t872[_t873]
-_t873 = _t873 + 1
+e = _t873[_t874]
+_t874 = _t874 + 1
 do
 if T(self:canAim(e)) then
 local dx
@@ -12096,36 +12107,36 @@ end
 end
 end
 do
-local _t875 = self.bombs
-local _t874
+local _t876 = self.bombs
+local _t875
 if T(b) then
-_t874 = b.x
+_t875 = b.x
 else
-_t874 = (p.x + (p.dir * 70))
+_t875 = (p.x + (p.dir * 70))
 end
-push(_t875, OBJ({x = _t874, y = (T(b) and (b.y - 30) or (p.y - 10)), stick = b, t = k.delay, r = k.r, dmg = dmg, own = 1, fuse = 1}, _K[211]))
+push(_t876, OBJ({x = _t875, y = (T(b) and (b.y - 30) or (p.y - 10)), stick = b, t = k.delay, r = k.r, dmg = dmg, own = 1, fuse = 1}, _K[211]))
 end
 do break end
 end
-elseif _t864 == "blink" then
+elseif _t865 == "blink" then
 p.blink = OBJ({n = n, t = 0, dmg = dmg}, _K[212])
 do break end
-elseif _t864 == "turret" then
+elseif _t865 == "turret" then
 push(self.turrets, OBJ({x = (p.x + (p.dir * 30)), y = p.y, t = k.dur, cd = 0.3, dmg = dmg, dir = p.dir}, _K[213]))
 do break end
-elseif _t864 == "barrage" then
+elseif _t865 == "barrage" then
 do
 local near
 near = sort(filter(self.foes, function(e)
-local _t876 = self:canAim(e)
-if T(_t876) then
-_t876 = (e.st ~= "lurk")
-end
-local _t877 = _t876
+local _t877 = self:canAim(e)
 if T(_t877) then
-_t877 = (Mabs((e.x - p.x)) < 420)
+_t877 = (e.st ~= "lurk")
 end
-return _t877
+local _t878 = _t877
+if T(_t878) then
+_t878 = (Mabs((e.x - p.x)) < 420)
+end
+return _t878
 end), function(a, b)
 return (Mabs((a.x - p.x)) - Mabs((b.x - p.x)))
 end)[0]
@@ -12137,26 +12148,26 @@ if not LT(j, n) then break end
 do
 local aim, y
 do
-local _t878 = near
-if T(_t878) then
-_t878 = (MOD(j, 2) == 0)
-end
-local _t879 = _t878
+local _t879 = near
 if T(_t879) then
-_t879 = LT((j / 2), k.aim)
+_t879 = (MOD(j, 2) == 0)
 end
-aim = _t879
+local _t880 = _t879
+if T(_t880) then
+_t880 = LT((j / 2), k.aim)
+end
+aim = _t880
 end
 y = (T(aim) and (near.y - 20) or (self:floorAt((p.x + (p.dir * (50 + (j * 38)))), p.y) - 20))
 do
-local _t881 = self.bombs
-local _t880
+local _t882 = self.bombs
+local _t881
 if T(aim) then
-_t880 = (near.x + ((self.R() - 0.5) * 80))
+_t881 = (near.x + ((self.R() - 0.5) * 80))
 else
-_t880 = ((p.x + (p.dir * (50 + (j * 38)))) + ((self.R() - 0.5) * 30))
+_t881 = ((p.x + (p.dir * (50 + (j * 38)))) + ((self.R() - 0.5) * 30))
 end
-push(_t881, OBJ({x = _t880, y = y, t = (0.3 + (j * 0.13)), r = 75, dmg = dmg, own = 1, style = k.style}, _K[214]))
+push(_t882, OBJ({x = _t881, y = y, t = (0.3 + (j * 0.13)), r = 75, dmg = dmg, own = 1, style = k.style}, _K[214]))
 end
 end
 j = j + 1
@@ -12164,11 +12175,11 @@ end
 end
 do break end
 end
-elseif _t864 == "flurry" then
+elseif _t865 == "flurry" then
 p.flurry = OBJ({n = n, t = 0, dmg = dmg, leech = k.leech}, _K[215])
 p.inv = 0.7
 do break end
-elseif _t864 == "charm" then
+elseif _t865 == "charm" then
 do
 local c
 c = slice(sort(filter(self.foes, function(e)
@@ -12177,20 +12188,20 @@ end), function(a, b)
 return (Mabs((a.x - p.x)) - Mabs((b.x - p.x)))
 end), 0, n)
 do
-local _t882, _t883 = ITER(c), 0
-while _t883 < _t882.n do
+local _t883, _t884 = ITER(c), 0
+while _t884 < _t883.n do
 local e
-e = _t882[_t883]
-_t883 = _t883 + 1
+e = _t883[_t884]
+_t884 = _t884 + 1
 do
 do
-local _t884
+local _t885
 if (T(e.elite) or T(e.tag)) then
-_t884 = k.durElite
+_t885 = k.durElite
 else
-_t884 = k.dur
+_t885 = k.dur
 end
-e.charm = _t884
+e.charm = _t885
 end
 e.st = "chase"
 end
@@ -12229,21 +12240,21 @@ end
 end
 do break end
 end
-elseif _t864 == "bulwark" then
+elseif _t865 == "bulwark" then
 p.bul = k.dur
 p.bulStore = 0
 p.bulK = (1 + ((k.lv - 1) * _M.D.SKLV.mul))
 do break end
-elseif _t864 == "pull" then
+elseif _t865 == "pull" then
 do
 local l
 l = ARR({}, 0)
 do
-local _t885, _t886 = ITER(self.foes), 0
-while _t886 < _t885.n do
+local _t886, _t887 = ITER(self.foes), 0
+while _t887 < _t886.n do
 local e
-e = _t885[_t886]
-_t886 = _t886 + 1
+e = _t886[_t887]
+_t887 = _t887 + 1
 do
 if (T(self:canAim(e)) and LT(Mabs((e.x - p.x)), k.r)) then
 if T(e.boss) then
@@ -12268,27 +12279,27 @@ end)}, _K[120]))
 push(self.bombs, OBJ({x = p.x, y = (p.y - 20), t = 0.28, r = 120, dmg = dmg, own = 1, style = k.style}, _K[214]))
 do break end
 end
-elseif _t864 == "line" then
+elseif _t865 == "line" then
 do
 local big
 big = filter(self.foes, function(e)
-local _t888 = self:canAim(e)
-if T(_t888) then
-local _t887 = e.boss
-if not T(_t887) then
-_t887 = e.elite
-end
-_t888 = _t887
-end
-local _t889 = _t888
+local _t889 = self:canAim(e)
 if T(_t889) then
-_t889 = (((e.x - p.x) * p.dir) > (-30))
+local _t888 = e.boss
+if not T(_t888) then
+_t888 = e.elite
+end
+_t889 = _t888
 end
 local _t890 = _t889
 if T(_t890) then
-_t890 = (((e.x - p.x) * p.dir) < 420)
+_t890 = (((e.x - p.x) * p.dir) > (-30))
 end
-return _t890
+local _t891 = _t890
+if T(_t891) then
+_t891 = (((e.x - p.x) * p.dir) < 420)
+end
+return _t891
 end)[0]
 do
 local j
@@ -12297,19 +12308,19 @@ while true do
 if not LT(j, n) then break end
 do
 do
-local _t897 = self.bombs
-local _t892 = (p.x + (p.dir * (70 + (j * 72))))
-local _t893 = (p.y - 15)
-local _t894 = (0.15 + (j * 0.12))
-local _t895 = dmg
-local _t896 = k.style
-local _t891
+local _t898 = self.bombs
+local _t893 = (p.x + (p.dir * (70 + (j * 72))))
+local _t894 = (p.y - 15)
+local _t895 = (0.15 + (j * 0.12))
+local _t896 = dmg
+local _t897 = k.style
+local _t892
 if (T(big) and LE((n / 2), j)) then
-_t891 = big
+_t892 = big
 else
-_t891 = nil
+_t892 = nil
 end
-push(_t897, OBJ({x = _t892, y = _t893, t = _t894, r = 88, dmg = _t895, own = 1, style = _t896, stick = _t891}, _K[216]))
+push(_t898, OBJ({x = _t893, y = _t894, t = _t895, r = 88, dmg = _t896, own = 1, style = _t897, stick = _t892}, _K[216]))
 end
 end
 j = j + 1
@@ -12342,20 +12353,20 @@ if T(o) then
 local ok
 ok = ((how == "extract") and o.done)
 do
-local _t899 = o.id
-local _t900 = self:orderStar()
-local _t901 = o.up
-local _t902 = ok
-local _t903 = Mfloor(o.n)
-local _t904 = o.need
-local _t905 = o.broken
-local _t898
+local _t900 = o.id
+local _t901 = self:orderStar()
+local _t902 = o.up
+local _t903 = ok
+local _t904 = Mfloor(o.n)
+local _t905 = o.need
+local _t906 = o.broken
+local _t899
 if T(ok) then
-_t898 = self:payOrder()
+_t899 = self:payOrder()
 else
-_t898 = nil
+_t899 = nil
 end
-res.order = OBJ({id = _t899, star = _t900, up = _t901, ok = _t902, n = _t903, need = _t904, broken = _t905, got = _t898}, _K[218])
+res.order = OBJ({id = _t900, star = _t901, up = _t902, ok = _t903, n = _t904, need = _t905, broken = _t906, got = _t899}, _K[218])
 end
 res.lv = p.lv
 end
@@ -12365,33 +12376,33 @@ n = self.deep
 win = ((how == "extract") and (not (not (T(self.boss) and T(self.boss.dead)))))
 P = p.deep
 do
-local _t906 = win
-if T(_t906) then
-_t906 = LT(P.best, n)
+local _t907 = win
+if T(_t907) then
+_t907 = LT(P.best, n)
 end
-first = _t906
+first = _t907
 end
 do
-local _t908 = n
-local _t909 = win
-local _t910 = first
-local _t907
+local _t909 = n
+local _t910 = win
+local _t911 = first
+local _t908
 if T(first) then
-_t907 = OR(_M.D.DEEP_SAY[n], "")
+_t908 = OR(_M.D.DEEP_SAY[n], "")
 else
-_t907 = ""
+_t908 = ""
 end
-res.deep = OBJ({n = _t908, win = _t909, first = _t910, say = _t907, got = nil}, _K[219])
+res.deep = OBJ({n = _t909, win = _t910, first = _t911, say = _t908, got = nil}, _K[219])
 end
 if T(win) then
 local T_, leg, slot, rar, g
 T_ = _M.D.DEEP
 do
-local _t911 = first
-if T(_t911) then
-_t911 = includes(T_.legend, n)
+local _t912 = first
+if T(_t912) then
+_t912 = includes(T_.legend, n)
 end
-leg = _t911
+leg = _t912
 end
 slot = _M.E.rollSlot(self.R)
 rar = (T(leg) and 4 or Mmax(1, _M.E.rollRarity(self.R, self.st.luck, (T_.tier + (T_.tierUp * n)))))
@@ -12409,43 +12420,43 @@ end
 _M.Run.isSafe = function(self)
 do
 return ((((((not T(self.over)) and (not T(self.room.hot))) and (not T(self.gate))) and (not (T(self.room.amb) and T(self.room.amb.on)))) and LT(0, self.pl.hp)) and (not some(self.foes, function(e)
-local _t912 = e.aware
-if T(_t912) then
-_t912 = (not T(e.dead))
-end
-local _t913 = _t912
+local _t913 = e.aware
 if T(_t913) then
-_t913 = (not LT(0, e.charm))
+_t913 = (not T(e.dead))
 end
-return _t913
+local _t914 = _t913
+if T(_t914) then
+_t914 = (not LT(0, e.charm))
+end
+return _t914
 end)))
 end
 end
 _M.Run.sack = function(self)
 do
-local _t918 = self:isSafe()
-local _t919 = self.zi
-local _t920 = self.t
-local _t921 = self.first
-local _t922 = Object_assign(OBJ({}, nil), self.bag)
-local _t923 = Object_assign(OBJ({}, nil), self.free)
-local _t924 = slice(self.gearGot)
-local _t925 = slice(self.worn)
-local _t917
+local _t919 = self:isSafe()
+local _t920 = self.zi
+local _t921 = self.t
+local _t922 = self.first
+local _t923 = Object_assign(OBJ({}, nil), self.bag)
+local _t924 = Object_assign(OBJ({}, nil), self.free)
+local _t925 = slice(self.gearGot)
+local _t926 = slice(self.worn)
+local _t918
 if T(self.order) then
-local _t915 = self.order.id
-local _t916 = self.order.up
-local _t914
+local _t916 = self.order.id
+local _t917 = self.order.up
+local _t915
 if T(self.order.up) then
-_t914 = _M.D.ORDER_FEE[self.zi]
+_t915 = _M.D.ORDER_FEE[self.zi]
 else
-_t914 = 0
+_t915 = 0
 end
-_t917 = OBJ({id = _t915, up = _t916, fee = _t914}, _K[220])
+_t918 = OBJ({id = _t916, up = _t917, fee = _t915}, _K[220])
 else
-_t917 = nil
+_t918 = nil
 end
-return OBJ({safe = _t918, zone = _t919, t = _t920, first = _t921, bag = _t922, free = _t923, gear = _t924, worn = _t925, order = _t917}, _K[221])
+return OBJ({safe = _t919, zone = _t920, t = _t921, first = _t922, bag = _t923, free = _t924, gear = _t925, worn = _t926, order = _t918}, _K[221])
 end
 end
 _M.E.Run = _M.Run
@@ -12453,6 +12464,7 @@ if ((TYPEOF(G_module) ~= "undefined") and T(G_module.exports)) then
 G_module.exports = _M.E
 G_require("./plus.js")
 G_require("./camp.js")
+G_require("./north.js")
 else
 root.GE = _M.E
 end

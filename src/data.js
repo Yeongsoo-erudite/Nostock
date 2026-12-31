@@ -307,6 +307,7 @@
     { id: 'tower', name: '송신탑', lv: 15, chunks: 9, boss: 'chorus', time: 112, hpK: 1.78, dmgK: 8.2, foes: { riot: 3, bloater: 2, screamer: 2, runner: 4, spitter: 3 }, dens: 1.5, loot: { parts: 6, chem: 4, meds: 3, ammo: 3, food: 2 }, theme: 'tower', rule: { id: 'gust', name: '돌풍', tip: '바람을 등지고 싸운다', every: 16, warn: 1.5, dur: 4, with: 1.4, against: 0.7, drift: 26, push: 2, fall: 90, fallPct: 0.3 }, part: null },
   ];
 
+  D.TOWER = 5; // 1부의 마지막 구역. 뒤에 붙는 구역은 강 건너(p2)다
   // ───────── 뒤질 수 있는 것 (tier: 좋은 물건 확률 보정)
   D.CONTAINERS = {
     trash: { name: '쓰레기통', time: 0.7, rolls: [1, 2], gear: 0.03, tier: 0 },

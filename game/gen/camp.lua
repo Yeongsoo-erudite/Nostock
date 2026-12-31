@@ -366,7 +366,7 @@ local z
 z = _t14[_t15]
 _t15 = _t15 + 1
 do
-if T(p.zones[z.id].boss) then
+if ((not T(z.p2)) and T(p.zones[z.id].boss)) then
 n = n + 1
 end
 end
@@ -1834,7 +1834,7 @@ G.bad = true
 self:emit("goalBad", OBJ({s = _M.D.GOAL.soyul.bad}, _K[105]))
 end
 end
-if (((((self.zi == (LEN(_M.D.ZONES) - 1)) and (not T(self.deep))) and T(self.gate)) and T(b)) and (not T(b.dead))) then
+if (((((self.zi == _M.D.TOWER) and (not T(self.deep))) and T(self.gate)) and T(b)) and (not T(b.dead))) then
 local k
 if (not T(self.aids)) then
 self.aids = map(slice(sort(filter(self.p.folk, function(f)

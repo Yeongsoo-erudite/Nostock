@@ -58,7 +58,7 @@ class Bot {
     const p = r.pl, now = []; for (const e of r.foes) if (!e.dead && !e.charm && Math.abs(e.x - p.x) < 720 && e.st !== 'lurk') now.push({ id: e.id, x: e.x, y: e.y, dir: e.dir, st: e.st, atk: e.atk, tot: e.tot, t: e.t, aware: e.aware, hp: e.hp, stagger: e.stagger, b: e.b, boss: e.boss, elite: e.elite, type: e.type, w: e.w, vx: e.vx, hard: !!(e.tr && e.tr.hard), down: e.down || 0 });
     this.past.push(now); if (this.past.length > Math.round(this.k.react * 60)) this.past.shift(); return this.past[0];
   }
-  act(r) { const w = this.think(r), o = this.hands.apply(w); if (r.offer && r.offer.t < 4.2 && !r.near && !r.nearExit && this.R() < 0.02 * this.k.aim) o.swap = true; if (o.jump) this.jh = 0.34; this.jh -= E.STEP; o.jumpHeld = this.jh > 0; return o; }
+  act(r) { const w = this.think(r), o = this.hands.apply(w); if (r.mate && r.canTag()) { const h = r.pl.hp / r.st.hp, b = r.bench.r; if ((h < 0.42 && b > h + 0.15) || (b > 0.55 && r.boss && r.gate && this.R() < 0.0025)) o.tag = true; } if (r.offer && r.offer.t < 4.2 && !r.near && !r.nearExit && this.R() < 0.02 * this.k.aim) o.swap = true; if (o.jump) this.jh = 0.34; this.jh -= E.STEP; o.jumpHeld = this.jh > 0; return o; }
   think(r) { if (r.dojo) return { mx: 0, atk: this.R() < 0.2, dodge: this.R() < 0.02, jump: this.R() < 0.02 };
     const p = r.pl, k = this.k, R = this.R, i = { mx: 0 }, dt = E.STEP; this.cool -= dt;
     const foes = this.see(r); const hp = p.hp / r.st.hp; const od = r.order, S = r.rs, todo = od && !od.done && od.id !== 'stock', nightJob = todo && od.id === 'night';

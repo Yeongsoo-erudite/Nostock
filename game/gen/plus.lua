@@ -152,7 +152,7 @@ self:emit("ward", OBJ({x = p.x, y = p.y}, _K[2]))
 end
 end, train = function(self, c, n)
 local l
-l = _M.E.addMs(self.p, c, n)
+l = _M.E.addMs(self.cp, c, n)
 if T(l) then
 self.st = self:calc()
 self:emit("mastery", OBJ({c = c, l = l, perk = OR(find(_M.D.CLASS[c].perks, function(q)
@@ -161,7 +161,7 @@ end), nil)}, _K[3]))
 end
 end, useSk = function(self, id, n)
 local l
-l = _M.E.addSk(self.p, id, n)
+l = _M.E.addSk(self.cp, id, n)
 if T(l) then
 self.stars = OBJ({}, nil)
 self:emit("sklv", OBJ({id = id, l = l, tier = indexOf(_M.D.SKLV.tiers, l)}, _K[4]))
@@ -337,7 +337,7 @@ local _t17
 if (o.src == "melee") then
 _t17 = self.cls
 else
-_t17 = (((_M.D.CHARS[self.p.char].spec == "gun") and T(self.gun)) and "gun" or self.cls)
+_t17 = (((_M.D.CHARS[self.cp.char].spec == "gun") and T(self.gun)) and "gun" or self.cls)
 end
 _t18 = _t17
 end
@@ -459,7 +459,7 @@ end
 if (not T(one)) then
 do return end
 end
-if ((_M.D.CHARS[self.p.char].spec == "gun") and T(self.gun)) then
+if ((_M.D.CHARS[self.cp.char].spec == "gun") and T(self.gun)) then
 self.p.mats.ammo = self.p.mats.ammo + 1
 end
 if ((self.cls == "blunt") and LE(6, self.ml.blunt)) then

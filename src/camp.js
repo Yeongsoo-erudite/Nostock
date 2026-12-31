@@ -90,7 +90,7 @@
   E.takeIn = function (p, k) { if (has(p, k) || p.folk.length >= E.folkCap(p)) return false; const j = D.FOLK[k].job; p.folk.push({ k, m: 3, w: at(p, j).length ? '' : j, s: 0 }); p.met[k] = 1; p.guest = ''; return true; };
   E.palOf = (p) => { const f = p.pal && has(p, p.pal); return f && !(f.hurt > 0) ? { k: f.k, x: 110, y: 0, hp: 3, cd: 1, dir: 1, w: 0, act: 0, sk: 8 } : null; };
   E.defence = (p) => [0, 3, 6, 10][p.fac.door] + E.workMul(p, 'door') * 3 + Math.floor(p.lv / 5) + (p.bar ? 3 : 0);
-  E.cleared = (p) => { let n = 0; for (const z of D.ZONES) if (p.zones[z.id].boss) n++; return n; };
+  E.cleared = (p) => { let n = 0; for (const z of D.ZONES) if (!z.p2 && p.zones[z.id].boss) n++; return n; };
   E.threat = (p) => Math.max(1, 2 + D.DIFF[p.diff].raid + E.cleared(p) * 2 + Math.min(5, p.raid.n) + (p.said === 'here' ? 2 : p.said === 'song' ? 1 : p.said === 'quiet' ? -2 : 0));
   E.raidKnown = (p) => p.fac.radio >= 1 || E.workMul(p, 'radio') > 0 || p.raid.d <= 1;
   E.barricade = function (p) { if (p.bar || !E.canPay(p, { scrap: 4 })) return false; E.pay(p, { scrap: 4 }); p.bar = 1; return true; };
@@ -193,7 +193,7 @@
       const G = this.goal, p = this.pl, b = this.boss; for (const e of this.foes) if (e.hab > 0) { e.hab -= dt; if (e.aware || e.dead || !(e.lure > 0)) e.hab = 0; }
       if (G && G.id === 'soyul' && G.on && !G.done && !G.bad) { G.t -= dt; if (G.t <= 0) { G.bad = true; this.emit('goalBad', { s: D.GOAL.soyul.bad }); } }
       // 마지막 싸움: 마음을 연 이웃과 방송을 듣던 사람들이 돕는다
-      if (this.zi === D.ZONES.length - 1 && !this.deep && this.gate && b && !b.dead) {
+      if (this.zi === D.TOWER && !this.deep && this.gate && b && !b.dead) {
         if (!this.aids) { this.aids = this.p.folk.filter((f) => f.m >= 3).sort((a, c) => c.m - a.m).slice(0, 3).map((f) => f.k); if (this.p.listen >= 25) this.aids.push('*'); }
         const k = b.hp / b.max; if (this.aids.length > this.aidN && k < [0.8, 0.58, 0.38, 0.2][this.aidN]) { const a = this.aids[this.aidN++], j = a === '*' ? '*' : D.FOLK[a].job;
           if (j === 'kitchen' || j === 'clinic') { if (j === 'clinic') p.wound = 0; this.heal(this.st.hp * (j === 'clinic' ? 0.4 : 0.3)); } else if (j === 'farm') { this.heal(this.st.hp * 0.2); p.stam = this.st.stam; p.buffs.push({ t: 20, st: { aspd: 0.2 }, id: 'aid' }); } else if (j === 'bench') { this.p.mats.ammo += 16; this.p.items.molotov += 2; p.buffs.push({ t: 20, st: { atk: 0.2 }, id: 'aid' }); } else { b.stagger = Math.max(b.stagger, j === 'door' ? 3 : 2); b.atk = null; b.st = 'chase'; if (j !== 'door') this.rawHit(b, b.max * (j === '*' ? 0.1 : 0.07)); }
