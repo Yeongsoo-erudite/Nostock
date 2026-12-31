@@ -128,9 +128,9 @@
   Object.assign(D.CHARS.soyul, { job: '응급구조사', style: '파고들어 급소를 벤다', bars: [4, 3, 2, 2], kit: ['rescue', 'medcoat', 'latex'], why: '7분이면 간다고 했다. 만삭의 신고자에게 아직 도착하지 못했다.', go: '늦은 출동을 마치려고' });
   Object.assign(D.CHARS.taesik, { job: '철거 기사', style: '버티고 한 방에 부순다', bars: [2, 5, 5, 1], kit: ['weld', 'plate', 'iron'], why: '북쪽 다리를 끊은 건 나다. 건너편에 누가 있었는지 모른다.', go: '끊은 길을 다시 내려고' });
   D.CHARS.hajun.base.spd = 1.16; D.CHARS.taesik.base.hp = 126; D.CHARS.taesik.base.spd = 0.92;
-  Object.assign(D.CHARS.hajun.look, { coat: '#1fb5a2', coat2: '#ffd52e', pants: '#23222e', hair: '#2a1c22', scarf: '#ffd52e', back: null, pack: 'box', build: [1, 0.96, 0.92] });
-  Object.assign(D.CHARS.soyul.look, { coat: '#f6f3ee', coat2: '#e4332f', pants: '#1f2a48', hair: '#8a2f24', scarf: '#e4332f', pack: 'medbag', build: [0.96, 0.86, 0.82] });
-  Object.assign(D.CHARS.taesik.look, { coat: '#d9641c', coat2: '#5b636e', pants: '#4a3a2c', skin: '#c98a60', hair: '#3a3230', scarf: '#7a2a1e', pack: 'tank', build: [1.1, 1.24, 1.42], bare: 1 });
+  Object.assign(D.CHARS.hajun.look, { pt: ['hajun', 0, 0, 0], coat: '#1fb5a2', coat2: '#ffd52e', pants: '#23222e', hair: '#2a1c22', scarf: '#ffd52e', back: null, pack: 'box', build: [1, 0.96, 0.92] });
+  Object.assign(D.CHARS.soyul.look, { pt: ['soyul', 0, 0, 0], coat: '#f6f3ee', coat2: '#e4332f', pants: '#1f2a48', hair: '#8a2f24', scarf: '#e4332f', pack: 'medbag', build: [0.96, 0.86, 0.82] });
+  Object.assign(D.CHARS.taesik.look, { pt: ['taesik', 0, 0, 0], coat: '#d9641c', coat2: '#5b636e', pants: '#4a3a2c', skin: '#c98a60', hair: '#3a3230', scarf: '#7a2a1e', pack: 'tank', build: [1.06, 1.24, 1.42], bare: 1 });
   // ───────── 송신탑까지의 길. x 는 앞으로 간 만큼, y 는 북쪽(-1)과 남쪽(1). 갈림길(sp)에서 고른 것은 끝까지 남는다
   D.WAY = {
     home: { x: 0, y: 0, to: ['alley'], name: '은신처' }, alley: { x: 1, y: 0, z: 0, to: ['gas', 'bus', 'stairs'] },

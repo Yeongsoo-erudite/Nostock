@@ -59,7 +59,7 @@ class Bot {
     this.past.push(now); if (this.past.length > Math.round(this.k.react * 60)) this.past.shift(); return this.past[0];
   }
   act(r) { const w = this.think(r), o = this.hands.apply(w); if (r.offer && r.offer.t < 4.2 && !r.near && !r.nearExit && this.R() < 0.02 * this.k.aim) o.swap = true; if (o.jump) this.jh = 0.34; this.jh -= E.STEP; o.jumpHeld = this.jh > 0; return o; }
-  think(r) {
+  think(r) { if (r.dojo) return { mx: 0, atk: this.R() < 0.2, dodge: this.R() < 0.02, jump: this.R() < 0.02 };
     const p = r.pl, k = this.k, R = this.R, i = { mx: 0 }, dt = E.STEP; this.cool -= dt;
     const foes = this.see(r); const hp = p.hp / r.st.hp; const od = r.order, S = r.rs, todo = od && !od.done && od.id !== 'stock', nightJob = todo && od.id === 'night';
     // 1) 위험 회피: 예고를 알아챈 뒤 박자를 재서 누른다. 박자는 틀릴 수 있다.

@@ -118,7 +118,7 @@ KEYS({"id", "x", "y", "mv"}),
 KEYS({"id", "x", "y", "kx", "ky", "fix"}),
 KEYS({"id", "x", "y", "kx", "ky"}),
 KEYS({"id", "x", "y", "mv", "q", "v0"}),
-KEYS({"run", "P", "S", "modal", "scene", "hits", "regs", "tab", "inp", "E", "D", "W", "H", "scr", "go", "home", "win", "result", "growth", "kit", "pause", "crate", "orders", "event", "setTab", "train", "techM", "warmM", "tr", "endT", "setTk", "diffM", "benchV", "setSub", "setGs", "setCat", "setP", "closeM", "radio", "title", "settings", "prolog", "spotM", "setPick", "setWay", "after", "room", "scroll", "editor", "keysM", "preset", "CFG", "padAt", "grpAt", "saveCfg", "touch"}),
+KEYS({"run", "P", "S", "modal", "scene", "hits", "regs", "tab", "inp", "E", "D", "W", "H", "scr", "go", "home", "win", "result", "growth", "kit", "pause", "crate", "orders", "event", "setTab", "train", "techM", "warmM", "tr", "endT", "setTk", "pickM", "diffM", "benchV", "setSub", "setGs", "setCat", "setP", "closeM", "radio", "title", "settings", "prolog", "spotM", "setPick", "setWay", "after", "room", "scroll", "editor", "keysM", "preset", "CFG", "padAt", "grpAt", "saveCfg", "touch"}),
 KEYS({"init", "resize", "frame", "game", "ui", "down", "move", "up", "wheel", "key", "blur", "quit", "back", "dbg"})
 }
 _M.drawTitle = function()
@@ -1362,6 +1362,7 @@ if LT(160, _M.PIC.size) then
 clear(_M.PIC)
 end
 q = G_document.createElement("canvas")
+q.du = _M.V.DU
 q.width = w_
 q.height = h
 q.clientWidth = w_
@@ -7345,6 +7346,7 @@ _M.CFG = OBJ({pad = OBJ({}, nil), hud = OBJ({}, nil), pa = 0.86, ac = 0, pn = 0,
 _M.pads = ARR({}, 0)
 _M.ACC = ARR({[0] = ARR({[0] = "주황", ("#ff4b36")}, 2), ARR({[0] = "노랑", ("#ffb52e")}, 2), ARR({[0] = "초록", ("#4fd06a")}, 2), ARR({[0] = "청록", ("#2fd6c0")}, 2), ARR({[0] = "파랑", ("#4f9dff")}, 2), (ARR({[0] = "분홍", ("#ff6fae")}, 2))}, 6)
 _M.PNS = ARR({[0] = ARR({[0] = "보라", "#17121f", ("#241d31")}, 3), ARR({[0] = "먹색", "#141518", ("#24272c")}, 3), ARR({[0] = "남색", "#0f1728", ("#1b2843")}, 3), (ARR({[0] = "풀색", "#101c18", ("#1b3029")}, 3))}, 4)
+_M.mslow = 0
 _M.applyCfg = function()
 _M.CORAL = _M.ACC[_M.CFG.ac][1]
 _M.PAN = _M.PNS[_M.CFG.pn][1]
@@ -9004,7 +9006,12 @@ local f
 _M.touch = t
 _M.cv = G_document.createElement("canvas")
 _M.uc = G_document.createElement("canvas")
+_M.uc.du = _M.V.DU
 _M.u = _M.uc:getContext("2d")
+_M.V.onDens = function(n)
+_M.uc.du = n
+clear(_M.PIC)
+end
 _M.V.init(_M.cv)
 _M.UI.resize(w_, h)
 _M.S_ = _M.E.loadStore(function(k)
@@ -9044,6 +9051,12 @@ end
 end, frame = function(dt)
 local boss
 _M.clock = (_M.clock + dt)
+if (((_M.scene ~= "play") and LT(1, _M.V.DU)) and LT(2, _M.clock)) then
+_M.mslow = (_M.mslow + (LT(0.03, dt) and 1 or (LT(0, _M.mslow) and (-0.5) or 0)))
+if LT(50, _M.mslow) then
+_M.V.dens(1)
+end
+end
 if (_M.scene == "play") then
 _M.tick(dt)
 end
@@ -9463,6 +9476,9 @@ end, endT = _M.endTrain, setTk = function(k)
 _M.tk = k
 local _t645 = _M.tk
 return _t645
+end, pickM = function()
+_M.scene = "title"
+_M.pick = true
 end, diffM = _M.diffM, benchV = function(b, f)
 _M.bench = b
 _M.fsel = f

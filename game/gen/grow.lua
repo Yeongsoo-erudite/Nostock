@@ -109,9 +109,9 @@ KEYS({"armor", "fin"}),
 KEYS({"hpPct", "fin"}),
 KEYS({"hajun", "soyul", "taesik"}),
 KEYS({"job", "style", "bars", "kit", "why", "go"}),
-KEYS({"coat", "coat2", "pants", "hair", "scarf", "back", "pack", "build"}),
-KEYS({"coat", "coat2", "pants", "hair", "scarf", "pack", "build"}),
-KEYS({"coat", "coat2", "pants", "skin", "hair", "scarf", "pack", "build", "bare"}),
+KEYS({"pt", "coat", "coat2", "pants", "hair", "scarf", "back", "pack", "build"}),
+KEYS({"pt", "coat", "coat2", "pants", "hair", "scarf", "pack", "build"}),
+KEYS({"pt", "coat", "coat2", "pants", "skin", "hair", "scarf", "pack", "build", "bare"}),
 KEYS({"x", "y", "to", "name"}),
 KEYS({"x", "y", "z", "to"}),
 KEYS({"x", "y", "sp", "to"}),
@@ -325,9 +325,9 @@ Object_assign(_M.D.CHARS.taesik, OBJ({job = "철거 기사", style = "버티고 
 _M.D.CHARS.hajun.base.spd = 1.16
 _M.D.CHARS.taesik.base.hp = 126
 _M.D.CHARS.taesik.base.spd = 0.92
-Object_assign(_M.D.CHARS.hajun.look, OBJ({coat = "#1fb5a2", coat2 = "#ffd52e", pants = "#23222e", hair = "#2a1c22", scarf = "#ffd52e", back = nil, pack = "box", build = ARR({[0] = 1, 0.96, (0.92)}, 3)}, _K[107]))
-Object_assign(_M.D.CHARS.soyul.look, OBJ({coat = "#f6f3ee", coat2 = "#e4332f", pants = "#1f2a48", hair = "#8a2f24", scarf = "#e4332f", pack = "medbag", build = ARR({[0] = 0.96, 0.86, (0.82)}, 3)}, _K[108]))
-Object_assign(_M.D.CHARS.taesik.look, OBJ({coat = "#d9641c", coat2 = "#5b636e", pants = "#4a3a2c", skin = "#c98a60", hair = "#3a3230", scarf = "#7a2a1e", pack = "tank", build = ARR({[0] = 1.1, 1.24, (1.42)}, 3), bare = 1}, _K[109]))
+Object_assign(_M.D.CHARS.hajun.look, OBJ({pt = ARR({[0] = "hajun", 0, 0, (0)}, 4), coat = "#1fb5a2", coat2 = "#ffd52e", pants = "#23222e", hair = "#2a1c22", scarf = "#ffd52e", back = nil, pack = "box", build = ARR({[0] = 1, 0.96, (0.92)}, 3)}, _K[107]))
+Object_assign(_M.D.CHARS.soyul.look, OBJ({pt = ARR({[0] = "soyul", 0, 0, (0)}, 4), coat = "#f6f3ee", coat2 = "#e4332f", pants = "#1f2a48", hair = "#8a2f24", scarf = "#e4332f", pack = "medbag", build = ARR({[0] = 0.96, 0.86, (0.82)}, 3)}, _K[108]))
+Object_assign(_M.D.CHARS.taesik.look, OBJ({pt = ARR({[0] = "taesik", 0, 0, (0)}, 4), coat = "#d9641c", coat2 = "#5b636e", pants = "#4a3a2c", skin = "#c98a60", hair = "#3a3230", scarf = "#7a2a1e", pack = "tank", build = ARR({[0] = 1.06, 1.24, (1.42)}, 3), bare = 1}, _K[109]))
 _M.D.WAY = OBJ({home = OBJ({x = 0, y = 0, to = ARR({[0] = "alley"}, 1), name = "은신처"}, _K[110]), alley = OBJ({x = 1, y = 0, z = 0, to = ARR({[0] = "gas", "bus", ("stairs")}, 3)}, _K[111]), gas = OBJ({x = 2, y = (-1), sp = 1, to = ARR({[0] = "mart"}, 1)}, _K[112]), bus = OBJ({x = 2, y = 0, sp = 1, to = ARR({[0] = "mart", ("metro")}, 2)}, _K[112]), stairs = OBJ({x = 2, y = 1, sp = 1, to = ARR({[0] = "metro"}, 1)}, _K[112]), mart = OBJ({x = 3, y = (-0.6), z = 1, to = ARR({[0] = "roof", ("bridge")}, 2)}, _K[111]), metro = OBJ({x = 3, y = 0.6, z = 2, to = ARR({[0] = "bridge", ("flood")}, 2)}, _K[111]), roof = OBJ({x = 4, y = (-1), sp = 1, to = ARR({[0] = "hospital"}, 1)}, _K[112]), bridge = OBJ({x = 4, y = 0, sp = 1, to = ARR({[0] = "hospital", ("police")}, 2)}, _K[112]), flood = OBJ({x = 4, y = 1, sp = 1, to = ARR({[0] = "police"}, 1)}, _K[112]), hospital = OBJ({x = 5, y = (-0.6), z = 3, to = ARR({[0] = "heli", ("van")}, 2)}, _K[111]), police = OBJ({x = 5, y = 0.6, z = 4, to = ARR({[0] = "van", ("truck")}, 2)}, _K[111]), heli = OBJ({x = 6, y = (-1), sp = 1, to = ARR({[0] = "tower"}, 1)}, _K[112]), van = OBJ({x = 6, y = 0, sp = 1, to = ARR({[0] = "tower"}, 1)}, _K[112]), truck = OBJ({x = 6, y = 1, sp = 1, to = ARR({[0] = "tower"}, 1)}, _K[112]), tower = OBJ({x = 7, y = 0, z = 5, to = ARR({}, 0)}, _K[111])}, _K[113])
 _M.D.WAYTX = OBJ({alley = "모든 길이 시작되는 곳. 첫 부품이 여기 있다", mart = "넓고 물건이 많다. 진열대를 넘어뜨려 싸운다", metro = "어둡고 빠른 적이 많다. 정비차를 피해 발판을 탄다", hospital = "약품이 넉넉하다. 불이 꺼지면 서로 안 보인다", police = "총과 탄약이 있다. 방패 든 적이 앞을 막는다", tower = "마지막 목적지. 모든 길이 여기서 만난다"}, _K[114])
 _M.P1 = function(label, res, o)
