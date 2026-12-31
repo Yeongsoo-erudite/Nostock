@@ -167,7 +167,16 @@ KEYS({"gear"}),
 KEYS({"spd", "atk"}),
 KEYS({"fin", "cdmg"}),
 KEYS({"name", "lv", "hpK", "dmgK", "dens", "time", "rule"}),
-KEYS({"x", "y", "name"})
+KEYS({"x", "y", "name"}),
+KEYS({"hp", "dmg", "bhp", "bdmg", "up", "max", "keep", "echo"}),
+KEYS({"id", "name", "desc"}),
+KEYS({"name", "desc"}),
+KEYS({"angry", "thin", "empty", "swarm", "dusk", "swift"}),
+KEYS({"alley", "mart", "metro", "hospital", "police", "tower", "tunnel", "pier", "flats", "school", "span", "all"}),
+KEYS({"atk", "hpPct"}),
+KEYS({"cd"}),
+KEYS({"till", "markdown", "hook", "lights", "gas", "burst", "star"}),
+KEYS({"m", "cd", "n"})
 }
 _M.node = ((TYPEOF(G_module) ~= "undefined") and G_module.exports)
 do
@@ -3082,6 +3091,311 @@ end
 end
 end
 end
+end
+end
+_M.D.CYCLE = OBJ({hp = 0.45, dmg = 0.5, bhp = 0.75, bdmg = 0.27, up = 0.3, max = 8, keep = 3, echo = 9}, _K[166])
+_M.D.LEGACY = ARR({[0] = OBJ({id = "melee", name = "지금 든 무기", desc = "등급과 효과는 그대로, 레벨만 처음으로"}, _K[167]), OBJ({id = "gun", name = "지금 든 총", desc = "등급과 효과는 그대로. 탄약 20발도 함께"}, _K[167]), OBJ({id = "armor", name = "지금 입은 옷", desc = "등급과 효과는 그대로, 레벨만 처음으로"}, _K[167]), OBJ({id = "body", name = "몸의 기억", desc = "5레벨에서 시작한다. 첫 직업을 바로 고른다"}, _K[167]), OBJ({id = "tree", name = "익힌 요령", desc = "성장 점수 6점을 가지고 시작한다"}, _K[167]), (OBJ({id = "camp", name = "은신처 설계도", desc = "시설 레벨의 절반을 되살린다"}, _K[167]))}, 6)
+_M.D.OMEN = OBJ({angry = OBJ({name = "성난 거리", desc = "정예의 성질이 둘이다"}, _K[168]), thin = OBJ({name = "얇은 붕대", desc = "붕대 회복 절반. 완벽하게 피하면 체력 3% 회복"}, _K[168]), empty = OBJ({name = "빈 선반", desc = "상자가 절반. 나오는 장비는 희귀 이상"}, _K[168]), swarm = OBJ({name = "몰려든 무리", desc = "적이 많다. 대신 경험치 +25%"}, _K[168]), dusk = OBJ({name = "짧은 해", desc = "해가 일찍 진다. 밤 상자가 더 좋다"}, _K[168]), swift = OBJ({name = "마른 발소리", desc = "적이 빠르다. 대신 조금 약하다"}, _K[168])}, _K[169])
+_M.D.MEMO = OBJ({alley = "점장의 앞치마에 근무표가 있었다. 마지막 칸까지 같은 이름이다. 대신 나와 줄 사람이 없어서, 그는 41일째 퇴근을 못 하고 있었다.", mart = "정육 담당의 칼집 안쪽에 아이 글씨가 있다. “아빠 손 조심.” 그는 끝까지 칼등으로 문을 두드렸다. 안에 사람이 있는지 묻는 소리였다.", metro = "기관사의 수첩. “승객 412명 전원 하차 확인.” 그는 빈 열차를 몰고 되돌아왔다. 못 탄 사람이 있을까 봐.", hospital = "수간호사는 병실마다 이름을 불렀다. 대답이 없는 방에서는 한 번 더 불렀다. 차트의 마지막 줄은 자기 이름이었다.", police = "진압대장의 무전은 “발포하지 마”에서 끊겼다. 그 말을 들은 대원 일곱이 지금도 그의 방패 뒤에 줄을 서 있다.", tower = "합창은 원래 노래가 아니었다. 송신탑에 모인 사람들이 동시에 가족의 이름을 불렀다. 신호가 섞여서, 우리에게는 노래로 들렸다.", tunnel = "배수반장은 재현의 사수였다. 물이 차던 밤, 그는 사다리 아래에서 재현을 먼저 밀어 올렸다.", pier = "선장과 항해사는 마지막 구명정을 띄우고 남았다. 정원 이백 명. 그날 배에는 이백한 명이 타고 있었다.", flats = "관리소장의 방송 원고에는 집집마다 사는 사람이 적혀 있다. 1204호 할머니는 귀가 어두우니 두 번 말할 것.", school = "급식 당번은 전교생 식판을 세고 있었다. 하나가 남을 때마다 처음부터 다시 셌다. 남은 하나는 자기 딸의 것이었다.", span = "첫 번째 환자는 잠들지 않으려고 자장가를 불렀다. 잠들면 옆 침대 아이를 물 것 같아서. 그 아이가 오늘 다리를 건너온다.", all = "열한 사람의 이름을 모두 적었다. 그들은 괴물이 되기 전에 저마다 마지막까지 자리를 지킨 사람들이었다. 무전기에서 다시 신호가 온다. 이번에는 우리가 먼저 불렀다."}, _K[170])
+_M.new9 = _M.E.newProfile
+_M.E.newProfile = function(c)
+local p
+p = _M.new9(c)
+p.cyc = 0
+p.mem = OBJ({}, nil)
+p.memo = ""
+do
+return p
+end
+end
+_M.E.memN = function(p)
+local _t159 = p.mem
+if not T(_t159) then
+_t159 = OBJ({}, nil)
+end
+return LEN(Object_keys(_t159))
+end
+_M.camp9 = _M.E.campSt
+_M.E.campSt = function(p, add_)
+local n
+_M.camp9(p, add_)
+n = _M.E.memN(p)
+if T(n) then
+add_(OBJ({atk = 0.012, hpPct = 0.01}, _K[171]), n)
+end
+end
+_M.mate9 = _M.E.makeMate
+_M.E.makeMate = function(p, c, src)
+local q
+q = _M.mate9(p, c, src)
+q.cyc = p.cyc
+q.mem = p.mem
+do
+return q
+end
+end
+_M.E.omen = function(p, i)
+local R, l, out
+if (not LT(0, p.cyc)) then
+do
+return ARR({}, 0)
+end
+end
+R = _M.E.rng((((p.cyc * 131) + (i * 977)) + (LEN(p.char) * 7)))
+l = filter(Object_keys(_M.D.OMEN), function(k)
+return (LT(0, i) or (k ~= "angry"))
+end)
+out = ARR({[0] = splice(l, I0((R() * LEN(l))), 1)[0]}, 1)
+if LT(2, p.cyc) then
+push(out, l[I0((R() * LEN(l)))])
+end
+do
+return out
+end
+end
+_M.zone9 = _M.E.zone
+_M.E.zone = function(p, i)
+local z, C9, n, o, f, put
+z = _M.zone9(p, i)
+if (not LT(0, p.cyc)) then
+do
+return z
+end
+end
+C9 = _M.D.CYCLE
+n = (1 + ((Mmin(C9.max, p.cyc) - 1) * C9.up))
+o = _M.E.omen(p, i)
+f = Object_assign(OBJ({}, nil), z.foes)
+put = function(k, v)
+f[k] = (OR(f[k], 0) + v)
+end
+if (not T(z.p2)) then
+if LT(0, i) then
+put("hanger", 2)
+put("drowned", 1)
+end
+if LT(3, i) then
+put("carrier", 1)
+put("caller", 1)
+end
+else
+put("riot", 1)
+put("screamer", 1)
+end
+z.foes = f
+z.hpK = (z.hpK * (1 + (C9.hp * n)))
+z.dmgK = (z.dmgK * (1 + (C9.dmg * n)))
+z.bhp = (OR(z.bhp, 1) * (1 + (C9.bhp * n)))
+z.bdmg = (OR(z.bdmg, 1) * (1 + (C9.bdmg * n)))
+if (z.id == "hospital") then
+z.dmgK = (z.dmgK * 0.8)
+z.bdmg = (z.bdmg * 0.86)
+end
+if includes(o, "swarm") then
+z.dens = (OR(z.dens, 1) * 1.35)
+end
+if includes(o, "dusk") then
+z.time = Mround((z.time * 0.6))
+end
+do
+return z
+end
+end
+_M.E.nextLife = function(p, keep)
+local q, has9
+q = _M.E.newProfile(p.char)
+has9 = function(k)
+return includes(keep, k)
+end
+q.cyc = (OR(p.cyc, 0) + 1)
+do
+local _t160, _t161 = ITER(ARR({[0] = "dex", "dexGot", "wm", "coach", "mem", "rec", "rep", "diff", "stats", ("second")}, 10)), 0
+while _t161 < _t160.n do
+local k
+k = _t160[_t161]
+_t161 = _t161 + 1
+do
+if (p[k] ~= nil) then
+q[k] = p[k]
+end
+end
+end
+end
+q.intro = true
+do
+local _t162, _t163 = ITER(_M.D.ZONES), 0
+while _t163 < _t162.n do
+local z
+z = _t162[_t163]
+_t163 = _t163 + 1
+do
+q.heard[z.id] = 1
+end
+end
+end
+q.rerolls = (3 + Mmin(4, q.cyc))
+do
+local _t164, _t165 = ITER(ARR({[0] = "melee", "gun", ("armor")}, 3)), 0
+while _t165 < _t164.n do
+local s
+s = _t164[_t165]
+_t165 = _t165 + 1
+do
+if T(has9(s)) then
+local g0
+g0 = _M.E.gearOf(p, s)
+if T(g0) then
+local g, old
+g = JSON_parse(JSON_stringify(g0))
+do
+local _t166 = q.gid
+q.gid = _t166 + 1
+g.id = _t166
+end
+g.il = 1
+g.plus = 0
+old = q.eq[s]
+q.gear = filter(q.gear, function(v)
+return (v.id ~= old)
+end)
+push(q.gear, g)
+q.eq[s] = g.id
+end
+end
+end
+end
+end
+if T(has9("gun")) then
+q.mats.ammo = (q.mats.ammo + 20)
+end
+if T(has9("tree")) then
+q.tp = (q.tp + 6)
+end
+if T(has9("body")) then
+q.lv = 5
+q.pend = 4
+end
+if T(has9("camp")) then
+do
+local _t167 = Object_keys(q.fac)
+for _t168 = 0, _t167.n - 1 do
+local k = _t167[_t168]
+do
+q.fac[k] = Mfloor((OR(p.fac[k], 0) / 2))
+end
+end
+end
+end
+do
+return q
+end
+end
+_M.lay9 = _M.P0.layout
+_M.P0.layout = function(self)
+if (((LT(0, self.p.cyc) and (not T(self.deep))) and (not T(self.re))) and (not T(self.mini))) then
+do
+local _t169, _t170 = ITER(_M.E.omen(self.p, self.zi)), 0
+while _t170 < _t169.n do
+local k
+k = _t169[_t170]
+_t170 = _t170 + 1
+do
+self.dm[k] = 1
+end
+end
+end
+end
+_M.lay9(self)
+end
+_M.D.BOSS_MOVES.echo = OBJ({cd = 9}, _K[172])
+_M.D.ECHO = OBJ({till = "manager", markdown = "manager", hook = "butcher", lights = "nurse", gas = "captain", burst = "sump", star = "navigator"}, _K[173])
+_M.spawn9 = _M.P0.spawn
+_M.P0.spawn = function(self, type_, x, y, o)
+local e
+e = _M.spawn9(self, type_, x, y, o)
+if ((((not T(e)) or (not LT(0, self.p.cyc))) or T(self.deep)) or T(self.re)) then
+do
+return e
+end
+end
+if T(e.boss) then
+if (type_ ~= "navigator") then
+e.sig = concat(map(e.b.sig, function(m, i)
+return OBJ({m = m, cd = (T(i) and (1.5 + (self.R() * 2)) or (3.6 + (self.R() * 1.8))), n = 0}, _K[174])
+end), ARR({[0] = OBJ({m = "echo", cd = (2.6 + (self.R() * 1.2)), n = 0}, _K[174])}, 1))
+end
+do
+return e
+end
+end
+if T(self.dm.swift) then
+e.spd = (e.spd * 1.25)
+e.dmg = (e.dmg * 0.92)
+do
+e.max = Mround((e.max * 0.88))
+local _t171 = e.max
+e.hp = _t171
+end
+end
+if T(self.dm.swarm) then
+e.xp = Mround((e.xp * 1.25))
+end
+do
+return e
+end
+end
+_M.start9 = _M.P0.startSig
+_M.P0.startSig = function(self, e, s, lent)
+local l, m
+if (s.m ~= "echo") then
+do
+return _M.start9(self, e, s, lent)
+end
+end
+l = filter(Object_keys(_M.D.ECHO), function(m)
+return (((not includes(e.b.sig, m)) and (m ~= e.lastEcho)) and (not ((m == "hook") and (Mabs((self.pl.x - e.x)) > 320))))
+end)
+do
+e.lastEcho = l[I0((self.R() * LEN(l)))]
+local _t172 = e.lastEcho
+m = _t172
+end
+s.n = s.n + 1
+s.cd = (_M.D.CYCLE.echo * ((e.phase == 2) and 0.85 or 1))
+_M.start9(self, e, OBJ({m = m, cd = 0, n = 5}, _K[174]), 1)
+if T(e.say) then
+e.say.from = _M.D.BOSSES[_M.D.ECHO[m]].name
+e.say.show = true
+end
+end
+_M.step8 = _M.P0.step
+_M.P0.step = function(self, i)
+local r, b
+r = _M.step8(self, i)
+b = self.boss
+if ((((((LT(0, self.p.cyc) and T(b)) and (not T(b.dead))) and T(b.sig)) and T(self.gate)) and (b.phase ~= 2)) and (not LT(0, self.stop))) then
+local s
+s = b.sig[(LEN(b.sig) - 1)]
+if (s.m == "echo") then
+s.cd = (s.cd - (1 / 60))
+end
+end
+do
+return r
+end
+end
+_M.fin9 = _M.P0.finish
+_M.P0.finish = function(self, how)
+local p, id
+if T(self.over) then
+do return end
+end
+_M.fin9(self, how)
+p = self.p
+id = self.z.id
+if (((((((((T(self.over) and LT(0, p.cyc)) and T(self.firstBoss)) and T(self.boss)) and T(self.boss.dead)) and (not T(self.mini))) and (not T(self.deep))) and (not T(self.re))) and T(_M.D.MEMO[id])) and (not T(p.mem[id]))) then
+p.mem[id] = 1
+p.memo = id
 end
 end
 return _M

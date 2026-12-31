@@ -399,4 +399,64 @@
     return r;
   };
   const lay2 = P0.layout; P0.layout = function () { lay2.call(this); const n = D.NSPOT[this.mini]; if (n) for (const q of this.rooms) { const v = n.rooms[q.kind]; if (v) { q.name = v[0]; q.look = v[1]; q.art = v[2] || 0; q.sign = v[3] ? [v[3]] : null; } } };
+
+  // ═════════ 새로 시작: 진짜 엔딩을 본 뒤 41일째로 돌아간다. 셋을 가져가고, 세상은 조금씩 달라진다
+  D.CYCLE = { hp: 0.45, dmg: 0.5, bhp: 0.75, bdmg: 0.27, up: 0.3, max: 8, keep: 3, echo: 9 };
+  D.LEGACY = [
+    { id: 'melee', name: '지금 든 무기', desc: '등급과 효과는 그대로, 레벨만 처음으로' }, { id: 'gun', name: '지금 든 총', desc: '등급과 효과는 그대로. 탄약 20발도 함께' },
+    { id: 'armor', name: '지금 입은 옷', desc: '등급과 효과는 그대로, 레벨만 처음으로' }, { id: 'body', name: '몸의 기억', desc: '5레벨에서 시작한다. 첫 직업을 바로 고른다' },
+    { id: 'tree', name: '익힌 요령', desc: '성장 점수 6점을 가지고 시작한다' }, { id: 'camp', name: '은신처 설계도', desc: '시설 레벨의 절반을 되살린다' },
+  ];
+  D.OMEN = {
+    angry: { name: '성난 거리', desc: '정예의 성질이 둘이다' }, thin: { name: '얇은 붕대', desc: '붕대 회복 절반. 완벽하게 피하면 체력 3% 회복' }, empty: { name: '빈 선반', desc: '상자가 절반. 나오는 장비는 희귀 이상' },
+    swarm: { name: '몰려든 무리', desc: '적이 많다. 대신 경험치 +25%' }, dusk: { name: '짧은 해', desc: '해가 일찍 진다. 밤 상자가 더 좋다' }, swift: { name: '마른 발소리', desc: '적이 빠르다. 대신 조금 약하다' },
+  };
+  D.MEMO = {
+    alley: '점장의 앞치마에 근무표가 있었다. 마지막 칸까지 같은 이름이다. 대신 나와 줄 사람이 없어서, 그는 41일째 퇴근을 못 하고 있었다.',
+    mart: '정육 담당의 칼집 안쪽에 아이 글씨가 있다. “아빠 손 조심.” 그는 끝까지 칼등으로 문을 두드렸다. 안에 사람이 있는지 묻는 소리였다.',
+    metro: '기관사의 수첩. “승객 412명 전원 하차 확인.” 그는 빈 열차를 몰고 되돌아왔다. 못 탄 사람이 있을까 봐.',
+    hospital: '수간호사는 병실마다 이름을 불렀다. 대답이 없는 방에서는 한 번 더 불렀다. 차트의 마지막 줄은 자기 이름이었다.',
+    police: '진압대장의 무전은 “발포하지 마”에서 끊겼다. 그 말을 들은 대원 일곱이 지금도 그의 방패 뒤에 줄을 서 있다.',
+    tower: '합창은 원래 노래가 아니었다. 송신탑에 모인 사람들이 동시에 가족의 이름을 불렀다. 신호가 섞여서, 우리에게는 노래로 들렸다.',
+    tunnel: '배수반장은 재현의 사수였다. 물이 차던 밤, 그는 사다리 아래에서 재현을 먼저 밀어 올렸다.',
+    pier: '선장과 항해사는 마지막 구명정을 띄우고 남았다. 정원 이백 명. 그날 배에는 이백한 명이 타고 있었다.',
+    flats: '관리소장의 방송 원고에는 집집마다 사는 사람이 적혀 있다. 1204호 할머니는 귀가 어두우니 두 번 말할 것.',
+    school: '급식 당번은 전교생 식판을 세고 있었다. 하나가 남을 때마다 처음부터 다시 셌다. 남은 하나는 자기 딸의 것이었다.',
+    span: '첫 번째 환자는 잠들지 않으려고 자장가를 불렀다. 잠들면 옆 침대 아이를 물 것 같아서. 그 아이가 오늘 다리를 건너온다.',
+    all: '열한 사람의 이름을 모두 적었다. 그들은 괴물이 되기 전에 저마다 마지막까지 자리를 지킨 사람들이었다. 무전기에서 다시 신호가 온다. 이번에는 우리가 먼저 불렀다.',
+  };
+  const new9 = E.newProfile; E.newProfile = function (c) { const p = new9(c); p.cyc = 0; p.mem = {}; p.memo = ''; return p; };
+  E.memN = (p) => Object.keys(p.mem || {}).length;
+  const camp9 = E.campSt; E.campSt = function (p, add) { camp9(p, add); const n = E.memN(p); if (n) add({ atk: 0.012, hpPct: 0.01 }, n); };
+  const mate9 = E.makeMate; E.makeMate = function (p, c, src) { const q = mate9(p, c, src); q.cyc = p.cyc; q.mem = p.mem; return q; };
+  E.omen = function (p, i) { if (!(p.cyc > 0)) return []; const R = E.rng(p.cyc * 131 + i * 977 + p.char.length * 7), l = Object.keys(D.OMEN).filter((k) => i > 0 || k !== 'angry'), out = [l.splice((R() * l.length) | 0, 1)[0]]; if (p.cyc > 2) out.push(l[(R() * l.length) | 0]); return out; };
+  const zone9 = E.zone; E.zone = function (p, i) {
+    const z = zone9(p, i); if (!(p.cyc > 0)) return z; const C9 = D.CYCLE, n = 1 + (Math.min(C9.max, p.cyc) - 1) * C9.up, o = E.omen(p, i), f = Object.assign({}, z.foes), put = (k, v) => { f[k] = (f[k] || 0) + v; };
+    if (!z.p2) { if (i > 0) { put('hanger', 2); put('drowned', 1); } if (i > 3) { put('carrier', 1); put('caller', 1); } } else { put('riot', 1); put('screamer', 1); }
+    z.foes = f; z.hpK *= 1 + C9.hp * n; z.dmgK *= 1 + C9.dmg * n; z.bhp = (z.bhp || 1) * (1 + C9.bhp * n); z.bdmg = (z.bdmg || 1) * (1 + C9.bdmg * n); if (z.id === 'hospital') { z.dmgK *= 0.8; z.bdmg *= 0.86; }
+    if (o.includes('swarm')) z.dens = (z.dens || 1) * 1.35; if (o.includes('dusk')) z.time = Math.round(z.time * 0.6); return z;
+  };
+  E.nextLife = function (p, keep) {
+    const q = E.newProfile(p.char), has9 = (k) => keep.includes(k); q.cyc = (p.cyc || 0) + 1;
+    for (const k of ['dex', 'dexGot', 'wm', 'coach', 'mem', 'rec', 'rep', 'diff', 'stats', 'second']) if (p[k] !== undefined) q[k] = p[k];
+    q.intro = true; for (const z of D.ZONES) q.heard[z.id] = 1; q.rerolls = 3 + Math.min(4, q.cyc);
+    for (const s of ['melee', 'gun', 'armor']) if (has9(s)) { const g0 = E.gearOf(p, s); if (g0) { const g = JSON.parse(JSON.stringify(g0)); g.id = q.gid++; g.il = 1; g.plus = 0; const old = q.eq[s]; q.gear = q.gear.filter((v) => v.id !== old); q.gear.push(g); q.eq[s] = g.id; } }
+    if (has9('gun')) q.mats.ammo += 20; if (has9('tree')) q.tp += 6; if (has9('body')) { q.lv = 5; q.pend = 4; } if (has9('camp')) for (const k in q.fac) q.fac[k] = Math.floor((p.fac[k] || 0) / 2);
+    return q;
+  };
+  const lay9 = P0.layout; P0.layout = function () { if (this.p.cyc > 0 && !this.deep && !this.re && !this.mini) for (const k of E.omen(this.p, this.zi)) this.dm[k] = 1; lay9.call(this); };
+  // 우두머리는 다른 우두머리의 기술을 하나씩 섞어 쓴다
+  D.BOSS_MOVES.echo = { cd: 9 }; D.ECHO = { till: 'manager', markdown: 'manager', hook: 'butcher', lights: 'nurse', gas: 'captain', burst: 'sump', star: 'navigator' };
+  const spawn9 = P0.spawn; P0.spawn = function (type, x, y, o) {
+    const e = spawn9.call(this, type, x, y, o); if (!e || !(this.p.cyc > 0) || this.deep || this.re) return e;
+    if (e.boss) { if (type !== 'navigator') e.sig = e.b.sig.map((m, i) => ({ m, cd: i ? 1.5 + this.R() * 2 : 3.6 + this.R() * 1.8, n: 0 })).concat([{ m: 'echo', cd: 2.6 + this.R() * 1.2, n: 0 }]); return e; }
+    if (this.dm.swift) { e.spd *= 1.25; e.dmg *= 0.92; e.hp = e.max = Math.round(e.max * 0.88); } if (this.dm.swarm) e.xp = Math.round(e.xp * 1.25); return e;
+  };
+  const start9 = P0.startSig; P0.startSig = function (e, s, lent) {
+    if (s.m !== 'echo') return start9.call(this, e, s, lent);
+    const l = Object.keys(D.ECHO).filter((m) => !e.b.sig.includes(m) && m !== e.lastEcho && !(m === 'hook' && Math.abs(this.pl.x - e.x) > 320)), m = (e.lastEcho = l[(this.R() * l.length) | 0]); s.n++; s.cd = D.CYCLE.echo * (e.phase === 2 ? 0.85 : 1);
+    start9.call(this, e, { m, cd: 0, n: 5 }, 1); if (e.say) { e.say.from = D.BOSSES[D.ECHO[m]].name; e.say.show = true; }
+  };
+  const step8 = P0.step; P0.step = function (i) { const r = step8.call(this, i), b = this.boss; if (this.p.cyc > 0 && b && !b.dead && b.sig && this.gate && b.phase !== 2 && !(this.stop > 0)) { const s = b.sig[b.sig.length - 1]; if (s.m === 'echo') s.cd -= 1 / 60; } return r; };
+  const fin9 = P0.finish; P0.finish = function (how) { if (this.over) return; fin9.call(this, how); const p = this.p, id = this.z.id; if (this.over && p.cyc > 0 && this.firstBoss && this.boss && this.boss.dead && !this.mini && !this.deep && !this.re && D.MEMO[id] && !p.mem[id]) { p.mem[id] = 1; p.memo = id; } };
 })(typeof window !== 'undefined' ? window : globalThis);

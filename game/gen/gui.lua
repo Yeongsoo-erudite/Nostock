@@ -52,8 +52,8 @@ KEYS({"scrap"}),
 KEYS({"off", "sub", "c"}),
 KEYS({"off", "c", "sz"}),
 KEYS({"sub"}),
-KEYS({"re", "daily", "mods"}),
 KEYS({"c", "off", "sz"}),
+KEYS({"re", "daily", "mods"}),
 KEYS({"re"}),
 KEYS({"off", "sub", "sz"}),
 KEYS({"mini"}),
@@ -121,7 +121,7 @@ KEYS({"id", "x", "y", "mv"}),
 KEYS({"id", "x", "y", "kx", "ky", "fix"}),
 KEYS({"id", "x", "y", "kx", "ky"}),
 KEYS({"id", "x", "y", "mv", "q", "v0"}),
-KEYS({"run", "P", "S", "modal", "scene", "hits", "regs", "tab", "inp", "E", "D", "W", "H", "scr", "go", "home", "win", "result", "growth", "kit", "pause", "crate", "orders", "event", "setTab", "train", "techM", "warmM", "tr", "endT", "setTk", "pickM", "diffM", "benchV", "setSub", "setGs", "setCat", "setP", "closeM", "radio", "title", "settings", "prolog", "spotM", "setPick", "setWay", "setSide", "northM", "win2", "after", "room", "scroll", "editor", "keysM", "preset", "CFG", "padAt", "grpAt", "saveCfg", "touch"}),
+KEYS({"run", "P", "S", "modal", "scene", "hits", "regs", "tab", "inp", "E", "D", "W", "H", "scr", "go", "home", "win", "result", "growth", "kit", "pause", "crate", "orders", "event", "setTab", "train", "techM", "warmM", "tr", "endT", "setTk", "pickM", "diffM", "benchV", "setSub", "setGs", "setCat", "setP", "closeM", "radio", "title", "settings", "prolog", "spotM", "setPick", "setWay", "setSide", "northM", "win2", "after", "againM", "room", "scroll", "editor", "keysM", "preset", "CFG", "padAt", "grpAt", "saveCfg", "touch"}),
 KEYS({"init", "resize", "frame", "game", "ui", "down", "move", "up", "wheel", "key", "blur", "quit", "back", "dbg"})
 }
 _M.drawTitle = function()
@@ -353,15 +353,16 @@ end)
 end)
 _M.tx((S((_M.P.day + 40)) .. "일째 은신처"), _M.CX(), 5, 15, "#fff", "left", "#c51f1a")
 do
-local _t19 = _M.D.CHARS[_M.P.char].name
-local _t20 = _M.P.lv
+local _t19 = (T(_M.P.cyc) and (S((_M.P.cyc + 1)) .. "회차 · ") or "")
+local _t20 = _M.D.CHARS[_M.P.char].name
+local _t21 = _M.P.lv
 local _t18
 if TN(LEN(_M.P.jobs)) then
 _t18 = _M.D.JOBS[_M.P.jobs[(LEN(_M.P.jobs) - 1)]].name
 else
 _t18 = _M.D.CHARS[_M.P.char].role
 end
-_M.tx((S(_t19) .. " · Lv " .. S(_t20) .. " " .. S(_t18) .. (T(_M.P.dish) and (" · " .. S(_M.D.DISH[_M.P.dish].name)) or "")), (_M.CX() + 104), 8, 12, "#ffe9d2", "left", _M.INK)
+_M.tx((_t19 .. S(_t20) .. " · Lv " .. S(_t21) .. " " .. S(_t18) .. (T(_M.P.dish) and (" · " .. S(_M.D.DISH[_M.P.dish].name)) or "")), (_M.CX() + 104), 8, 12, "#ffe9d2", "left", _M.INK)
 end
 do
 local X
@@ -380,37 +381,37 @@ end)
 end)
 end
 x = _M.CX()
-it = concat(map(Object_entries(_M.D.MATS), function(_t21)
+it = concat(map(Object_entries(_M.D.MATS), function(_t22)
 local k, m
-k = _t21[0]
-m = _t21[1]
+k = _t22[0]
+m = _t22[1]
 return ARR({[0] = _M.D.MICON[k], m.color, (OR(_M.P.mats[k], 0))}, 3)
 end), ARR({[0] = ARR({[0] = _M.ICON.heart, "#ff6a62", (_M.P.items.bandage)}, 3), (ARR({[0] = _M.ICON.bomb, "#ffb052", (_M.P.items.molotov)}, 3))}, 2))
 _M.box(x, 24, _M.CW(), 18, "rgba(18,14,26,.94)")
 st = (_M.CW() / LEN(it))
-forEach(it, function(_t22, j)
+forEach(it, function(_t23, j)
 local i, c, n
-i = _t22[0]
-c = _t22[1]
-n = _t22[2]
+i = _t23[0]
+c = _t23[1]
+n = _t23[2]
 _M.ic(i, ((x + 5) + (j * st)), 26, 14, c)
 _M.tx(S(n), ((x + 22) + (j * st)), 28, 12, _M.FG)
 end)
 do
-local _t25 = ("t" .. S(_M.tab))
-local _t24
+local _t26 = ("t" .. S(_M.tab))
+local _t25
 if (_M.tab == "camp") then
-_t24 = _M.view
+_t25 = _M.view
 else
-local _t23
+local _t24
 if (_M.tab == "tree") then
-_t23 = _M.gview
+_t24 = _M.gview
 else
-_t23 = ""
+_t24 = ""
 end
-_t24 = _t23
+_t25 = _t24
 end
-_M.region((_t25 .. S(_t24)), _M.CX(), 47, _M.CW(), (_M.H - 49), function(y)
+_M.region((_t26 .. S(_t25)), _M.CX(), 47, _M.CW(), (_M.H - 49), function(y)
 return _M.PANE[_M.tab](_M.CX(), y, (_M.CW() - 6))
 end)
 end
@@ -418,10 +419,10 @@ end
 _M.grow = function(x, y, w_, free)
 local d, sp, cl
 d = OBJ({sk = (LEN(_M.E.twPend(_M.P)) > 0), fd = _M.canUp()}, _K[3])
-forEach(ARR({[0] = ARR({[0] = "sk", ("스킬")}, 2), ARR({[0] = "fd", ("분야")}, 2), (ARR({[0] = "ms", ("숙련")}, 2))}, 3), function(_t26, i)
+forEach(ARR({[0] = ARR({[0] = "sk", ("스킬")}, 2), ARR({[0] = "fd", ("분야")}, 2), (ARR({[0] = "ms", ("숙련")}, 2))}, 3), function(_t27, i)
 local k, n
-k = _t26[0]
-n = _t26[1]
+k = _t27[0]
+n = _t27[1]
 return _M.btn(n, (x + ((i * w_) / 3)), y, ((w_ / 3) - 4), 24, function()
 _M.sub = k
 _M.A.play("ui")
@@ -455,39 +456,39 @@ o = _M.E.twOpts(id, t)
 Y = ((y + 48) + (t * 26))
 bw = ((w_ - 36) / LEN(o))
 do
-local _t28 = S(lv)
-local _t29 = (x + 14)
-local _t30 = (Y + 5)
-local _t27
+local _t29 = S(lv)
+local _t30 = (x + 14)
+local _t31 = (Y + 5)
+local _t28
 if on then
-_t27 = c
+_t28 = c
 else
-_t27 = "#6d6379"
+_t28 = "#6d6379"
 end
-_M.tx(_t28, _t29, _t30, 12, _t27, "center")
+_M.tx(_t29, _t30, _t31, 12, _t28, "center")
 end
 forEach(o, function(v, j)
 local X, s, tc
 X = ((x + 26) + (j * bw))
 s = (set_[t] == v)
 do
-local _t34 = X
-local _t35 = Y
-local _t36 = (bw - 4)
-local _t31
-if s then
-_t31 = c
-else
-_t31 = nil
-end
-local _t33 = _t31
+local _t35 = X
+local _t36 = Y
+local _t37 = (bw - 4)
 local _t32
-if (on and (not T(set_[t]))) then
+if s then
 _t32 = c
 else
-_t32 = ((_M.seeT[id] == (t + v)) and "#fff" or nil)
+_t32 = nil
 end
-_M.btn("", _t34, _t35, _t36, 22, function()
+local _t34 = _t32
+local _t33
+if (on and (not T(set_[t]))) then
+_t33 = c
+else
+_t33 = ((_M.seeT[id] == (t + v)) and "#fff" or nil)
+end
+_M.btn("", _t35, _t36, _t37, 22, function()
 _M.seeT[id] = (t + v)
 if T(_M.E.twSet(_M.P, id, t, v)) then
 _M.A.play("level")
@@ -495,7 +496,7 @@ _M.save()
 else
 _M.A.play("ui")
 end
-end, OBJ({c = _t33, ed = _t32}, _K[5]))
+end, OBJ({c = _t34, ed = _t33}, _K[5]))
 end
 tc = (s and _M.INK or (on and _M.FG or "#6d6379"))
 _M.ic(_M.twI(t, v), (X + 5), (Y + 4), 14, tc)
@@ -539,32 +540,32 @@ _M.nd = f.nodes[0].id
 end
 fs = Object_entries(_M.D.FIELDS)
 bw = (w_ / LEN(fs))
-forEach(fs, function(_t37, i)
+forEach(fs, function(_t38, i)
 local k, q
-k = _t37[0]
-q = _t37[1]
+k = _t38[0]
+q = _t38[1]
 local X, on, n
 X = (x + (i * bw))
 on = (k == _M.fd)
 n = _M.E.treeUsed(_M.P, k)
 do
-local _t40 = X
-local _t41 = y
-local _t42 = (bw - 3)
-local _t38
-if on then
-_t38 = _M.mix(q.color, _M.INK, 0.65)
-else
-_t38 = _M.PAN
-end
-local _t43 = _t38
+local _t41 = X
+local _t42 = y
+local _t43 = (bw - 3)
 local _t39
 if on then
-_t39 = q.color
+_t39 = _M.mix(q.color, _M.INK, 0.65)
 else
-_t39 = "#2a2433"
+_t39 = _M.PAN
 end
-_M.box(_t40, _t41, _t42, 36, _t43, _t39)
+local _t44 = _t39
+local _t40
+if on then
+_t40 = q.color
+else
+_t40 = "#2a2433"
+end
+_M.box(_t41, _t42, _t43, 36, _t44, _t40)
 end
 _M.ic(q.icon, ((X + (bw / 2)) - 10), (y + 3), 17, q.color)
 _M.tx(q.name, ((X + (bw / 2)) - 1), (y + 21), 10, (on and "#fff" or _M.DIM), "center")
@@ -604,26 +605,26 @@ py = function(q)
 return ((y + 36) + ((q[1] / 100) * (ch - 76)))
 end
 pos = _M.POS[_M.fd]
-forEach(_M.LK, function(_t44)
+forEach(_M.LK, function(_t45)
 local a, b
-a = _t44[0]
-b = _t44[1]
+a = _t45[0]
+b = _t45[1]
 local on
 do
-local _t45 = _M.P.tree[f.nodes[a].id]
-if T(_t45) then
-_t45 = _M.P.tree[f.nodes[b].id]
+local _t46 = _M.P.tree[f.nodes[a].id]
+if T(_t46) then
+_t46 = _M.P.tree[f.nodes[b].id]
 end
-on = _t45
+on = _t46
 end
 do
-local _t46
+local _t47
 if T(on) then
-_t46 = f.color
+_t47 = f.color
 else
-_t46 = "#453a5c"
+_t47 = "#453a5c"
 end
-_M.u.strokeStyle = _t46
+_M.u.strokeStyle = _t47
 end
 _M.u.lineWidth = (T(on) and 2 or 1)
 _M.u:beginPath()
@@ -638,24 +639,24 @@ X = px(pos[i])
 Y = py(pos[i])
 full = LE(m.max, m.rank)
 do
-local _t47 = m.open
-if T(_t47) then
-_t47 = (not full)
-end
-local _t48 = _t47
+local _t48 = m.open
 if T(_t48) then
-_t48 = LE(m.cost, pts)
+_t48 = (not full)
 end
-can = _t48
+local _t49 = _t48
+if T(_t49) then
+_t49 = LE(m.cost, pts)
+end
+can = _t49
 end
 do
-local _t49
+local _t50
 if (T(m.rank) or T(can)) then
-_t49 = f.color
+_t50 = f.color
 else
-_t49 = "#574a70"
+_t50 = "#574a70"
 end
-c = _t49
+c = _t50
 end
 r = (T(q.key) and 11 or (T(q.big) and 9 or 7))
 poly = function(R0, col)
@@ -694,14 +695,14 @@ end
 poly((r + 1), c)
 if (not full) then
 do
-local _t51 = (r - 2)
-local _t50
+local _t52 = (r - 2)
+local _t51
 if T(m.rank) then
-_t50 = _M.mix(f.color, _M.INK, 0.5)
+_t51 = _M.mix(f.color, _M.INK, 0.5)
 else
-_t50 = "#17121f"
+_t51 = "#17121f"
 end
-poly(_t51, _t50)
+poly(_t52, _t51)
 end
 end
 on = (_M.nd == q.id)
@@ -754,11 +755,11 @@ cl = sort(Object_keys(_M.D.CLASS), function(a, b)
 return ((b == sp) - (a == sp))
 end)
 do
-local _t52, _t53 = ITER(cl), 0
-while _t53 < _t52.n do
+local _t53, _t54 = ITER(cl), 0
+while _t54 < _t53.n do
 local c
-c = _t52[_t53]
-_t53 = _t53 + 1
+c = _t53[_t54]
+_t54 = _t54 + 1
 do
 local C, q
 C = _M.D.CLASS[c]
@@ -770,32 +771,32 @@ _M.tx(C.name, (x + 46), (y + 7), 15, _M.FG)
 _M.tx(("숙련 " .. S(q.lv)), ((x + 54) + _M.tw(C.name, 15)), (y + 9), 12, C.color)
 _M.gauge((x + 46), (y + 26), 130, 4, (T(q.need) and (q.xp / q.need) or 1), C.color)
 do
-local _t55 = ("피해 +" .. S(_M.pc(((q.lv - 1) * _M.D.MASTER.dmg))) .. ((c == sp) and (" · 전문가: 숙련 " .. S(_M.D.MASTER.spec) .. "배, 피해 +" .. S(_M.pc(_M.D.MASTER.specDmg))) or ""))
-local _t56 = (x + 186)
-local _t57 = (y + 10)
-local _t54
+local _t56 = ("피해 +" .. S(_M.pc(((q.lv - 1) * _M.D.MASTER.dmg))) .. ((c == sp) and (" · 전문가: 숙련 " .. S(_M.D.MASTER.spec) .. "배, 피해 +" .. S(_M.pc(_M.D.MASTER.specDmg))) or ""))
+local _t57 = (x + 186)
+local _t58 = (y + 10)
+local _t55
 if (c == sp) then
-_t54 = C.color
+_t55 = C.color
 else
-_t54 = _M.DIM
+_t55 = _M.DIM
 end
-_M.tx(_t55, _t56, _t57, 10, _t54)
+_M.tx(_t56, _t57, _t58, 10, _t55)
 end
 _M.tx(C.list, (x + 186), (y + 23), 10, _M.DIM)
 forEach(C.perks, function(k, i)
 local on
 on = LE(k.lv, q.lv)
 do
-local _t59 = S(k.lv)
-local _t60 = (x + 20)
-local _t61 = ((y + 43) + (i * 14))
-local _t58
+local _t60 = S(k.lv)
+local _t61 = (x + 20)
+local _t62 = ((y + 43) + (i * 14))
+local _t59
 if on then
-_t58 = C.color
+_t59 = C.color
 else
-_t58 = "#6d6379"
+_t59 = "#6d6379"
 end
-_M.tx(_t59, _t60, _t61, 10, _t58, "center")
+_M.tx(_t60, _t61, _t62, 10, _t59, "center")
 end
 _M.tx((S(k.name) .. "  " .. S(k.desc)), (x + 34), ((y + 43) + (i * 14)), 10, (on and _M.FG or "#7b708a"))
 end)
@@ -818,14 +819,14 @@ C = _M.D.DEX[_M.cat]
 ks = keys(C)
 if ((not T(_M.pk)) or (_M.pk.c ~= _M.cat)) then
 do
-local _t63 = _M.cat
-local _t62 = find(ks, function(k)
+local _t64 = _M.cat
+local _t63 = find(ks, function(k)
 return _M.seen(_M.cat, k)
 end)
-if not T(_t62) then
-_t62 = ks[0]
+if not T(_t63) then
+_t63 = ks[0]
 end
-_M.pk = OBJ({c = _t63, k = _t62}, _K[10])
+_M.pk = OBJ({c = _t64, k = _t63}, _K[10])
 end
 end
 _M.box(x, y, w_, 40, _M.PAN, _M.GOLD)
@@ -855,19 +856,19 @@ end
 y = (y + 45)
 cs = Object_entries(_M.D.DEX)
 bw = (w_ / LEN(cs))
-forEach(cs, function(_t64, i)
+forEach(cs, function(_t65, i)
 local k, c
-k = _t64[0]
-c = _t64[1]
+k = _t65[0]
+c = _t65[1]
 local a, b
 a = 0
 b = 0
 do
-local _t65, _t66 = ITER(keys(c)), 0
-while _t66 < _t65.n do
+local _t66, _t67 = ITER(keys(c)), 0
+while _t67 < _t66.n do
 local q
-q = _t65[_t66]
-_t66 = _t66 + 1
+q = _t66[_t67]
+_t67 = _t67 + 1
 do
 a = (a + _M.E.dexStar(_M.P, k, q))
 b = (b + LEN(c.tiers))
@@ -892,23 +893,23 @@ o = C.of(k)
 nt = C.tiers[s]
 t = ""
 do
-local _t67
+local _t68
 if T(n) then
-_t67 = o.name
+_t68 = o.name
 else
-_t67 = "아직 모른다"
+_t68 = "아직 모른다"
 end
-nm = _t67
+nm = _t68
 end
 if (not T(n)) then
 t = ((_M.cat == "skill") and "이 스킬을 가진 직업을 골라 쓰면 적힌다" or (((_M.cat == "foe") or (_M.cat == "boss")) and "만나서 쓰러뜨리면 적힌다" or ((_M.cat == "secret") and "벽의 금 간 곳을 부수면 찾을 수 있다" or "손에 넣으면 적힌다")))
 else
 do
-local _t68 = _M.D.LORE[k]
-if not T(_t68) then
-_t68 = o.desc
+local _t69 = _M.D.LORE[k]
+if not T(_t69) then
+_t69 = o.desc
 end
-t = OR(_t68, "")
+t = OR(_t69, "")
 end
 if (_M.cat == "arm") then
 local m
@@ -947,26 +948,26 @@ Y = (y + (Mfloor((i / n)) * 92))
 ok = _M.seen(_M.cat, k)
 on = (_M.pk.k == k)
 do
-local _t70 = X
-local _t71 = Y
-local _t72 = (gw - 4)
-local _t69
+local _t71 = X
+local _t72 = Y
+local _t73 = (gw - 4)
+local _t70
 if on then
-_t69 = _M.PAN2
+_t70 = _M.PAN2
 else
-_t69 = _M.PAN
+_t70 = _M.PAN
 end
-_M.box(_t70, _t71, _t72, 88, _t69, (on and "#fff" or "#2a2433"))
+_M.box(_t71, _t72, _t73, 88, _t70, (on and "#fff" or "#2a2433"))
 end
 _M.dpic(_M.cat, k, ((X + ((gw - 4) / 2)) - 29), (Y + 3), 58)
 do
-local _t73
+local _t74
 if T(ok) then
-_t73 = C.of(k).name
+_t74 = C.of(k).name
 else
-_t73 = "???"
+_t74 = "???"
 end
-nm = _t73
+nm = _t74
 end
 _M.tx((LT((gw - 8), _M.tw(nm, 10)) and (S(slice(nm, 0, 6)) .. "…") or nm), (X + ((gw - 4) / 2)), (Y + 62), 10, (T(ok) and _M.FG or "#6d6379"), "center")
 _M.stars(((X + ((gw - 4) / 2)) - (LEN(C.tiers) * 5)), (Y + 76), _M.E.dexStar(_M.P, _M.cat, k), LEN(C.tiers))
@@ -1065,16 +1066,16 @@ _M.ICON = OBJ({home = "M23 4L43 21h-6v20H27V29h-8v12H9V21H3z", bowl = "M4 21h38c
 _M.KCOL = OBJ({fist = "#ff5a3c", swift = "#5fe0ff", eye = "#ffd23f", skull = "#ff4d6d", heart = "#6df2a0", shield = "#8fb8ff", boot = "#5fe0ff", lung = "#8ff0d8", box = "#ffb45a", clover = "#7df06a", bag = "#ffb45a", drop = "#ff6a7d", moon = "#b79aff", swap = "#5cffdc", fire = "#ff8a2e", bolt = "#7fe4ff", bomb = "#ff7a3a", gun = "#ffd98a", clock = "#c6b3ff", arc = "#ffd23f"}, _K[15])
 _M.SIC = OBJ({rush = "swift", patch = "heart", smash = "arc"}, _K[16])
 do
-local _t74 = Object_keys(_M.D.JOBS)
-for _t75 = 0, _t74.n - 1 do
-local j = _t74[_t75]
+local _t75 = Object_keys(_M.D.JOBS)
+for _t76 = 0, _t75.n - 1 do
+local j = _t75[_t76]
 do
 do
-local _t76 = (OBJ({runner = "moon", scav = "bag", medic = "drop", toxic = "drop", guard = "shield", blaster = "bomb"}, _K[17]))[j]
-if not T(_t76) then
-_t76 = j
+local _t77 = (OBJ({runner = "moon", scav = "bag", medic = "drop", toxic = "drop", guard = "shield", blaster = "bomb"}, _K[17]))[j]
+if not T(_t77) then
+_t77 = j
 end
-_M.SIC[_M.D.JOBS[j].skill] = _t76
+_M.SIC[_M.D.JOBS[j].skill] = _t77
 end
 end
 end
@@ -1121,13 +1122,13 @@ if ((not T(_M.P)) or T(_M.TR)) then
 do return end
 end
 do
-local _t77
+local _t78
 if (T(_M.run) and (not T(_M.run.over))) then
-_t77 = _M.run:sack()
+_t78 = _M.run:sack()
 else
-_t77 = nil
+_t78 = nil
 end
-_M.P.away = _t77
+_M.P.away = _t78
 end
 _M.S_.slots[_M.P.char] = _M.P
 _M.S_.last = _M.P.char
@@ -1154,11 +1155,11 @@ _M.u.strokeStyle = ol
 _M.u:strokeText(s, x, (y + _M.ASC(OR(sz, 12))))
 end
 do
-local _t78 = c
-if not T(_t78) then
-_t78 = _M.FG
+local _t79 = c
+if not T(_t79) then
+_t79 = _M.FG
 end
-_M.u.fillStyle = _t78
+_M.u.fillStyle = _t79
 end
 _M.u:fillText(s, x, (y + _M.ASC(OR(sz, 12))))
 _M.u.textAlign = "left"
@@ -1184,20 +1185,20 @@ clear(_M.wc)
 end
 out = ARR({}, 0)
 do
-local _t79, _t80 = ITER(split(s, "\n")), 0
-while _t80 < _t79.n do
+local _t80, _t81 = ITER(split(s, "\n")), 0
+while _t81 < _t80.n do
 local para
-para = _t79[_t80]
-_t80 = _t80 + 1
+para = _t80[_t81]
+_t81 = _t81 + 1
 do
 local ln
 ln = ""
 do
-local _t81, _t82 = ITER(split(para, " ")), 0
-while _t82 < _t81.n do
+local _t82, _t83 = ITER(split(para, " ")), 0
+while _t83 < _t82.n do
 local wd
-wd = _t81[_t82]
-_t82 = _t82 + 1
+wd = _t82[_t83]
+_t83 = _t83 + 1
 repeat
 do
 local t
@@ -1214,11 +1215,11 @@ ln = wd
 else
 ln = ""
 do
-local _t83, _t84 = ITER(split(wd, "")), 0
-while _t84 < _t83.n do
+local _t84, _t85 = ITER(split(wd, "")), 0
+while _t85 < _t84.n do
 local ch
-ch = _t83[_t84]
-_t84 = _t84 + 1
+ch = _t84[_t85]
+_t85 = _t85 + 1
 do
 if LT(w_, _M.tw((S(ln) .. S(ch)), sz)) then
 push(out, ln)
@@ -1247,21 +1248,21 @@ return (LE(s, 10) and 13 or (LE(s, 12) and 16 or (LE(s, 15) and 19 or (s + 5))))
 end
 _M.pa = function(s, x, y, w_, sz, c, al)
 do
-local _t85, _t86 = ITER(_M.wrap(s, w_, OR(sz, 12))), 0
-while _t86 < _t85.n do
+local _t86, _t87 = ITER(_M.wrap(s, w_, OR(sz, 12))), 0
+while _t87 < _t86.n do
 local l
-l = _t85[_t86]
-_t86 = _t86 + 1
+l = _t86[_t87]
+_t87 = _t87 + 1
 do
 do
-local _t88 = l
-local _t87
+local _t89 = l
+local _t88
 if (al == "center") then
-_t87 = (x + (w_ / 2))
+_t88 = (x + (w_ / 2))
 else
-_t87 = x
+_t88 = x
 end
-_M.tx(_t88, _t87, y, sz, c, al)
+_M.tx(_t89, _t88, y, sz, c, al)
 end
 y = (y + _M.LHT(OR(sz, 12)))
 end
@@ -1297,13 +1298,13 @@ _M.mix = function(a, b, k)
 local id
 id = ((a + b) + k)
 do
-local _t90 = _M.mxC[id]
-if not T(_t90) then
+local _t91 = _M.mxC[id]
+if not T(_t91) then
 _M.mxC[id] = _M.mix0(a, b, k)
-local _t89 = _M.mxC[id]
-_t90 = _t89
+local _t90 = _M.mxC[id]
+_t91 = _t90
 end
-return _t90
+return _t91
 end
 end
 _M.mix0 = function(a, b, k)
@@ -1330,26 +1331,26 @@ q.height = s
 z = q:getContext("2d")
 z:scale((s / 46), (s / 46))
 do
-local _t91 = c
-if not T(_t91) then
-_t91 = _M.FG
+local _t92 = c
+if not T(_t92) then
+_t92 = _M.FG
 end
-z.fillStyle = _t91
+z.fillStyle = _t92
 end
 do
-local _t92 = _M.ICON[k]
-if not T(_t92) then
-_t92 = _M.GIC[k]
-end
-local _t93 = _t92
+local _t93 = _M.ICON[k]
 if not T(_t93) then
-_t93 = _M.BIC[k]
+_t93 = _M.GIC[k]
 end
 local _t94 = _t93
 if not T(_t94) then
-_t94 = k
+_t94 = _M.BIC[k]
 end
-fill(z, NewPath2D(_t94))
+local _t95 = _t94
+if not T(_t95) then
+_t95 = k
+end
+fill(z, NewPath2D(_t95))
 end
 set(_M.ICP, key, q)
 end
@@ -1413,79 +1414,79 @@ return _M.down0(x, y, w_, h)
 end
 end
 _M.down0 = function(x, y, w_, h)
-local _t95 = _M.press
-if T(_t95) then
-_t95 = (not T(_M.press.mv))
-end
-local _t96 = _t95
+local _t96 = _M.press
 if T(_t96) then
-_t96 = _M.inside(OBJ({x = x, y = (y + _M.offy), w = w_, h = h, c = _M.clip}, _K[24]), _M.press.x, _M.press.y)
+_t96 = (not T(_M.press.mv))
 end
-return _t96
+local _t97 = _t96
+if T(_t97) then
+_t97 = _M.inside(OBJ({x = x, y = (y + _M.offy), w = w_, h = h, c = _M.clip}, _K[24]), _M.press.x, _M.press.y)
+end
+return _t97
 end
 _M.btn = function(s, x, y, w_, h, fn, o)
 local off, d, c, tc, sz, n, th, ty
 do
-local _t97 = o
-if not T(_t97) then
-_t97 = OBJ({}, nil)
+local _t98 = o
+if not T(_t98) then
+_t98 = OBJ({}, nil)
 end
-o = _t97
+o = _t98
 end
 off = o.off
 d = ((not T(off)) and _M.down(x, y, w_, h))
 do
-local _t99
+local _t100
 if T(off) then
-_t99 = "#2a2433"
+_t100 = "#2a2433"
 else
-local _t98 = o.c
-if not T(_t98) then
-_t98 = _M.PAN2
+local _t99 = o.c
+if not T(_t99) then
+_t99 = _M.PAN2
 end
-_t99 = _t98
+_t100 = _t99
 end
-c = _t99
+c = _t100
 end
 do
-local _t101
+local _t102
 if T(off) then
-_t101 = "#6f667b"
+_t102 = "#6f667b"
 else
-local _t100 = o.tc
-if not T(_t100) then
-_t100 = (((((o.c == _M.CORAL) or (o.c == _M.MINT)) or (o.c == _M.GOLD)) or (o.c == _M.PAPER)) and _M.INK or _M.FG)
+local _t101 = o.tc
+if not T(_t101) then
+_t101 = (((((o.c == _M.CORAL) or (o.c == _M.MINT)) or (o.c == _M.GOLD)) or (o.c == _M.PAPER)) and _M.INK or _M.FG)
 end
-_t101 = _t100
+_t102 = _t101
 end
-tc = _t101
+tc = _t102
 end
 if (not T(d)) then
 _M.box(x, (y + 2), w_, h, "#050308")
 end
 do
-local _t105 = x
-local _t106 = (y + (T(d) and 2 or 0))
-local _t107 = w_
-local _t108 = h
-local _t109 = c
-local _t104 = o.ed
-if not T(_t104) then
-local _t103
+local _t106 = x
+local _t107 = (y + (T(d) and 2 or 0))
+local _t108 = w_
+local _t109 = h
+local _t110 = c
+local _t105 = o.ed
+if not T(_t105) then
+local _t104
 if T(off) then
-_t103 = "#2a2433"
+_t104 = "#2a2433"
 else
-local _t102
+local _t103
 if T(o.c) then
-_t102 = c
+_t103 = c
 else
-_t102 = "#4a4058"
-end
-_t103 = _t102
+_t103 = "#4a4058"
 end
 _t104 = _t103
 end
-_M.box(_t105, _t106, _t107, _t108, _t109, _t104)
+_t105 = _t104
+end
+_M.box(_t106, _t107, _t108, _t109, _t110, _t105)
 end
 if ((not T(off)) and (not T(d))) then
 _M.R((x + 3), (y + 1), (w_ - 6), 1, "rgba(255,255,255,.28)")
@@ -1493,13 +1494,13 @@ end
 sz = OR(o.sz, 12)
 n = (T(o.sub) and 2 or 1)
 do
-local _t110
+local _t111
 if LT(1, n) then
-_t110 = (_M.LHT(sz) + 12)
+_t111 = (_M.LHT(sz) + 12)
 else
-_t110 = (_M.LHT(sz) - 3)
+_t111 = (_M.LHT(sz) - 3)
 end
-th = _t110
+th = _t111
 end
 ty = ((y + (T(d) and 2 or 0)) + Mround(((h - th) / 2)))
 if T(o.ic) then
@@ -1508,20 +1509,20 @@ end
 _M.tx(s, ((x + (w_ / 2)) + ((T(o.ic) and T(s)) and 11 or 0)), ty, sz, tc, "center")
 if T(o.sub) then
 do
-local _t113 = o.sub
-local _t114 = (x + (w_ / 2))
-local _t115 = (ty + _M.LHT(sz))
-local _t112
+local _t114 = o.sub
+local _t115 = (x + (w_ / 2))
+local _t116 = (ty + _M.LHT(sz))
+local _t113
 if T(off) then
-_t112 = "#6f667b"
+_t113 = "#6f667b"
 else
-local _t111 = o.stc
-if not T(_t111) then
-_t111 = tc
+local _t112 = o.stc
+if not T(_t112) then
+_t112 = tc
 end
-_t112 = _t111
+_t113 = _t112
 end
-_M.tx(_t113, _t114, _t115, 10, _t112, "center")
+_M.tx(_t114, _t115, _t116, 10, _t113, "center")
 end
 end
 if T(o.dot) then
@@ -1534,13 +1535,13 @@ end
 _M.region = function(id, x, y, w_, h, draw)
 local q, c0, o0, end_
 do
-local _t117 = _M.scr[id]
-if not T(_t117) then
+local _t118 = _M.scr[id]
+if not T(_t118) then
 _M.scr[id] = OBJ({v = 0, max = 0}, _K[25])
-local _t116 = _M.scr[id]
-_t117 = _t116
+local _t117 = _M.scr[id]
+_t118 = _t117
 end
-q = _t117
+q = _t118
 end
 q.v = Mmax(0, Mmin(q.max, q.v))
 c0 = _M.clip
@@ -1618,9 +1619,9 @@ end
 end
 _M.cost = function(c, x, y, col)
 do
-local _t118 = Object_keys(c)
-for _t119 = 0, _t118.n - 1 do
-local k = _t118[_t119]
+local _t119 = Object_keys(c)
+for _t120 = 0, _t119.n - 1 do
+local k = _t119[_t120]
 repeat
 do
 if (not T(c[k])) then
@@ -1628,20 +1629,20 @@ do break end
 end
 _M.ic(_M.D.MICON[k], x, (y - 1), 14, _M.D.MATS[k].color)
 do
-local _t122 = S(c[k])
-local _t123 = (x + 15)
-local _t124 = (y + 1)
-local _t121
+local _t123 = S(c[k])
+local _t124 = (x + 15)
+local _t125 = (y + 1)
+local _t122
 if LE(c[k], OR(_M.P.mats[k], 0)) then
-local _t120 = col
-if not T(_t120) then
-_t120 = _M.FG
+local _t121 = col
+if not T(_t121) then
+_t121 = _M.FG
 end
-_t121 = _t120
+_t122 = _t121
 else
-_t121 = "#ff8f7a"
+_t122 = "#ff8f7a"
 end
-_M.tx(_t122, _t123, _t124, 12, _t121)
+_M.tx(_t123, _t124, _t125, 12, _t122)
 end
 x = (x + ((19 + _M.tw(S(c[k]), 12)) + 5))
 end
@@ -1656,9 +1657,9 @@ _M.costW = function(c)
 local w_
 w_ = 0
 do
-local _t125 = Object_keys(c)
-for _t126 = 0, _t125.n - 1 do
-local k = _t125[_t126]
+local _t126 = Object_keys(c)
+for _t127 = 0, _t126.n - 1 do
+local k = _t126[_t127]
 do
 if T(c[k]) then
 w_ = (w_ + (24 + _M.tw(S(c[k]), 12)))
@@ -1674,18 +1675,18 @@ _M.cbtn = function(s, c, x, y, w_, h, fn, off)
 local ok, sw, t, X, d
 ok = ((not T(off)) and _M.E.canPay(_M.P, c))
 do
-local _t128 = x
-local _t129 = y
-local _t130 = w_
-local _t131 = h
-local _t132 = fn
-local _t127
+local _t129 = x
+local _t130 = y
+local _t131 = w_
+local _t132 = h
+local _t133 = fn
+local _t128
 if T(ok) then
-_t127 = _M.CORAL
+_t128 = _M.CORAL
 else
-_t127 = nil
+_t128 = nil
 end
-_M.btn("", _t128, _t129, _t130, _t131, _t132, OBJ({c = _t127, off = (not T(ok))}, _K[7]))
+_M.btn("", _t129, _t130, _t131, _t132, _t133, OBJ({c = _t128, off = (not T(ok))}, _K[7]))
 end
 sw = _M.tw(s, 12)
 t = ((sw + 8) + _M.costW(c))
@@ -1694,9 +1695,9 @@ d = ((T(ok) and T(_M.down(x, y, w_, h))) and 2 or 0)
 _M.tx(s, X, ((y + ((h - 13) / 2)) + d), 12, (T(ok) and _M.INK or "#8a8096"))
 X = (X + (sw + 8))
 do
-local _t133 = Object_keys(c)
-for _t134 = 0, _t133.n - 1 do
-local k = _t133[_t134]
+local _t134 = Object_keys(c)
+for _t135 = 0, _t134.n - 1 do
+local k = _t134[_t135]
 repeat
 do
 if (not T(c[k])) then
@@ -1727,14 +1728,14 @@ d = find(_M.D.AFFIX, function(q)
 return (q.id == a.id)
 end)
 do
-local _t136 = d.name
-local _t135
+local _t137 = d.name
+local _t136
 if T(d.pct) then
-_t135 = _M.pc(a.v)
+_t136 = _M.pc(a.v)
 else
-_t135 = a.v
+_t136 = a.v
 end
-return (S(_t136) .. " +" .. S(_t135))
+return (S(_t137) .. " +" .. S(_t136))
 end
 end
 _M.gearLine = function(g)
@@ -1764,11 +1765,11 @@ end
 st = _M.E.gearSt(g)
 do
 return join(map(Object_keys(st), function(k)
-local _t137 = _M.D.STAT[k]
-if not T(_t137) then
-_t137 = k
+local _t138 = _M.D.STAT[k]
+if not T(_t138) then
+_t138 = k
 end
-return (S(_t137) .. " +" .. S(((((k == "hp") or (k == "bag")) or (k == "stam")) and Mround(st[k]) or _M.pc(st[k]))))
+return (S(_t138) .. " +" .. S(((((k == "hp") or (k == "bag")) or (k == "stam")) and Mround(st[k]) or _M.pc(st[k]))))
 end), " · ")
 end
 end
@@ -1785,19 +1786,19 @@ end
 _M.gi = function(g, x, y, s)
 local w_
 do
-local _t139
+local _t140
 if (g.slot == "melee") then
-_t139 = _M.D.MELEE[g.base].look
+_t140 = _M.D.MELEE[g.base].look
 else
-local _t138
+local _t139
 if (g.slot == "gun") then
-_t138 = _M.D.GUN[g.base].look
+_t139 = _M.D.GUN[g.base].look
 else
-_t138 = nil
+_t139 = nil
 end
-_t139 = _t138
+_t140 = _t139
 end
-w_ = _t139
+w_ = _t140
 end
 _M.box(x, y, s, s, "#0d0a14", _M.D.RARITY[g.rar].color)
 if T(w_) then
@@ -1814,24 +1815,24 @@ _M.josa = function(w_, a, b)
 local c
 c = (charCodeAt(w_, (LEN(w_) - 1)) - 44032)
 do
-local _t141 = w_
-local _t140
+local _t142 = w_
+local _t141
 if ((c >= 0) and TN(MOD(c, 28))) then
-_t140 = a
+_t141 = a
 else
-_t140 = b
+_t141 = b
 end
-return (_t141 + _t140)
+return (_t142 + _t141)
 end
 end
 _M.open = function(draw, o)
 do
-local _t143 = OBJ({draw = draw, at = _M.clock}, _K[28])
-local _t142 = o
-if not T(_t142) then
-_t142 = OBJ({}, nil)
+local _t144 = OBJ({draw = draw, at = _M.clock}, _K[28])
+local _t143 = o
+if not T(_t143) then
+_t143 = OBJ({}, nil)
 end
-_M.modal = Object_assign(_t143, _t142)
+_M.modal = Object_assign(_t144, _t143)
 end
 _M.scr.m = nil
 _M.press = nil
@@ -1890,13 +1891,13 @@ end)
 end
 _M.face = function(id, x, y, w_, h, o, key)
 return _M.pic(((((("f" .. S(id)) .. S(w_)) .. "x") .. S(h)) .. S(OR(key, ""))), x, y, w_, h, function(c)
-local _t145 = c
-local _t146 = id
-local _t144 = o
-if not T(_t144) then
-_t144 = OBJ({}, nil)
+local _t146 = c
+local _t147 = id
+local _t145 = o
+if not T(_t145) then
+_t145 = OBJ({}, nil)
 end
-return _M.V.portrait(_t145, _t146, _t144, nil)
+return _M.V.portrait(_t146, _t147, _t145, nil)
 end)
 end
 _M.radio = function(o, next)
@@ -1928,11 +1929,11 @@ n = Mfloor((t * 34))
 c = 0
 y = 196
 do
-local _t147, _t148 = ITER(_M.wrap(o.text, 400, 15)), 0
-while _t148 < _t147.n do
+local _t148, _t149 = ITER(_M.wrap(o.text, 400, 15)), 0
+while _t149 < _t148.n do
 local l
-l = _t147[_t148]
-_t148 = _t148 + 1
+l = _t148[_t149]
+_t149 = _t149 + 1
 do
 local cut
 cut = Mmax(0, Mmin(LEN(l), (n - c)))
@@ -1964,24 +1965,24 @@ local y
 _M.R(0, 0, _M.W, _M.H, "rgba(8,5,13,.95)")
 y = _M.head("얼마나 험한 길로 갈까", "나중에 성장 → 나와 설정에서 바꿀 수 있다", 40)
 forEach(_M.D.DIFF, function(d, i)
-local _t151 = d.name
-local _t152 = ((_M.W / 2) - 200)
-local _t153 = ((y + 14) + (i * 64))
-local _t154 = _M.guard(function()
+local _t152 = d.name
+local _t153 = ((_M.W / 2) - 200)
+local _t154 = ((y + 14) + (i * 64))
+local _t155 = _M.guard(function()
 _M.P.diff = i
 _M.A.play("level")
 _M.save()
 _M.closeM()
 next()
 end)
-local _t150 = d.desc
-local _t149
+local _t151 = d.desc
+local _t150
 if (_M.P.diff == i) then
-_t149 = _M.CORAL
+_t150 = _M.CORAL
 else
-_t149 = nil
+_t150 = nil
 end
-return _M.btn(_t151, _t152, _t153, 400, 56, _t154, OBJ({sub = _t150, sz = 15, c = _t149}, _K[31]))
+return _M.btn(_t152, _t153, _t154, 400, 56, _t155, OBJ({sub = _t151, sz = 15, c = _t150}, _K[31]))
 end)
 end, OBJ({solid = 1}, _K[29]))
 end
@@ -2006,11 +2007,11 @@ n = Mfloor((T_ * 42))
 c = 0
 y = 294
 do
-local _t155, _t156 = ITER(_M.wrap(q[2], (_M.W - 52), 15)), 0
-while _t156 < _t155.n do
+local _t156, _t157 = ITER(_M.wrap(q[2], (_M.W - 52), 15)), 0
+while _t157 < _t156.n do
 local s
-s = _t155[_t156]
-_t156 = _t156 + 1
+s = _t156[_t157]
+_t157 = _t157 + 1
 do
 _M.tx(slice(s, 0, Mmax(0, Mmin(LEN(s), (n - c)))), 26, y, 15, _M.FG)
 c = (c + LEN(s))
@@ -2025,15 +2026,15 @@ while true do
 if not LT(k, LEN(l)) then break end
 do
 do
-local _t158 = (((_M.W / 2) - 30) + (k * 16))
-local _t159 = (_M.H - 9)
-local _t157
+local _t159 = (((_M.W / 2) - 30) + (k * 16))
+local _t160 = (_M.H - 9)
+local _t158
 if (k == i) then
-_t157 = _M.CORAL
+_t158 = _M.CORAL
 else
-_t157 = (LT(k, i) and "#a99fb2" or "#41384f")
+_t158 = (LT(k, i) and "#a99fb2" or "#41384f")
 end
-_M.R(_t158, _t159, 11, 3, _t157)
+_M.R(_t159, _t160, 11, 3, _t158)
 end
 end
 k = k + 1
@@ -2091,13 +2092,13 @@ end), OBJ({sub = "나중에 성장 → 기술에서 할 수 있다", sz = 15}, _
 end, OBJ({solid = 1}, _K[29]))
 end
 _M.TDR = filter(map(_M.D.TECH, function(q, i)
-local _t160
+local _t161
 if T(q.dr) then
-_t160 = i
+_t161 = i
 else
-_t160 = (-1)
+_t161 = (-1)
 end
-return _t160
+return _t161
 end), function(i)
 return LE(0, i)
 end)
@@ -2108,9 +2109,9 @@ _M.fk = function(s)
 local n
 n = _M.KN()
 do
-local _t161 = Object_keys(n)
-for _t162 = 0, _t161.n - 1 do
-local k = _t161[_t162]
+local _t162 = Object_keys(n)
+for _t163 = 0, _t162.n - 1 do
+local k = _t162[_t163]
 do
 s = join(split(s, ("{" .. S(k) .. "}")), n[k])
 end
@@ -2128,11 +2129,11 @@ return (q.id == _M.tk)
 end)
 i0 = indexOf(_M.D.TECH, T_)
 do
-local _t163 = _M.S_.meta.drl
-if not T(_t163) then
-_t163 = OBJ({}, nil)
+local _t164 = _M.S_.meta.drl
+if not T(_t164) then
+_t164 = OBJ({}, nil)
 end
-dn = _t163
+dn = _t164
 end
 X = ((x + lw) + 8)
 rw = ((w_ - lw) - 8)
@@ -2155,13 +2156,13 @@ end
 end)
 _M.box(X, y, rw, 116, "#0a0710", _M.GOLD)
 do
-local _t164
+local _t165
 if T(_M.TR) then
-_t164 = _M.TR.P
+_t165 = _M.TR.P
 else
-_t164 = _M.P
+_t165 = _M.P
 end
-_M.V.nowLook = _M.V.look(_t164)
+_M.V.nowLook = _M.V.look(_t165)
 end
 _M.pic(("tech" .. S(rw)), (X + 2), (y + 2), (rw - 4), 112, function(c)
 return _M.V.tech(c, T_.id, _M.P.char, _M.V.nowLook, _M.clock)
@@ -2258,13 +2259,13 @@ end), OBJ({c = _M.CORAL, sz = 15}, _K[2]))
 _M.btn("한 번 더", ((_M.W / 2) - 150), (y + 66), 300, 34, _M.guard(function()
 _M.closeM()
 do
-local _t165
+local _t166
 if T(one) then
-_t165 = _M.TR.i
+_t166 = _M.TR.i
 else
-_t165 = _M.TDR[0]
+_t166 = _M.TDR[0]
 end
-_M.drill(_t165)
+_M.drill(_t166)
 end
 end))
 end)
@@ -2281,23 +2282,23 @@ near = find(_M.run.foes, function(e)
 return ((not T(e.dead)) and (Mabs((e.x - p.x)) < 95))
 end)
 do
-local _t167 = _M.run.t
-local _t166 = _M.run.dodgeAt
-if not T(_t166) then
-_t166 = (-9)
+local _t168 = _M.run.t
+local _t167 = _M.run.dodgeAt
+if not T(_t167) then
+_t167 = (-9)
 end
-dg = (((_t167 - _t166) < 0.8) and (_M.run.upAt ~= _M.run.dodgeAt))
+dg = (((_t168 - _t167) < 0.8) and (_M.run.upAt ~= _M.run.dodgeAt))
 end
 up = some(_M.run.foes, function(e)
-local _t168 = e.launch
-if T(_t168) then
-_t168 = (not T(e.ground))
-end
-local _t169 = _t168
+local _t169 = e.launch
 if T(_t169) then
-_t169 = (not T(e.dead))
+_t169 = (not T(e.ground))
 end
-return _t169
+local _t170 = _t169
+if T(_t170) then
+_t170 = (not T(e.dead))
+end
+return _t170
 end)
 if LT(0, J.done) then
 do
@@ -2315,19 +2316,19 @@ end
 end
 if (T_.id == "dive") then
 do
-local _t171
+local _t172
 if T(p.ground) then
-_t171 = ARR({[0] = "jump", ("뛴다")}, 2)
+_t172 = ARR({[0] = "jump", ("뛴다")}, 2)
 else
-local _t170
+local _t171
 if T(p.dive) then
-_t170 = nil
+_t171 = nil
 else
-_t170 = ARR({[0] = "atk", "아래로 누른 채 공격!", (1)}, 3)
+_t171 = ARR({[0] = "atk", "아래로 누른 채 공격!", (1)}, 3)
 end
-_t171 = _t170
+_t172 = _t171
 end
-return _t171
+return _t172
 end
 end
 if (T_.id == "exe") then
@@ -2381,15 +2382,15 @@ i = i + 1
 end
 end
 do
-local _t173 = (T(_M.TR.one) and "그만하기" or "건너뛰기")
-local _t174 = ((x + w_) - 152)
-local _t172
+local _t174 = (T(_M.TR.one) and "그만하기" or "건너뛰기")
+local _t175 = ((x + w_) - 152)
+local _t173
 if T(_M.TR.one) then
-_t172 = _M.endTrain
+_t173 = _M.endTrain
 else
-_t172 = _M.nextDrill
+_t173 = _M.nextDrill
 end
-_M.btn(_t173, _t174, 9, 74, 20, _t172)
+_M.btn(_t174, _t175, 9, 74, 20, _t173)
 end
 _M.btn((T(_M.TR.one) and "처음부터" or "연습 끝"), ((x + w_) - 74), 9, 68, 20, (T(_M.TR.one) and function()
 return _M.drill(_M.TR.i)
@@ -2401,11 +2402,11 @@ else
 if T(_M.TR.cue) then
 local b
 do
-local _t175 = _M.TR.cue[0]
-if T(_t175) then
-_t175 = (Msin((_M.clock * 12)) > 0)
+local _t176 = _M.TR.cue[0]
+if T(_t176) then
+_t176 = (Msin((_M.clock * 12)) > 0)
 end
-b = _t175
+b = _t176
 end
 _M.tx(_M.TR.cue[1], (_M.W / 2), 84, 24, (T(b) and "#fff" or "#ffe08a"), "center", _M.INK)
 if ((T(_M.TR.cue[2]) and T(_M.touch)) and T(b)) then
@@ -2429,11 +2430,11 @@ do return end
 end
 _M.run = nil
 do
-local _t176 = _M.P.away
-if T(_t176) then
-_t176 = _M.E.settleAway(_M.P)
+local _t177 = _M.P.away
+if T(_t177) then
+_t177 = _M.E.settleAway(_M.P)
 end
-a = _t176
+a = _t177
 end
 _M.home()
 if (not T(a)) then
@@ -2445,12 +2446,31 @@ _M.tell("무전이 끊겼다 돌아왔다", ("정신을 차리니 은신처였�
 end
 _M.story = function(next)
 local z
-z = find(_M.D.ZONES, function(q)
-local _t177 = _M.P.zones[q.id].boss
-if T(_t177) then
-_t177 = (not T(_M.P.heard[q.id]))
+if T(_M.P.memo) then
+local m, n
+m = _M.P.memo
+n = _M.E.memN(_M.P)
+_M.P.memo = ""
+_M.save()
+_M.tell(("되찾은 기억 " .. S(n) .. "/11"), (S(_M.D.MEMO[m]) .. "\n\n공격력 +1.2%, 최대 체력 +1%"), function()
+_M.closeM()
+if (n == 11) then
+_M.tell("이름을 모두 적었다", _M.D.MEMO.all, function()
+_M.closeM()
+_M.story(next)
+end, "간직한다")
+else
+_M.story(next)
 end
-return _t177
+end, "간직한다")
+do return end
+end
+z = find(_M.D.ZONES, function(q)
+local _t178 = _M.P.zones[q.id].boss
+if T(_t178) then
+_t178 = (not T(_M.P.heard[q.id]))
+end
+return _t178
 end)
 if (not T(z)) then
 do
@@ -2498,20 +2518,20 @@ end
 _M.storyT = function(id)
 local q
 do
-local _t178 = _M.D.STORY2[_M.P.char]
-if T(_t178) then
-_t178 = _M.D.STORY2[_M.P.char][id]
+local _t179 = _M.D.STORY2[_M.P.char]
+if T(_t179) then
+_t179 = _M.D.STORY2[_M.P.char][id]
 end
-q = _t178
+q = _t179
 end
 do
-local _t179
+local _t180
 if (T(q) and (not T(_M.P.zones[q.no].boss))) then
-_t179 = q.t
+_t180 = q.t
 else
-_t179 = _M.D.STORY[_M.P.char][id]
+_t180 = _M.D.STORY[_M.P.char][id]
 end
-return _t179
+return _t180
 end
 end
 _M.after = function()
@@ -2544,17 +2564,17 @@ end)
 end
 end
 do
-local _t181 = find(_M.E.wayNext(_M.P), function(k)
-local _t180 = _M.P.pass[k]
-if T(_t180) then
-_t180 = (_M.P.picks[k] == nil)
+local _t182 = find(_M.E.wayNext(_M.P), function(k)
+local _t181 = _M.P.pass[k]
+if T(_t181) then
+_t181 = (_M.P.picks[k] == nil)
 end
-return _t180
+return _t181
 end)
-if not T(_t181) then
-_t181 = _M.E.nspotTodo(_M.P)
+if not T(_t182) then
+_t182 = _M.E.nspotTodo(_M.P)
 end
-m = _t181
+m = _t182
 end
 if T(m) then
 if T(_M.D.NSPOT[m]) then
@@ -2607,15 +2627,15 @@ return some(f.nodes, function(q)
 local m
 m = _M.E.treeNode(_M.P, q.id)
 do
-local _t182 = m.open
-if T(_t182) then
-_t182 = LT(m.rank, m.max)
-end
-local _t183 = _t182
+local _t183 = m.open
 if T(_t183) then
-_t183 = LE(m.cost, n)
+_t183 = LT(m.rank, m.max)
 end
-return _t183
+local _t184 = _t183
+if T(_t184) then
+_t184 = LE(m.cost, n)
+end
+return _t184
 end
 end)
 end))
@@ -2632,7 +2652,7 @@ do return end
 end
 _M.dotAt = _M.clock
 do
-local _t186 = some(Object_keys(_M.D.SLOT), function(s)
+local _t187 = some(Object_keys(_M.D.SLOT), function(s)
 local c
 c = _M.E.gearOf(_M.P, s)
 do
@@ -2641,15 +2661,15 @@ return (((g.slot == s) and (g ~= c)) and _M.E.better(_M.P, g))
 end)
 end
 end)
-local _t184 = _M.gdot()
-if not T(_t184) then
-_t184 = (LEN(_M.E.dexReady(_M.P)) > 0)
-end
-local _t185 = _t184
+local _t185 = _M.gdot()
 if not T(_t185) then
-_t185 = (not T(_M.S_.meta.tech))
+_t185 = (LEN(_M.E.dexReady(_M.P)) > 0)
 end
-_M.dots = OBJ({gear = _t186, tree = _t185, tech = (not T(_M.S_.meta.tech)), grow = _M.gdot(), dex = (LEN(_M.E.dexReady(_M.P)) > 0), cook = ((not T(_M.P.dish)) and some(Object_keys(_M.D.DISH), function(k)
+local _t186 = _t185
+if not T(_t186) then
+_t186 = (not T(_M.S_.meta.tech))
+end
+_M.dots = OBJ({gear = _t187, tree = _t186, tech = (not T(_M.S_.meta.tech)), grow = _M.gdot(), dex = (LEN(_M.E.dexReady(_M.P)) > 0), cook = ((not T(_M.P.dish)) and some(Object_keys(_M.D.DISH), function(k)
 return _M.E.canCook(_M.P, k)
 end)), camp = (((not T(_M.P.said)) or ((not T(_M.P.dish)) and some(Object_keys(_M.D.DISH), function(k)
 return _M.E.canCook(_M.P, k)
@@ -2723,9 +2743,9 @@ X = (x + 188)
 bw = (w_ - 188)
 _M.btn("가장 강한 것 착용", X, y, ((bw / 2) - 3), 24, function()
 do
-local _t187 = Object_keys(_M.D.SLOT)
-for _t188 = 0, _t187.n - 1 do
-local s = _t187[_t188]
+local _t188 = Object_keys(_M.D.SLOT)
+for _t189 = 0, _t188.n - 1 do
+local s = _t188[_t189]
 do
 local q
 q = _M.E.bestOf(_M.P, s)[0]
@@ -2740,11 +2760,11 @@ _M.save()
 end)
 _M.btn("낮은 등급 분해", ((X + (bw / 2)) + 3), y, ((bw / 2) - 3), 24, function()
 do
-local _t189, _t190 = ITER(slice(_M.P.gear)), 0
-while _t190 < _t189.n do
+local _t190, _t191 = ITER(slice(_M.P.gear)), 0
+while _t191 < _t190.n do
 local q
-q = _t189[_t190]
-_t190 = _t190 + 1
+q = _t190[_t191]
+_t191 = _t191 + 1
 do
 local c
 c = _M.E.gearOf(_M.P, q.slot)
@@ -2768,11 +2788,11 @@ if T(cur) then
 Y = _M.gcard(cur, X, Y, bw, 1)
 end
 do
-local _t191, _t192 = ITER(rest), 0
-while _t192 < _t191.n do
+local _t192, _t193 = ITER(rest), 0
+while _t193 < _t192.n do
 local g
-g = _t191[_t192]
-_t192 = _t192 + 1
+g = _t192[_t193]
+_t193 = _t193 + 1
 do
 Y = _M.gcard(g, X, Y, bw, 0)
 end
@@ -2795,10 +2815,10 @@ do
 return Mmax(Y, (y + 340))
 end
 end, tree = function(x, y, w_)
-forEach(ARR({[0] = ARR({[0] = "grow", ("스킬과 분야")}, 2), ARR({[0] = "tech", ("기술")}, 2), ARR({[0] = "dex", ("도감")}, 2), (ARR({[0] = "me", ("나와 설정")}, 2))}, 4), function(_t193, i)
+forEach(ARR({[0] = ARR({[0] = "grow", ("스킬과 분야")}, 2), ARR({[0] = "tech", ("기술")}, 2), ARR({[0] = "dex", ("도감")}, 2), (ARR({[0] = "me", ("나와 설정")}, 2))}, 4), function(_t194, i)
 local k, n
-k = _t193[0]
-n = _t193[1]
+k = _t194[0]
+n = _t194[1]
 return _M.btn(n, (x + ((i * w_) / 4)), y, ((w_ / 4) - 4), 26, function()
 _M.gview = k
 _M.A.play("ui")
@@ -2806,25 +2826,25 @@ end, OBJ({c = ((_M.gview == k) and _M.GOLD or nil), dot = _M.dots[k]}, _K[4]))
 end)
 y = (y + 33)
 do
-local _t196
+local _t197
 if (_M.gview == "tech") then
-_t196 = _M.techP(x, y, w_)
+_t197 = _M.techP(x, y, w_)
+else
+local _t196
+if (_M.gview == "dex") then
+_t196 = _M.dexP(x, y, w_)
 else
 local _t195
-if (_M.gview == "dex") then
-_t195 = _M.dexP(x, y, w_)
-else
-local _t194
 if (_M.gview == "me") then
-_t194 = _M.PANE.me(x, y, w_)
+_t195 = _M.PANE.me(x, y, w_)
 else
-_t194 = _M.grow(x, y, w_, true)
-end
-_t195 = _t194
+_t195 = _M.grow(x, y, w_, true)
 end
 _t196 = _t195
 end
-return _t196
+_t197 = _t196
+end
+return _t197
 end
 end, dex = function(x, y, w_)
 return _M.dexP(x, y, w_)
@@ -2872,11 +2892,11 @@ local X
 _M.tx(("일 맡기기: " .. S(_M.D.WORK[k])), (x + 2), (y + 6), 10, _M.DIM)
 X = (x + w_)
 do
-local _t197, _t198 = ITER(reverse(slice(_M.P.folk))), 0
-while _t198 < _t197.n do
+local _t198, _t199 = ITER(reverse(slice(_M.P.folk))), 0
+while _t199 < _t198.n do
 local g
-g = _t197[_t198]
-_t198 = _t198 + 1
+g = _t198[_t199]
+_t199 = _t199 + 1
 do
 local F, on, n
 F = _M.D.FOLK[g.k]
@@ -2894,19 +2914,19 @@ end
 y = (y + 28)
 end
 do
-local _t199
+local _t200
 if (_M.view == "cook") then
-_t199 = _M.cookP(x, y, w_)
+_t200 = _M.cookP(x, y, w_)
 else
-_t199 = _M.PANE.craft(x, y, w_)
+_t200 = _M.PANE.craft(x, y, w_)
 end
-return _t199
+return _t200
 end
 end, craft = function(x, y, w_)
-forEach(ARR({[0] = ARR({[0] = "wep", ("무기 손보기")}, 2), ARR({[0] = "new", ("무기 만들기")}, 2), (ARR({[0] = "item", ("물건 만들기")}, 2))}, 3), function(_t200, i)
+forEach(ARR({[0] = ARR({[0] = "wep", ("무기 손보기")}, 2), ARR({[0] = "new", ("무기 만들기")}, 2), (ARR({[0] = "item", ("물건 만들기")}, 2))}, 3), function(_t201, i)
 local k, n
-k = _t200[0]
-n = _t200[1]
+k = _t201[0]
+n = _t201[1]
 return _M.btn(n, (x + ((i * w_) / 3)), y, ((w_ / 3) - 4), 26, function()
 _M.bench = k
 _M.fsel = (-1)
@@ -2915,50 +2935,50 @@ end, OBJ({c = ((_M.bench == k) and _M.GOLD or nil)}, _K[8]))
 end)
 y = (y + 32)
 do
-local _t202
+local _t203
 if (_M.bench == "wep") then
-_t202 = _M.wepP(x, y, w_)
+_t203 = _M.wepP(x, y, w_)
 else
-local _t201
+local _t202
 if (_M.bench == "new") then
-_t201 = _M.newP(x, y, w_)
+_t202 = _M.newP(x, y, w_)
 else
-_t201 = _M.itemP(x, y, w_)
+_t202 = _M.itemP(x, y, w_)
 end
-_t202 = _t201
+_t203 = _t202
 end
-return _t202
+return _t203
 end
 end, itemz = function(x, y, w_)
 local cw, Y
 cw = ((w_ - 6) / 2)
-forEach(Object_entries(_M.D.CRAFTS), function(_t203, i)
+forEach(Object_entries(_M.D.CRAFTS), function(_t204, i)
 local k, c
-k = _t203[0]
-c = _t203[1]
+k = _t204[0]
+c = _t204[1]
 local m, have, full, X, Y
 do
-local _t204
+local _t205
 if T(c.max) then
-_t204 = _M.E.itemMax(_M.P, k)
+_t205 = _M.E.itemMax(_M.P, k)
 else
-_t204 = 0
+_t205 = 0
 end
-m = _t204
+m = _t205
 end
 do
-local _t207
+local _t208
 if (k == "mind") then
-_t207 = _M.P.rerolls
+_t208 = _M.P.rerolls
 else
-local _t206 = _M.P.items
-local _t205 = c.as
-if not T(_t205) then
-_t205 = k
+local _t207 = _M.P.items
+local _t206 = c.as
+if not T(_t206) then
+_t206 = k
 end
-_t207 = _t206[_t205]
+_t208 = _t207[_t206]
 end
-have = _t207
+have = _t208
 end
 full = ((not (not T(m))) and LE(m, have))
 X = (x + (MOD(i, 2) * (cw + 6)))
@@ -2966,12 +2986,12 @@ Y = (y + (Mfloor((i / 2)) * 82))
 _M.box(X, Y, cw, 77, _M.PAN, "#3a3248")
 _M.tx((S(c.name) .. (T(m) and (" " .. S(have) .. "/" .. S(m)) or ((k == "crate") and (" 보장까지 " .. S((7 - _M.P.pity))) or ""))), (X + 10), (Y + 7), 15, _M.FG)
 do
-local _t209 = ((k == "crate") and "무작위 장비 1개. 7번 안에 걸작 이상이 나온다" or c.desc)
-local _t208 = c.as
-if not T(_t208) then
-_t208 = k
+local _t210 = ((k == "crate") and "무작위 장비 1개. 7번 안에 걸작 이상이 나온다" or c.desc)
+local _t209 = c.as
+if not T(_t209) then
+_t209 = k
 end
-_M.pa(((S(_t209) .. ((_t208 == "bandage") and (" (" .. S(_M.E.healAmt(_M.P)) .. ")") or "")) .. ""), (X + 10), (Y + 25), (cw - 20), 10, _M.DIM)
+_M.pa(((S(_t210) .. ((_t209 == "bandage") and (" (" .. S(_M.E.healAmt(_M.P)) .. ")") or "")) .. ""), (X + 10), (Y + 25), (cw - 20), 10, _M.DIM)
 end
 if T(full) then
 _M.btn("가득 참", (X + 8), (Y + 50), (cw - 16), 22, nil, OBJ({off = 1}, _K[9]))
@@ -3014,21 +3034,21 @@ _M.box(x, Y, cw, (28 + (Mmax(1, (LEN(cs) + LEN(_M.P.evos))) * 14)), _M.PAN, "#3a
 _M.tx("능력 카드", (x + 10), (Y + 7), 15, _M.FG)
 q = (Y + 26)
 do
-local _t210, _t211 = ITER(cs), 0
-while _t211 < _t210.n do
+local _t211, _t212 = ITER(cs), 0
+while _t212 < _t211.n do
 local k, n
-local _t212 = _t210[_t211]
-k = _t212[0]
-n = _t212[1]
-_t211 = _t211 + 1
+local _t213 = _t211[_t212]
+k = _t213[0]
+n = _t213[1]
+_t212 = _t212 + 1
 do
 local bn, gc
 do
-local _t213 = _M.P.cg
-if T(_t213) then
-_t213 = _M.P.cg[k]
+local _t214 = _M.P.cg
+if T(_t214) then
+_t214 = _M.P.cg[k]
 end
-bn = OR(_t213, 0)
+bn = OR(_t214, 0)
 end
 gc = _M.D.GRADE[(((bn / n) >= 1.4) and 3 or (((bn / n) >= 0.8) and 2 or (LT(0, bn) and 1 or 0)))].color
 _M.tx(_M.D.CARDS[k].name, (x + 10), q, 10, gc)
@@ -3041,11 +3061,11 @@ end
 end
 end
 do
-local _t214, _t215 = ITER(_M.P.evos), 0
-while _t215 < _t214.n do
+local _t215, _t216 = ITER(_M.P.evos), 0
+while _t216 < _t215.n do
 local k
-k = _t214[_t215]
-_t215 = _t215 + 1
+k = _t215[_t216]
+_t216 = _t216 + 1
 do
 _M.tx(_M.D.EVOS[k].name, (x + 10), q, 10, _M.GOLD)
 _M.tx("진화", ((x + cw) - 10), q, 10, _M.GOLD, "right")
@@ -3060,13 +3080,13 @@ end
 Y = (q + 8)
 Z = y
 do
-local _t216
+local _t217
 if T(_M.P.jobs[0]) then
-_t216 = _M.D.MOVES[_M.D.JOBS[_M.P.jobs[0]].move]
+_t217 = _M.D.MOVES[_M.D.JOBS[_M.P.jobs[0]].move]
 else
-_t216 = _M.D.MOVES.base
+_t217 = _M.D.MOVES.base
 end
-M = _t216
+M = _t217
 end
 job = OR(join(map(_M.P.jobs, function(j)
 return _M.D.JOBS[j].name
@@ -3080,10 +3100,10 @@ _M.pa(ds, (X + 10), (Z + 41), (cw - 20), 10, _M.DIM)
 Z = (Z + (52 + dh))
 _M.box(X, Z, cw, (24 + (LEN(Object_keys(_M.D.EVOS)) * 14)), _M.PAN, "#3a3248")
 _M.tx("진화 조합", (X + 10), (Z + 6), 12, _M.FG)
-forEach(Object_entries(_M.D.EVOS), function(_t217, i)
+forEach(Object_entries(_M.D.EVOS), function(_t218, i)
 local k, v
-k = _t217[0]
-v = _t217[1]
+k = _t218[0]
+v = _t218[1]
 _M.tx(v.name, (X + 10), ((Z + 23) + (i * 14)), 10, (includes(_M.P.evos, k) and _M.GOLD or _M.FG))
 _M.tx(join(map(v.from, function(f)
 return (S(_M.D.CARDS[f].name) .. " " .. S(OR(_M.P.cards[f], 0)) .. "/" .. S(v.need))
@@ -3134,11 +3154,11 @@ lg = filter(_M.D.ZONES, function(z)
 return _M.P.heard[z.id]
 end)
 do
-local _t218, _t219 = ITER(lg), 0
-while _t219 < _t218.n do
+local _t219, _t220 = ITER(lg), 0
+while _t220 < _t219.n do
 local z
-z = _t218[_t219]
-_t219 = _t219 + 1
+z = _t219[_t220]
+_t220 = _t220 + 1
 do
 local t, h, T_
 t = _M.storyT(z.id)
@@ -3149,8 +3169,8 @@ _M.tx(("무전 기록 · " .. S(z.name)), (x + 10), (T_ + 5), 10, _M.MINT)
 _M.pa(t, (x + 10), (T_ + 19), (w_ - 20), 10, _M.DIM)
 do
 Z = ((T_ + h) + 29)
-local _t220 = Z
-Y = _t220
+local _t221 = Z
+Y = _t221
 end
 end
 end
@@ -3175,20 +3195,20 @@ b = find(q, function(r)
 return (r.id == ((g.slot == "gun") and "gspd" or "spd1"))
 end)
 do
-local _t221
-if T(a) then
-_t221 = a.v
-else
-_t221 = 0
-end
-local _t223 = _t221
 local _t222
-if T(b) then
-_t222 = b.v
+if T(a) then
+_t222 = a.v
 else
-_t222 = 1
+_t222 = 0
 end
-return Mround((_t223 * _t222))
+local _t224 = _t222
+local _t223
+if T(b) then
+_t223 = b.v
+else
+_t223 = 1
+end
+return Mround((_t224 * _t223))
 end
 end
 _M.wepP = function(x, y, w_)
@@ -3239,13 +3259,13 @@ end)
 end)
 r = _M.D.RARITY[g.rar]
 do
-local _t224
+local _t225
 if (g.slot == "gun") then
-_t224 = _M.D.GUN[g.base]
+_t225 = _M.D.GUN[g.base]
 else
-_t224 = nil
+_t225 = nil
 end
-gd = _t224
+gd = _t225
 end
 on = (_M.P.eq[g.slot] == g.id)
 _M.box(X, y, rw, 66, _M.PAN, r.color)
@@ -3334,33 +3354,33 @@ do
 local a, k, P1, ok
 a = (X + (i * (hw + 6)))
 do
-local _t225 = g.fit
-if T(_t225) then
-_t225 = g.fit[i]
+local _t226 = g.fit
+if T(_t226) then
+_t226 = g.fit[i]
 end
-k = _t225
+k = _t226
 end
 do
-local _t226
+local _t227
 if T(k) then
-_t226 = _M.D.PART[k]
+_t227 = _M.D.PART[k]
 else
-_t226 = nil
+_t227 = nil
 end
-P1 = _t226
+P1 = _t227
 end
 ok = LT(i, n)
 do
-local _t228 = a
-local _t229 = Y
-local _t230 = hw
-local _t227
+local _t229 = a
+local _t230 = Y
+local _t231 = hw
+local _t228
 if (_M.fsel == i) then
-_t227 = _M.PAN2
+_t228 = _M.PAN2
 else
-_t227 = "#0d0a14"
+_t228 = "#0d0a14"
 end
-_M.box(_t228, _t229, _t230, 47, _t227, ((_M.fsel == i) and "#fff" or (ok and "#4a4058" or "#2a2433")))
+_M.box(_t229, _t230, _t231, 47, _t228, ((_M.fsel == i) and "#fff" or (ok and "#4a4058" or "#2a2433")))
 end
 if T(P1) then
 _M.R((a + 8), (Y + 8), 6, 20, P1.c)
@@ -3390,11 +3410,11 @@ q = _M.D.PART[k]
 a = (X + (MOD(i, 2) * (hw + 6)))
 b = (Y + (Mfloor((i / 2)) * 65))
 do
-local _t231 = g.fit
-if T(_t231) then
-_t231 = includes(g.fit, k)
+local _t232 = g.fit
+if T(_t232) then
+_t232 = includes(g.fit, k)
 end
-has_ = _t231
+has_ = _t232
 end
 _M.box(a, b, hw, 61, _M.PAN, "#3a3248")
 _M.R((a + 7), (b + 8), 5, 11, q.c)
@@ -3425,11 +3445,11 @@ return _M.modify(g)
 end, OBJ({off = ((not T(_M.P.fac.bench)) or (not TN(LEN(g.aff))))}, _K[9]))
 q = (Y + 24)
 do
-local _t232, _t233 = ITER(g.aff), 0
-while _t233 < _t232.n do
+local _t233, _t234 = ITER(g.aff), 0
+while _t234 < _t233.n do
 local a
-a = _t232[_t233]
-_t233 = _t233 + 1
+a = _t233[_t234]
+_t234 = _t234 + 1
 do
 _M.tx(_M.affT(a), (X + 9), q, 10, "#cfc4d8")
 q = (q + 14)
@@ -3452,13 +3472,13 @@ _M.tx(("지금 작업대에서는 " .. S(rr0.name) .. " 등급, Lv " .. S((_M.E.
 y = (y + 17)
 cw = ((w_ - 6) / 2)
 do
-local _t234, _t235 = ITER(ARR({[0] = ARR({[0] = "melee", ("근접")}, 2), (ARR({[0] = "gun", ("총")}, 2))}, 2)), 0
-while _t235 < _t234.n do
+local _t235, _t236 = ITER(ARR({[0] = ARR({[0] = "melee", ("근접")}, 2), (ARR({[0] = "gun", ("총")}, 2))}, 2)), 0
+while _t236 < _t235.n do
 local s, n
-local _t236 = _t234[_t235]
-s = _t236[0]
-n = _t236[1]
-_t235 = _t235 + 1
+local _t237 = _t235[_t236]
+s = _t237[0]
+n = _t237[1]
+_t236 = _t236 + 1
 do
 local ks
 _M.tx(n, (x + 2), y, 15, _M.FG)
@@ -3471,13 +3491,13 @@ local X, Y, q, lk, mine
 X = (x + (MOD(i, 2) * (cw + 6)))
 Y = (y + (Mfloor((i / 2)) * 58))
 do
-local _t237
+local _t238
 if (s == "gun") then
-_t237 = _M.D.GUN[b]
+_t238 = _M.D.GUN[b]
 else
-_t237 = _M.D.MELEE[b]
+_t238 = _M.D.MELEE[b]
 end
-q = _t237
+q = _t238
 end
 lk = _M.E.forgeLock(_M.P, b)
 mine = (_M.D.CLS[b] == _M.D.CHARS[_M.P.char].spec)
@@ -3546,17 +3566,17 @@ m = some(L, function(o)
 return ((o.a == i) or (o.b == i))
 end)
 do
-local _t239 = X
-local _t240 = Y
-local _t241 = s
+local _t240 = X
+local _t241 = Y
 local _t242 = s
-local _t238
+local _t243 = s
+local _t239
 if on then
-_t238 = _M.PAN2
+_t239 = _M.PAN2
 else
-_t238 = "#0d0a14"
+_t239 = "#0d0a14"
 end
-_M.box(_t239, _t240, _t241, _t242, _t238, (on and "#fff" or (T(m) and _M.GOLD or "#4a4058")))
+_M.box(_t240, _t241, _t242, _t243, _t239, (on and "#fff" or (T(m) and _M.GOLD or "#4a4058")))
 end
 if T(g) then
 local d
@@ -3577,11 +3597,11 @@ i = i + 1
 end
 end
 do
-local _t243, _t244 = ITER(L), 0
-while _t244 < _t243.n do
+local _t244, _t245 = ITER(L), 0
+while _t245 < _t244.n do
 local o
-o = _t243[_t244]
-_t244 = _t244 + 1
+o = _t244[_t245]
+_t245 = _t245 + 1
 do
 local c, a, b, mx, my
 c = function(i)
@@ -3668,11 +3688,11 @@ if (not TN(LEN(L))) then
 Y = _M.pa("어울리는 음식이 맞닿으면 지니는 동안 힘이 된다. 탐사 중에 가방을 열어 꺼내 먹을 수 있다.", (x + 2), Y, (lw - 4), 10, _M.DIM)
 end
 do
-local _t245, _t246 = ITER(L), 0
-while _t246 < _t245.n do
+local _t246, _t247 = ITER(L), 0
+while _t247 < _t246.n do
 local o
-o = _t245[_t246]
-_t246 = _t246 + 1
+o = _t246[_t247]
+_t247 = _t247 + 1
 do
 _M.tx(o.q[2], (x + 2), Y, 12, _M.GOLD)
 _M.tx(o.q[4], ((x + lw) - 2), (Y + 1), 10, _M.FG, "right")
@@ -3704,15 +3724,15 @@ end), function(g)
 return OR(_M.left(g), 99)
 end)))
 do
-local _t248 = a
-local _t249 = b
-local _t247
+local _t249 = a
+local _t250 = b
+local _t248
 if on then
-_t247 = _M.PAN2
+_t248 = _M.PAN2
 else
-_t247 = "#0d0a14"
+_t248 = "#0d0a14"
 end
-_M.box(_t248, _t249, 37, 37, _t247, (on and "#fff" or "#3a3248"))
+_M.box(_t249, _t250, 37, 37, _t248, (on and "#fff" or "#3a3248"))
 end
 _M.food(k, (a + 2), (b + 2), 32)
 _M.tx(S(_M.E.grubN(_M.P, k)), (a + 34), (b + 24), 12, "#fff", "right", _M.INK)
@@ -3721,13 +3741,13 @@ _M.tx((S(d) .. "일"), (a + 3), (b + 2), 10, ((d <= 1) and "#ff8f7a" or "#ffe9d2
 end
 _M.hit(a, b, 38, 38, function()
 do
-local _t250
+local _t251
 if on then
-_t250 = nil
+_t251 = nil
 else
-_t250 = k
+_t251 = k
 end
-_M.gk = _t250
+_M.gk = _t251
 end
 _M.pk0 = (-1)
 _M.A.play("ui")
@@ -3743,14 +3763,14 @@ g = _M.D.GRUB[_M.gk]
 pr = join(map(filter(_M.D.PAIRS, function(q)
 return ((q[0] == _M.gk) or (q[1] == _M.gk))
 end), function(q)
-local _t252 = _M.D.GRUB
-local _t251
+local _t253 = _M.D.GRUB
+local _t252
 if (q[0] == _M.gk) then
-_t251 = q[1]
+_t252 = q[1]
 else
-_t251 = q[0]
+_t252 = q[0]
 end
-return (S(_t252[_t251].name) .. "(" .. S(q[4]) .. ")")
+return (S(_t253[_t252].name) .. "(" .. S(q[4]) .. ")")
 end), ", ")
 _M.box(X, Z, rw, 48, _M.PAN, "#4a4058")
 _M.tx(g.name, (X + 8), (Z + 6), 12, _M.GOLD)
@@ -3802,9 +3822,9 @@ end
 _M.pa((S(c.desc) .. (T(c.share) and " · 함께" or "")), (a + 8), (b + 22), (cw - 14), 10, _M.DIM)
 q = (a + 7)
 do
-local _t253 = Object_keys(c.need)
-for _t254 = 0, _t253.n - 1 do
-local n = _t253[_t254]
+local _t254 = Object_keys(c.need)
+for _t255 = 0, _t254.n - 1 do
+local n = _t254[_t255]
 do
 _M.food(n, q, (b + 49), 18)
 _M.tx((S(_M.E.grubN(_M.P, n)) .. "/" .. S(c.need[n])), (q + 19), (b + 54), 10, (LE(c.need[n], _M.E.grubN(_M.P, n)) and _M.FG or "#ff8f7a"))
@@ -3813,9 +3833,9 @@ end
 end
 end
 do
-local _t255 = Object_keys(c.mats)
-for _t256 = 0, _t255.n - 1 do
-local n = _t255[_t256]
+local _t256 = Object_keys(c.mats)
+for _t257 = 0, _t256.n - 1 do
+local n = _t256[_t257]
 do
 _M.ic(_M.D.MICON[n], (q + 1), (b + 51), 13, _M.D.MATS[n].color)
 _M.tx(S(c.mats[n]), (q + 16), (b + 54), 10, (LE(c.mats[n], OR(_M.P.mats[n], 0)) and _M.FG or "#ff8f7a"))
@@ -3864,19 +3884,19 @@ X = ((x + 2) + (MOD(i, 3) * (cw + 2)))
 Y = ((y + 2) + (Mfloor((i / 3)) * (rh + 2)))
 l = ((k == "home") and 1 or _M.P.fac[k])
 do
-local _t257
+local _t258
 if (k == "home") then
-_t257 = slice(concat(ARR({[0] = "*"}, 1), map(filter(_M.P.folk, function(f)
+_t258 = slice(concat(ARR({[0] = "*"}, 1), map(filter(_M.P.folk, function(f)
 return ((not T(f.w)) and (not LT(0, f.hurt)))
 end), function(f)
 return f.k
 end)), 0, 4)
 else
-_t257 = map(_M.E.folkAt(_M.P, k), function(f)
+_t258 = map(_M.E.folkAt(_M.P, k), function(f)
 return f.k
 end)
 end
-ks = _t257
+ks = _t258
 end
 _M.pic(((("rm" .. S(k)) .. S(cw)) .. S(_M.P.char)), X, Y, cw, rh, function(c)
 return _M.V.den(c, k, l, ks, _M.clock, _M.P)
@@ -3932,17 +3952,17 @@ t = _M.E.threat(_M.P)
 kn = _M.E.raidKnown(_M.P)
 live = (LE(1, _M.E.cleared(_M.P)) and LE(2, _M.P.stats.runs))
 do
-local _t259 = x
-local _t260 = y
-local _t261 = w_
-local _t262 = _M.PAN
-local _t258
+local _t260 = x
+local _t261 = y
+local _t262 = w_
+local _t263 = _M.PAN
+local _t259
 if (T(live) and LE(_M.P.raid.d, 1)) then
-_t258 = _M.CORAL
+_t259 = _M.CORAL
 else
-_t258 = "#3a3248"
+_t259 = "#3a3248"
 end
-_M.box(_t259, _t260, _t261, 30, _t262, _t258)
+_M.box(_t260, _t261, _t262, 30, _t263, _t259)
 end
 _M.tx((T(live) and (T(kn) and (LE(_M.P.raid.d, 1) and "오늘 밤 습격이 온다" or (S(_M.P.raid.d) .. "일 뒤 습격 예상")) or "습격 날짜를 모른다(감청기 필요)") or "아직 이곳을 아는 놈들은 없다"), (x + 10), (y + 9), 12, ((T(live) and LE(_M.P.raid.d, 1)) and "#ff8f7a" or _M.FG))
 if T(live) then
@@ -3985,11 +4005,11 @@ if (not TN(LEN(_M.P.folk))) then
 y = (_M.pa("아직 혼자다. 방송으로 “우리 여기 있어요”라고 말하면 누군가 찾아온다.", (x + 2), y, w_, 12, _M.DIM) + 6)
 end
 do
-local _t263, _t264 = ITER(_M.P.folk), 0
-while _t264 < _t263.n do
+local _t264, _t265 = ITER(_M.P.folk), 0
+while _t265 < _t264.n do
 local f
-f = _t263[_t264]
-_t264 = _t264 + 1
+f = _t264[_t265]
+_t265 = _t265 + 1
 do
 local F
 F = _M.D.FOLK[f.k]
@@ -4056,11 +4076,11 @@ if (not TN(LEN(_M.P.folk))) then
 _M.pa("함께 사는 이웃이 없다. 거실에서 방송을 해 보자.", (X + 10), q, (hw - 20), 10, _M.DIM)
 end
 do
-local _t265, _t266 = ITER(_M.P.folk), 0
-while _t266 < _t265.n do
+local _t266, _t267 = ITER(_M.P.folk), 0
+while _t267 < _t266.n do
 local g
-g = _t265[_t266]
-_t266 = _t266 + 1
+g = _t266[_t267]
+_t267 = _t267 + 1
 do
 local F, on
 F = _M.D.FOLK[g.k]
@@ -4081,11 +4101,11 @@ end
 _M.morning = function(next)
 local L
 do
-local _t267 = _M.P.report
-if not T(_t267) then
-_t267 = ARR({}, 0)
+local _t268 = _M.P.report
+if not T(_t268) then
+_t268 = ARR({}, 0)
 end
-L = _t267
+L = _t268
 end
 _M.P.report = 0
 if ((not TN(LEN(L))) or LT(_M.P.stats.runs, 1)) then
@@ -4102,11 +4122,11 @@ _M.box(x, 26, w_, 268, _M.PAPER, "#a8979f")
 _M.tx((S((_M.P.day + 40)) .. "일째 아침"), (_M.W / 2), 36, 24, "#2a1d2c", "center")
 y = 72
 do
-local _t268, _t269 = ITER(L), 0
-while _t269 < _t268.n do
+local _t269, _t270 = ITER(L), 0
+while _t270 < _t269.n do
 local q
-q = _t268[_t269]
-_t269 = _t269 + 1
+q = _t269[_t270]
+_t270 = _t270 + 1
 do
 _M.R((x + 16), (y + 4), 6, 6, (ARR({[0] = "#8a7a88", "#1b7a5a", ("#c5301f")}, 3))[q.c])
 y = (_M.pa(q.t, (x + 30), y, (w_ - 46), 12, ((q.c == 2) and "#a5281a" or "#2a1d2c")) + 5)
@@ -4220,6 +4240,88 @@ i = i + 1
 end
 end
 end
+_M.againM = function()
+local pk
+pk = ARR({}, 0)
+_M.A.play("radio")
+_M.open(function()
+local y0, n, cw, x0, Y
+_M.R(0, 0, _M.W, _M.H, "#0b0712")
+y0 = _M.head("다시, 41일째", "세 가지를 골라 가져간다. 도감, 무기 숙련, 되찾은 기억은 그냥 남는다", 10)
+n = _M.D.CYCLE.keep
+cw = Mmin(300, ((_M.W - 30) / 2))
+x0 = (((_M.W / 2) - cw) - 4)
+forEach(_M.D.LEGACY, function(q, i)
+local on, no, g, X, Y
+on = includes(pk, q.id)
+no = (includes(ARR({[0] = "melee", "gun", ("armor")}, 3), q.id) and (not T(_M.E.gearOf(_M.P, q.id))))
+do
+local _t272
+if T(no) then
+_t272 = nil
+else
+local _t271
+if includes(ARR({[0] = "melee", "gun", ("armor")}, 3), q.id) then
+_t271 = _M.E.gearOf(_M.P, q.id)
+else
+_t271 = nil
+end
+_t272 = _t271
+end
+g = _t272
+end
+X = (x0 + (MOD(i, 2) * (cw + 8)))
+Y = ((y0 + 6) + (Mfloor((i / 2)) * 62))
+_M.box(X, Y, cw, 56, (T(on) and "#3a2a18" or _M.PAN), (T(on) and _M.GOLD or "#4a4058"))
+_M.tx((S(q.name) .. (T(g) and (" · " .. S(_M.gname(g))) or "")), (X + 10), (Y + 8), 15, (T(no) and _M.DIM or (T(on) and _M.GOLD or "#fff")))
+_M.pa((T(no) and "지금 가진 것이 없다" or q.desc), (X + 10), (Y + 30), (cw - 20), 12, _M.DIM)
+if T(on) then
+_M.chk(((X + cw) - 18), (Y + 8))
+end
+_M.hit(X, Y, cw, 56, function()
+local k
+if T(no) then
+do return end
+end
+k = indexOf(pk, q.id)
+if LE(0, k) then
+splice(pk, k, 1)
+else
+if LT(LEN(pk), n) then
+push(pk, q.id)
+end
+end
+_M.A.play("ui")
+end)
+end)
+Y = (y0 + 198)
+_M.pa((S((_M.P.cyc + 2)) .. "회차에서는 적이 더 세고, 강 건너 감염자가 남쪽에도 나온다. 구역마다 이변이 하나씩 있고, 우두머리는 서로의 기술을 섞어 쓴다. 우두머리를 이기면 그 사람의 기억을 되찾는다."), ((_M.W / 2) - cw), Y, (cw * 2), 12, "#ffe9d2", "center")
+_M.btn("아직 남는다", ((_M.W / 2) - 184), (_M.H - 46), 180, 36, _M.guard(_M.closeM))
+_M.btn((LT(LEN(pk), n) and (S((n - LEN(pk))) .. "가지 더 고른다") or "돌아간다"), ((_M.W / 2) + 4), (_M.H - 46), 180, 36, function()
+if LT(LEN(pk), n) then
+do return end
+end
+_M.ask("41일째로 돌아갈까?", ("고른 셋과 도감, 숙련, 기억만 남는다. 지금 " .. S(_M.D.CHARS[_M.P.char].name) .. "의 레벨, 장비, 은신처, 동료는 사라지고 되돌릴 수 없다."), "돌아간다", function()
+local q
+q = _M.E.nextLife(_M.P, pk)
+_M.S_.slots[_M.P.char] = q
+_M.P = q
+_M.side = 0
+_M.wayN = nil
+_M.nodeN = "tunnel"
+_M.save()
+_M.closeM()
+_M.home()
+_M.tab = "go"
+_M.A.play("level")
+_M.tell((S((q.cyc + 1)) .. "회차 · 다시 41일째"), "눈을 뜨자 무전기가 지직거렸다. 처음 듣는 신호가 아니다. 이번에는 저쪽에서 먼저 내 이름을 불렀다.", function()
+_M.closeM()
+_M.after()
+end, "일어난다")
+end)
+end, OBJ({c = _M.CORAL, off = LT(LEN(pk), n), sz = 15}, _K[50]))
+end, OBJ({solid = 1}, _K[29]))
+end
 _M.reP = function(x, y, w_)
 local d, z, md, n, cw
 if (not T(_M.P.done2)) then
@@ -4227,6 +4329,12 @@ do
 return y
 end
 end
+_M.box(x, y, w_, 56, "#2a1420", _M.CORAL)
+_M.tx("새로 시작", (x + 10), (y + 7), 15, "#ffb8a6")
+_M.tx((S((_M.P.cyc + 2)) .. "회차 · 되찾은 기억 " .. S(_M.E.memN(_M.P)) .. "/11"), (x + 88), (y + 10), 12, _M.FG)
+_M.tx("셋을 가지고 41일째로. 적 배치와 우두머리 기술이 달라진다", (x + 10), (y + 31), 12, "#ffe9d2")
+_M.btn("돌아간다", ((x + w_) - 104), (y + 12), 96, 32, _M.againM, OBJ({c = _M.CORAL, sz = 15}, _K[2]))
+y = (y + 61)
 d = _M.E.daily(_M.P)
 z = _M.D.ZONES[d.i]
 md = join(map(d.mods, function(k)
@@ -4238,18 +4346,18 @@ _M.tx((S(_M.D.BOSSES[z.boss].name) .. " · " .. S(z.name)), (x + 104), (y + 10),
 _M.tx((S(md) .. ". 이기면 다시 뽑기 3, 성장 점수 1, 전설 확률 40%"), (x + 10), (y + 30), 10, "#ffe9d2")
 _M.tx((T(d.done) and "내일 다시 온다" or ("Lv " .. S(_M.E.reZone(_M.P, d.i).lv))), (x + 10), (y + 45), 10, _M.DIM)
 do
-local _t271 = (T(d.done) and "끝냈다" or "받는다")
-local _t272 = ((x + w_) - 104)
-local _t273 = (y + 16)
-local _t270
+local _t274 = (T(d.done) and "끝냈다" or "받는다")
+local _t275 = ((x + w_) - 104)
+local _t276 = (y + 16)
+local _t273
 if T(d.done) then
-_t270 = nil
+_t273 = nil
 else
-_t270 = _M.CORAL
+_t273 = _M.CORAL
 end
-_M.btn(_t271, _t272, _t273, 96, 32, function()
-return _M.go_(d.i, OBJ({re = 1, daily = 1, mods = d.mods}, _K[50]))
-end, OBJ({c = _t270, off = d.done, sz = 15}, _K[51]))
+_M.btn(_t274, _t275, _t276, 96, 32, function()
+return _M.go_(d.i, OBJ({re = 1, daily = 1, mods = d.mods}, _K[51]))
+end, OBJ({c = _t273, off = d.done, sz = 15}, _K[50]))
 end
 y = (y + 67)
 _M.tx("우두머리 재대결", (x + 2), (y + 3), 15, _M.GOLD)
@@ -4343,11 +4451,11 @@ local a, b, on
 a = N[ks[(i - 1)]]
 b = N[ks[i]]
 do
-local _t274 = ((not T(a.lock)) and _M.P.zones[ks[(i - 1)]].boss)
-if T(_t274) then
-_t274 = (not T(b.lock))
+local _t277 = ((not T(a.lock)) and _M.P.zones[ks[(i - 1)]].boss)
+if T(_t277) then
+_t277 = (not T(b.lock))
 end
-on = _t274
+on = _t277
 end
 do
 local k
@@ -4367,9 +4475,9 @@ i = i + 1
 end
 end
 do
-local _t275 = Object_keys(_M.D.NSPOT)
-for _t276 = 0, _t275.n - 1 do
-local id = _t275[_t276]
+local _t278 = Object_keys(_M.D.NSPOT)
+for _t279 = 0, _t278.n - 1 do
+local id = _t278[_t279]
 do
 local n, l
 n = _M.D.NSPOT[id]
@@ -4401,11 +4509,11 @@ end
 end
 end
 do
-local _t277, _t278 = ITER(ks), 0
-while _t278 < _t277.n do
+local _t280, _t281 = ITER(ks), 0
+while _t281 < _t280.n do
 local id
-id = _t277[_t278]
-_t278 = _t278 + 1
+id = _t280[_t281]
+_t281 = _t281 + 1
 do
 local n, cx, cy, i, z, ok, g, on, k
 n = N[id]
@@ -4413,21 +4521,21 @@ cx = X(n)
 cy = Y(n)
 i = zi(id)
 do
-local _t279
+local _t282
 if LE(0, i) then
-_t279 = _M.D.ZONES[i]
+_t282 = _M.D.ZONES[i]
 else
-_t279 = nil
+_t282 = nil
 end
-z = _t279
+z = _t282
 end
 ok = ((not (not T(z))) and _M.E.zoneOpen(_M.P, i))
 do
-local _t280 = ok
-if T(_t280) then
-_t280 = _M.P.zones[id].boss
+local _t283 = ok
+if T(_t283) then
+_t283 = _M.P.zones[id].boss
 end
-g = _t280
+g = _t283
 end
 on = (_M.nodeN == id)
 k = ((T(ok) and (not T(g))) and (1 + (Msin((_M.clock * 5)) * 0.5)) or 0)
@@ -4447,13 +4555,13 @@ _M.box((cx + 16), (cy - 28), 17, 14, "#d8321f")
 _M.chk((cx + 20), (cy - 25))
 end
 do
-local _t281
+local _t284
 if T(z) then
-_t281 = z.name
+_t284 = z.name
 else
-_t281 = n.name
+_t284 = n.name
 end
-_M.tx(_t281, cx, (cy + 21), 10, "#1d1218", "center", "#efe2c0")
+_M.tx(_t284, cx, (cy + 21), 10, "#1d1218", "center", "#efe2c0")
 end
 _M.hit((cx - 34), (cy - 26), 68, 60, function()
 _M.nodeN = id
@@ -4463,9 +4571,9 @@ end
 end
 end
 do
-local _t282 = Object_keys(_M.D.NSPOT)
-for _t283 = 0, _t282.n - 1 do
-local id = _t282[_t283]
+local _t285 = Object_keys(_M.D.NSPOT)
+for _t286 = 0, _t285.n - 1 do
+local id = _t285[_t286]
 do
 local n, cx, cy, o, g, on, r
 n = _M.D.NSPOT[id]
@@ -4511,24 +4619,24 @@ local q
 q = _M.pa(sp.text, (x + 10), (y + 27), (w_ - 156), 12, _M.DIM)
 _M.tx((T(ps) and "돌파했다. 하나를 고른다" or ("Lv " .. S(_M.D.NSPOT[id].lv) .. " · 길목 대장 " .. S(_M.D.MINI[id].cap))), (x + 10), Mmin(((y + ih) - 17), (q + 2)), 12, "#ffe08a")
 do
-local _t286 = ((not T(o)) and "아직 갈 수 없다" or (T(ps) and "무엇을 할까" or "길목을 돌파한다"))
-local _t287 = bx
-local _t288 = (y + 22)
-local _t285
+local _t289 = ((not T(o)) and "아직 갈 수 없다" or (T(ps) and "무엇을 할까" or "길목을 돌파한다"))
+local _t290 = bx
+local _t291 = (y + 22)
+local _t288
 if T(o) then
-_t285 = _M.CORAL
+_t288 = _M.CORAL
 else
-_t285 = nil
+_t288 = nil
 end
-_M.btn(_t286, _t287, _t288, 130, 40, function()
-local _t284
+_M.btn(_t289, _t290, _t291, 130, 40, function()
+local _t287
 if T(ps) then
-_t284 = _M.spotM(id)
+_t287 = _M.spotM(id)
 else
-_t284 = _M.go_(_M.D.MINI[id].z, OBJ({mini = id}, _K[54]))
+_t287 = _M.go_(_M.D.MINI[id].z, OBJ({mini = id}, _K[54]))
 end
-return _t284
-end, OBJ({c = _t285, off = (not T(o)), sz = 15}, _K[51]))
+return _t287
+end, OBJ({c = _t288, off = (not T(o)), sz = 15}, _K[50]))
 end
 end
 y = (y + (ih + 5))
@@ -4537,13 +4645,13 @@ local n, i, z0, ih, bx
 n = N[_M.nodeN]
 i = zi(_M.nodeN)
 do
-local _t289
+local _t292
 if LE(0, i) then
-_t289 = _M.D.ZONES[i]
+_t292 = _M.D.ZONES[i]
 else
-_t289 = nil
+_t292 = nil
 end
-z0 = _t289
+z0 = _t292
 end
 ih = 82
 bx = ((x + w_) - 138)
@@ -4566,7 +4674,7 @@ if (r > 0) then
 _M.box(X0, (y + 7), ((r > 2) and 58 or 32), 15, _M.CORAL)
 _M.tx(((r > 2) and "매우 위험" or "위험"), (X0 + ((r > 2) and 29 or 16)), (y + 9), 12, _M.INK, "center")
 end
-q = _M.pa(_M.D.WAYTX[z.id], (x + 10), (y + 27), (w_ - 156), 12, _M.DIM)
+q = _M.pa(_M.wtx(z.id), (x + 10), (y + 27), (w_ - 156), 12, _M.DIM)
 if (T(_M.E.isSecond(_M.P, z.id)) and (not T(b))) then
 _M.tx("나중에 와서 더 세졌다", (X0 + ((r > 2) and 64 or ((r > 0) and 38 or 0))), (y + 10), 10, "#ffb8a6")
 end
@@ -4578,18 +4686,18 @@ end), 0, 4), function(m, k)
 return _M.ic(_M.D.MICON[m[0]], ((x + 10) + (k * 18)), ((y + ih) - 17), 14, _M.D.MATS[m[0]].color)
 end)
 do
-local _t291 = (T(ok) and (T(b) and "다시 뒤지러 간다" or ((z.id == "span") and "셋이 함께 간다" or "강을 건넌다")) or ((z.id == "span") and "다리를 다 놓아야 한다" or "아직 갈 수 없다"))
-local _t292 = bx
-local _t293 = (y + 22)
-local _t290
+local _t294 = (T(ok) and (T(b) and "다시 뒤지러 간다" or ((z.id == "span") and "셋이 함께 간다" or "강을 건넌다")) or ((z.id == "span") and "다리를 다 놓아야 한다" or "아직 갈 수 없다"))
+local _t295 = bx
+local _t296 = (y + 22)
+local _t293
 if T(ok) then
-_t290 = _M.CORAL
+_t293 = _M.CORAL
 else
-_t290 = nil
+_t293 = nil
 end
-_M.btn(_t291, _t292, _t293, 130, 40, function()
+_M.btn(_t294, _t295, _t296, 130, 40, function()
 return _M.orders(i)
-end, OBJ({c = _t290, off = (not T(ok)), sz = 15}, _K[51]))
+end, OBJ({c = _t293, off = (not T(ok)), sz = 15}, _K[50]))
 end
 end
 y = (y + (ih + 5))
@@ -4643,6 +4751,17 @@ do
 return _M.shopP(x, _M.reP(x, y, w_), w_)
 end
 end
+_M.wtx = function(id)
+local o
+o = _M.E.omen(_M.P, findIndex(_M.D.ZONES, function(z)
+return (z.id == id)
+end))
+do
+return (TN(LEN(o)) and ("이변 ‘" .. join(map(o, function(k)
+return _M.D.OMEN[k].name
+end), "’, ‘") .. "’. " .. S(((LEN(o) > 1) and "" or _M.D.OMEN[o[0]].desc))) or _M.D.WAYTX[id])
+end
+end
 _M.side = 0
 _M.nodeN = "tunnel"
 _M.wayMap = function(x, y, w_)
@@ -4651,13 +4770,13 @@ do
 local q, nx2, l, i, nm
 q = _M.D.WX[_M.E.wx(_M.P, _M.P.day)]
 do
-local _t294
+local _t297
 if LE(1, _M.P.fac.radio) then
-_t294 = _M.D.WX[_M.E.wx(_M.P, (_M.P.day + 1))]
+_t297 = _M.D.WX[_M.E.wx(_M.P, (_M.P.day + 1))]
 else
-_t294 = nil
+_t297 = nil
 end
-nx2 = _t294
+nx2 = _t297
 end
 l = filter(_M.P.folk, function(f)
 return (not LT(0, f.hurt))
@@ -4666,13 +4785,13 @@ i = findIndex(l, function(f)
 return (f.k == _M.P.pal)
 end)
 do
-local _t295
+local _t298
 if LE(0, i) then
-_t295 = _M.D.FOLK[_M.P.pal].name
+_t298 = _M.D.FOLK[_M.P.pal].name
 else
-_t295 = ""
+_t298 = ""
 end
-nm = _t295
+nm = _t298
 end
 _M.box(x, y, w_, 24, "rgba(18,12,24,.95)", ((q == _M.D.WX.clear) and "#3a3248" or _M.GOLD))
 _M.tx(("오늘 " .. S(q.name)), (x + 8), (y + 6), 12, _M.GOLD)
@@ -4680,13 +4799,13 @@ _M.tx((S(q.desc) .. (T(nx2) and (" · 내일 " .. S(nx2.name)) or "")), ((x + 16
 if TN(LEN(_M.P.folk)) then
 _M.btn((T(nm) and (S(_M.josa(nm, "과", "와")) .. " 함께") or "혼자 간다"), ((x + w_) - 116), (y + 1), 114, 21, function()
 do
-local _t296
+local _t299
 if LT((i + 1), LEN(l)) then
-_t296 = l[(i + 1)].k
+_t299 = l[(i + 1)].k
 else
-_t296 = ""
+_t299 = ""
 end
-_M.P.pal = _t296
+_M.P.pal = _t299
 end
 _M.A.play("ui")
 _M.save()
@@ -4707,57 +4826,57 @@ X = ((x + (hw * 2)) + 14)
 l = _M.E.mateList(_M.P)
 i = indexOf(l, _M.P.mate)
 do
-local _t297
-if T(_M.P.mate) then
-_t297 = _M.E.mateRest(_M.P, _M.P.mate)
-else
-_t297 = 0
-end
-rs = _t297
-end
-do
-local _t298 = _M.P.mate
-if T(_t298) then
-_t298 = _M.S_.slots[_M.P.mate]
-end
-src = _t298
-end
-do
-local _t299 = src
-if T(_t299) then
-_t299 = LE((_M.P.lv - 2), src.lv)
-end
-own = _t299
-end
-do
-local _t303
-if T(_M.P.mate) then
-local _t302 = _M.D.CHARS[_M.P.mate].name
-local _t301
-if T(rs) then
-_t301 = ("쉬는 중 (" .. S(rs) .. "일)")
-else
 local _t300
-if T(own) then
-_t300 = src.lv
+if T(_M.P.mate) then
+_t300 = _M.E.mateRest(_M.P, _M.P.mate)
 else
-_t300 = _M.P.lv
+_t300 = 0
 end
-_t301 = ("Lv " .. S(_t300))
+rs = _t300
 end
-_t303 = (S(_t302) .. " " .. _t301 .. " · 교대로 싸운다")
-else
-_t303 = "교대할 사람 없이 간다"
-end
-_M.btn(_t303, X, y, ((x + w_) - X), 24, function()
 do
-local _t304
-if LT((i + 1), LEN(l)) then
-_t304 = l[(i + 1)]
-else
-_t304 = ""
+local _t301 = _M.P.mate
+if T(_t301) then
+_t301 = _M.S_.slots[_M.P.mate]
 end
-_M.P.mate = _t304
+src = _t301
+end
+do
+local _t302 = src
+if T(_t302) then
+_t302 = LE((_M.P.lv - 2), src.lv)
+end
+own = _t302
+end
+do
+local _t306
+if T(_M.P.mate) then
+local _t305 = _M.D.CHARS[_M.P.mate].name
+local _t304
+if T(rs) then
+_t304 = ("쉬는 중 (" .. S(rs) .. "일)")
+else
+local _t303
+if T(own) then
+_t303 = src.lv
+else
+_t303 = _M.P.lv
+end
+_t304 = ("Lv " .. S(_t303))
+end
+_t306 = (S(_t305) .. " " .. _t304 .. " · 교대로 싸운다")
+else
+_t306 = "교대할 사람 없이 간다"
+end
+_M.btn(_t306, X, y, ((x + w_) - X), 24, function()
+do
+local _t307
+if LT((i + 1), LEN(l)) then
+_t307 = l[(i + 1)]
+else
+_t307 = ""
+end
+_M.P.mate = _t307
 end
 _M.A.play("ui")
 _M.save()
@@ -4782,30 +4901,30 @@ went = function(id)
 return ((id == "home") or includes(_M.P.path, id))
 end
 can = function(id)
-local _t307 = includes(nx, id)
-if not _t307 then
-local _t305 = _M.P.ended
-if T(_t305) then
-_t305 = _M.wayT(id)
+local _t310 = includes(nx, id)
+if not _t310 then
+local _t308 = _M.P.ended
+if T(_t308) then
+_t308 = _M.wayT(id)
 end
-local _t306 = _t305
-if T(_t306) then
-_t306 = (not T(went(id)))
+local _t309 = _t308
+if T(_t309) then
+_t309 = (not T(went(id)))
 end
-_t307 = _t306
+_t310 = _t309
 end
-return _t307
+return _t310
 end
 me = _M.E.wayAt(_M.P)
 if ((not T(_M.wayN)) or (((not T(went(_M.wayN))) and (not T(can(_M.wayN)))) and (not T(_M.D.WAY[_M.wayN])))) then
 do
-local _t308
+local _t311
 if TN(LEN(nx)) then
-_t308 = nx[0]
+_t311 = nx[0]
 else
-_t308 = me
+_t311 = me
 end
-_M.wayN = _t308
+_M.wayN = _t311
 end
 end
 _M.box(x, y, w_, mh, "#d8c8a2", "#6a5238")
@@ -4836,35 +4955,35 @@ end
 end
 end
 do
-local _t309 = Object_keys(_M.D.WAY)
-for _t310 = 0, _t309.n - 1 do
-local a = _t309[_t310]
+local _t312 = Object_keys(_M.D.WAY)
+for _t313 = 0, _t312.n - 1 do
+local a = _t312[_t313]
 do
 do
-local _t311, _t312 = ITER(_M.D.WAY[a].to), 0
-while _t312 < _t311.n do
+local _t314, _t315 = ITER(_M.D.WAY[a].to), 0
+while _t315 < _t314.n do
 local b
-b = _t311[_t312]
-_t312 = _t312 + 1
+b = _t314[_t315]
+_t315 = _t315 + 1
 do
 local i, on
 i = indexOf(_M.P.path, b)
 do
-local _t313 = went(a)
-if T(_t313) then
-_t313 = LE(0, i)
+local _t316 = went(a)
+if T(_t316) then
+_t316 = LE(0, i)
 end
-local _t315 = _t313
-if T(_t315) then
-local _t314
+local _t318 = _t316
+if T(_t318) then
+local _t317
 if (i == 0) then
-_t314 = (a == "home")
+_t317 = (a == "home")
 else
-_t314 = (_M.P.path[(i - 1)] == a)
+_t317 = (_M.P.path[(i - 1)] == a)
 end
-_t315 = _t314
+_t318 = _t317
 end
-on = _t315
+on = _t318
 end
 if (not T(on)) then
 line(a, b, (((a == me) and includes(nx, b)) and 1 or 0))
@@ -4882,22 +5001,22 @@ while true do
 if not LT(i, LEN(_M.P.path)) then break end
 do
 do
-local _t316
+local _t319
 if T(i) then
-_t316 = _M.P.path[(i - 1)]
+_t319 = _M.P.path[(i - 1)]
 else
-_t316 = "home"
+_t319 = "home"
 end
-line(_t316, _M.P.path[i], 2)
+line(_t319, _M.P.path[i], 2)
 end
 end
 i = i + 1
 end
 end
 do
-local _t317 = Object_keys(_M.D.WAY)
-for _t318 = 0, _t317.n - 1 do
-local id = _t317[_t318]
+local _t320 = Object_keys(_M.D.WAY)
+for _t321 = 0, _t320.n - 1 do
+local id = _t320[_t321]
 repeat
 do
 local n, cx, cy, g, o, on, k
@@ -4965,11 +5084,11 @@ end
 do
 local pt
 pt = slice(filter(_M.P.path, function(q)
-local _t319 = _M.wayT(q)
-if T(_t319) then
-_t319 = _M.D.ZONES[_M.D.WAY[q].z].part
+local _t322 = _M.wayT(q)
+if T(_t322) then
+_t322 = _M.D.ZONES[_M.D.WAY[q].z].part
 end
-return _t319
+return _t322
 end), 0, 3)
 _M.box((x + 4), (y + 4), 116, 22, "rgba(18,12,24,.9)")
 _M.tx("무전기", (x + 10), (y + 9), 10, "#ffe9d2")
@@ -5019,7 +5138,7 @@ _M.box(X0, (y + 7), ((r > 2) and 58 or 32), 15, _M.CORAL)
 _M.tx(((r > 2) and "매우 위험" or "위험"), (X0 + ((r > 2) and 29 or 16)), (y + 9), 12, _M.INK, "center")
 end
 end
-q = _M.pa(_M.D.WAYTX[z.id], (x + 10), (y + 27), tw0, 12, _M.DIM)
+q = _M.pa(_M.wtx(z.id), (x + 10), (y + 27), tw0, 12, _M.DIM)
 _M.tx((T(b) and "확보함 · 정예가 지킨다" or ("우두머리 " .. S(_M.D.BOSSES[z.boss].name) .. ((T(z.part) and (not T(_M.P.ended))) and (" · 부품 " .. S(z.part)) or ""))), (x + 10), (q + 1), 12, (T(b) and _M.MINT or "#ffb8a6"))
 forEach(slice(sort(Object_entries(z.loot), function(a, b2)
 return (b2[1] - a[1])
@@ -5028,18 +5147,18 @@ return _M.ic(_M.D.MICON[m[0]], ((x + 10) + (k * 18)), ((y + ih) - 18), 14, _M.D.
 end)
 ok = _M.E.zoneOpen(_M.P, n.z)
 do
-local _t321 = (T(ok) and (T(b) and "다시 뒤지러 간다" or "출발") or "아직 갈 수 없다")
-local _t322 = bx
-local _t323 = (y + 24)
-local _t320
+local _t324 = (T(ok) and (T(b) and "다시 뒤지러 간다" or "출발") or "아직 갈 수 없다")
+local _t325 = bx
+local _t326 = (y + 24)
+local _t323
 if T(ok) then
-_t320 = _M.CORAL
+_t323 = _M.CORAL
 else
-_t320 = nil
+_t323 = nil
 end
-_M.btn(_t321, _t322, _t323, 130, 40, function()
+_M.btn(_t324, _t325, _t326, 130, 40, function()
 return _M.orders(n.z)
-end, OBJ({c = _t320, off = (not T(ok)), sz = 15}, _K[51]))
+end, OBJ({c = _t323, off = (not T(ok)), sz = 15}, _K[50]))
 end
 do
 return ((y + ih) + 5)
@@ -5054,13 +5173,13 @@ if T(g) then
 local pk, c
 pk = _M.P.picks[_M.wayN]
 do
-local _t324
+local _t327
 if LE(0, pk) then
-_t324 = _M.E.spotOf(_M.P, _M.wayN, pk)
+_t327 = _M.E.spotOf(_M.P, _M.wayN, pk)
 else
-_t324 = nil
+_t327 = nil
 end
-c = _t324
+c = _t327
 end
 _M.pa((T(c) and (S(c.label) .. ". " .. S(c.res)) or "지나온 길이다."), (x + 10), (y + 28), (w_ - 20), 12, _M.DIM)
 else
@@ -5070,24 +5189,24 @@ ps = _M.P.pass[_M.wayN]
 mz = _M.E.miniZone(_M.P, _M.wayN)
 _M.tx((T(ps) and ("돌파했다. 다음은 " .. S(to)) or ("Lv " .. S(mz.lv) .. " · 길목 대장 " .. S(_M.D.MINI[_M.wayN].cap) .. " · 다음은 " .. S(to))), (x + 10), Mmin(((y + ih) - 17), (q + 2)), 12, "#ffe08a")
 do
-local _t327 = ((not T(o)) and "아직 갈 수 없다" or (T(ps) and "무엇을 할까" or "길목을 돌파한다"))
-local _t328 = bx
-local _t329 = (y + 24)
-local _t326
+local _t330 = ((not T(o)) and "아직 갈 수 없다" or (T(ps) and "무엇을 할까" or "길목을 돌파한다"))
+local _t331 = bx
+local _t332 = (y + 24)
+local _t329
 if T(o) then
-_t326 = _M.CORAL
+_t329 = _M.CORAL
 else
-_t326 = nil
+_t329 = nil
 end
-_M.btn(_t327, _t328, _t329, 130, 40, function()
-local _t325
+_M.btn(_t330, _t331, _t332, 130, 40, function()
+local _t328
 if T(ps) then
-_t325 = _M.spotM(_M.wayN)
+_t328 = _M.spotM(_M.wayN)
 else
-_t325 = _M.go_(_M.D.MINI[_M.wayN].z, OBJ({mini = _M.wayN}, _K[54]))
+_t328 = _M.go_(_M.D.MINI[_M.wayN].z, OBJ({mini = _M.wayN}, _K[54]))
 end
-return _t325
-end, OBJ({c = _t326, off = (not T(o)), sz = 15}, _K[51]))
+return _t328
+end, OBJ({c = _t329, off = (not T(o)), sz = 15}, _K[50]))
 end
 end
 do
@@ -5098,29 +5217,29 @@ _M.rewT = function(o)
 local l
 l = ARR({}, 0)
 do
-local _t332 = o.st
-if not T(_t332) then
-_t332 = OBJ({}, nil)
+local _t335 = o.st
+if not T(_t335) then
+_t335 = OBJ({}, nil)
 end
-local _t330 = Object_keys(_t332)
-for _t331 = 0, _t330.n - 1 do
-local k = _t330[_t331]
+local _t333 = Object_keys(_t335)
+for _t334 = 0, _t333.n - 1 do
+local k = _t333[_t334]
 do
 local v
 v = o.st[k]
 do
-local _t333 = _M.D.STAT[k]
-if not T(_t333) then
-_t333 = k
+local _t336 = _M.D.STAT[k]
+if not T(_t336) then
+_t336 = k
 end
-local _t335 = _t333
-local _t334
+local _t338 = _t336
+local _t337
 if ((((k == "bag") or (k == "stam")) or (k == "leech")) or (k == "hp")) then
-_t334 = v
+_t337 = v
 else
-_t334 = _M.pc(v)
+_t337 = _M.pc(v)
 end
-push(l, (S(_t335) .. " +" .. S(_t334)))
+push(l, (S(_t338) .. " +" .. S(_t337)))
 end
 end
 end
@@ -5132,26 +5251,26 @@ if T(o.own) then
 push(l, (S(_M.D.RARITY[o.own].name) .. " 전용 장비"))
 end
 do
-local _t338 = o.items
-if not T(_t338) then
-_t338 = OBJ({}, nil)
-end
-local _t336 = Object_keys(_t338)
-for _t337 = 0, _t336.n - 1 do
-local k = _t336[_t337]
-do
-push(l, (((k == "bandage") and "붕대" or "화염병") .. " " .. S(o.items[k])))
-end
-end
-end
-do
-local _t341 = o.mats
+local _t341 = o.items
 if not T(_t341) then
 _t341 = OBJ({}, nil)
 end
 local _t339 = Object_keys(_t341)
 for _t340 = 0, _t339.n - 1 do
 local k = _t339[_t340]
+do
+push(l, (((k == "bandage") and "붕대" or "화염병") .. " " .. S(o.items[k])))
+end
+end
+end
+do
+local _t344 = o.mats
+if not T(_t344) then
+_t344 = OBJ({}, nil)
+end
+local _t342 = Object_keys(_t344)
+for _t343 = 0, _t342.n - 1 do
+local k = _t342[_t343]
 do
 push(l, (S(_M.D.MATS[k].name) .. " " .. S(o.mats[k])))
 end
@@ -5180,14 +5299,14 @@ lw = Mmin(250, (_M.W * 0.37))
 x = ((((_M.W / 2) - 300) > 12) and ((_M.W / 2) - 300) or 12)
 X = ((x + lw) + 14)
 do
-local _t343 = (_M.W - X)
-local _t342
+local _t346 = (_M.W - X)
+local _t345
 if LT(12, x) then
-_t342 = x
+_t345 = x
 else
-_t342 = 12
+_t345 = 12
 end
-w_ = (_t343 - _t342)
+w_ = (_t346 - _t345)
 end
 _M.box(x, 30, lw, 190, "#4a3626", "#d8c8a2")
 _M.pic((("sp" .. S(id)) .. S(Mround(lw))), (x + 4), 34, (lw - 8), 182, function(c)
@@ -5228,35 +5347,35 @@ h = (40 + _M.ph(rw, (w_ - 24), 12))
 d = (T(_M.down(X, y, w_, h)) and 2 or 0)
 _M.box(X, (y + 2), w_, h, "#050308")
 do
-local _t345 = X
-local _t346 = (y + d)
-local _t347 = w_
-local _t348 = h
-local _t349 = ((k == 2) and "#2a2036" or _M.PAN2)
-local _t344
+local _t348 = X
+local _t349 = (y + d)
+local _t350 = w_
+local _t351 = h
+local _t352 = ((k == 2) and "#2a2036" or _M.PAN2)
+local _t347
 if (k == 2) then
-_t344 = _M.CC[_M.P.char]
+_t347 = _M.CC[_M.P.char]
 else
-_t344 = "#4a4058"
+_t347 = "#4a4058"
 end
-_M.box(_t345, _t346, _t347, _t348, _t349, _t344)
+_M.box(_t348, _t349, _t350, _t351, _t352, _t347)
 end
 _M.tx(o.label, (X + 12), ((y + 7) + d), 15, "#fff")
 if (k == 2) then
 _M.tx((S(_M.D.CHARS[_M.P.char].name) .. "만"), ((X + w_) - 10), ((y + 9) + d), 10, _M.CC[_M.P.char], "right")
 end
 do
-local _t351 = rw
-local _t352 = (X + 12)
-local _t353 = ((y + 29) + d)
-local _t354 = (w_ - 24)
-local _t350
+local _t354 = rw
+local _t355 = (X + 12)
+local _t356 = ((y + 29) + d)
+local _t357 = (w_ - 24)
+local _t353
 if (k == 2) then
-_t350 = _M.CC[_M.P.char]
+_t353 = _M.CC[_M.P.char]
 else
-_t350 = _M.MINT
+_t353 = _M.MINT
 end
-_M.pa(_t351, _t352, _t353, _t354, 12, _t350)
+_M.pa(_t354, _t355, _t356, _t357, 12, _t353)
 end
 _M.hit(X, y, w_, h, _M.guard(function()
 local r
@@ -5266,14 +5385,14 @@ do return end
 end
 done = r
 do
-local _t356 = (T(r.g) and "gearDrop" or "loot")
-local _t355
+local _t359 = (T(r.g) and "gearDrop" or "loot")
+local _t358
 if T(r.g) then
-_t355 = r.g.rar
+_t358 = r.g.rar
 else
-_t355 = 1
+_t358 = 1
 end
-_M.A.play(_t356, OBJ({rar = _t355}, _K[43]))
+_M.A.play(_t359, OBJ({rar = _t358}, _K[43]))
 end
 _M.save()
 end))
@@ -5318,16 +5437,16 @@ X = ((x + 8) + (i * s))
 on = (k == cur)
 d = dis(k)
 do
-local _t358 = X
-local _t359 = Y
-local _t360 = (s - 2)
-local _t357
+local _t361 = X
+local _t362 = Y
+local _t363 = (s - 2)
+local _t360
 if on then
-_t357 = _M.PAN2
+_t360 = _M.PAN2
 else
-_t357 = "#100c17"
+_t360 = "#100c17"
 end
-_M.box(_t358, _t359, _t360, 22, _t357, (on and _M.GOLD or "#2a2433"))
+_M.box(_t361, _t362, _t363, 22, _t360, (on and _M.GOLD or "#2a2433"))
 end
 _M.ic(_M.D.MICON[k], (X + ((s - 16) / 2)), (Y + 4), 14, (T(d) and "#4a4058" or _M.D.MATS[k].color))
 if (not T(d)) then
@@ -5339,36 +5458,36 @@ end)
 end
 row((y + 23), _M.tg, function(k)
 _M.tg = k
-local _t361 = _M.tg
-return _t361
+local _t364 = _M.tg
+return _t364
 end, function(k)
 return LT(OR(_M.P.mats[k], 0), _M.D.TRADE)
 end)
 row((y + 48), _M.tt, function(k)
 _M.tt = k
-local _t362 = _M.tt
-return _t362
+local _t365 = _M.tt
+return _t365
 end, function(k)
 return (k == _M.tg)
 end)
 do
-local _t365 = (S(_M.D.MATS[_M.tg].name) .. " " .. S(_M.D.TRADE) .. " → " .. S(_M.D.MATS[_M.tt].name) .. " 1")
-local _t366 = (x + 8)
-local _t367 = (y + 74)
-local _t368 = (w_ - 16)
-local _t364 = LT(OR(_M.P.mats[_M.tg], 0), _M.D.TRADE)
-local _t363
+local _t368 = (S(_M.D.MATS[_M.tg].name) .. " " .. S(_M.D.TRADE) .. " → " .. S(_M.D.MATS[_M.tt].name) .. " 1")
+local _t369 = (x + 8)
+local _t370 = (y + 74)
+local _t371 = (w_ - 16)
+local _t367 = LT(OR(_M.P.mats[_M.tg], 0), _M.D.TRADE)
+local _t366
 if LT(OR(_M.P.mats[_M.tg], 0), _M.D.TRADE) then
-_t363 = nil
+_t366 = nil
 else
-_t363 = _M.CORAL
+_t366 = _M.CORAL
 end
-_M.btn(_t365, _t366, _t367, _t368, 21, function()
+_M.btn(_t368, _t369, _t370, _t371, 21, function()
 if T(_M.E.trade(_M.P, _M.tg, _M.tt)) then
 _M.A.play("loot")
 _M.save()
 end
-end, OBJ({off = _t364, c = _t363}, _K[45]))
+end, OBJ({off = _t367, c = _t366}, _K[45]))
 end
 end
 _M.gs = "melee"
@@ -5383,19 +5502,19 @@ local q
 _M.V.deco = _M.V.decoOf(_M.P)
 q = _M.E.gearOf(_M.P, "melee")
 do
-local _t373 = c
-local _t374 = _M.P.char
-local _t371 = _M.D.MELEE[q.base].look
-local _t369 = _M.P.jobs[0]
-if T(_t369) then
-_t369 = _M.D.JOBS[_M.P.jobs[0]].color
+local _t376 = c
+local _t377 = _M.P.char
+local _t374 = _M.D.MELEE[q.base].look
+local _t372 = _M.P.jobs[0]
+if T(_t372) then
+_t372 = _M.D.JOBS[_M.P.jobs[0]].color
 end
-local _t372 = _t369
-local _t370 = _M.P.jobs[1]
-if T(_t370) then
-_t370 = _M.D.JOBS[_M.P.jobs[1]].color
+local _t375 = _t372
+local _t373 = _M.P.jobs[1]
+if T(_t373) then
+_t373 = _M.D.JOBS[_M.P.jobs[1]].color
 end
-_M.V.portrait(_t373, _t374, OBJ({wep = _t371, job = _t372, job2 = _t370}, _K[56]), OBJ({look = _M.V.look(_M.P)}, _K[57]))
+_M.V.portrait(_t376, _t377, OBJ({wep = _t374, job = _t375, job2 = _t373}, _K[56]), OBJ({look = _M.V.look(_M.P)}, _K[57]))
 end
 _M.V.deco = nil
 end)
@@ -5446,11 +5565,11 @@ q = concat(slice(q, 0, 3), dn)
 end
 X = x
 do
-local _t375, _t376 = ITER(q), 0
-while _t376 < _t375.n do
+local _t378, _t379 = ITER(q), 0
+while _t379 < _t378.n do
 local a
-a = _t375[_t376]
-_t376 = _t376 + 1
+a = _t378[_t379]
+_t379 = _t379 + 1
 do
 local s, l
 s = (S(a.name) .. " " .. S(a.a) .. "→" .. S(a.b))
@@ -5465,26 +5584,26 @@ end
 end
 end
 do
-local _t377
+local _t380
 if TN(LEN(q)) then
-_t377 = (y + 13)
+_t380 = (y + 13)
 else
-_t377 = y
+_t380 = y
 end
-return _t377
+return _t380
 end
 end
 _M.gcard = function(g, x, y, w_, eq, field)
 local r, gd, A0, own, pk, uq, iw, h, Y, by, bw
 r = _M.D.RARITY[g.rar]
 do
-local _t378
+local _t381
 if (g.slot == "gun") then
-_t378 = _M.D.GUN[g.base]
+_t381 = _M.D.GUN[g.base]
 else
-_t378 = nil
+_t381 = nil
 end
-gd = _t378
+gd = _t381
 end
 A0 = join(concat(map(g.aff, _M.affT), map(_M.E.fitOf(g), function(k)
 return ("[" .. S(_M.D.PART[k].name) .. "]")
@@ -5492,52 +5611,52 @@ end)), " · ")
 own = _M.D[_M.E.SLOTS[g.slot]][g.base].who
 pk = (T(gd) and (S(gd.cls) .. " " .. S(gd.cal) .. ". " .. S(gd.tip)) or _M.D.PERK[g.base])
 do
-local _t379
+local _t382
 if T(g.u) then
-_t379 = _M.D.UNIQUES[g.u].desc
+_t382 = _M.D.UNIQUES[g.u].desc
 else
-_t379 = ""
+_t382 = ""
 end
-uq = _t379
+uq = _t382
 end
 iw = (w_ - 58)
 do
-local _t380
-if T(A0) then
-_t380 = _M.ph(A0, iw, 10)
-else
-_t380 = 0
-end
-local _t382 = (34 + _t380)
-local _t381
-if T(pk) then
-_t381 = _M.ph(pk, iw, 10)
-else
-_t381 = 0
-end
-local _t384 = (_t382 + _t381)
 local _t383
-if T(uq) then
-_t383 = _M.ph(uq, iw, 10)
+if T(A0) then
+_t383 = _M.ph(A0, iw, 10)
 else
 _t383 = 0
 end
-h = ((_t384 + _t383) + (T(eq) and 0 or 27))
+local _t385 = (34 + _t383)
+local _t384
+if T(pk) then
+_t384 = _M.ph(pk, iw, 10)
+else
+_t384 = 0
+end
+local _t387 = (_t385 + _t384)
+local _t386
+if T(uq) then
+_t386 = _M.ph(uq, iw, 10)
+else
+_t386 = 0
+end
+h = ((_t387 + _t386) + (T(eq) and 0 or 27))
 end
 h = (Mmax(50, h) + ((T(field) and T(eq)) and 2 or 30))
 do
-local _t386 = x
-local _t387 = y
-local _t388 = w_
-local _t389 = h
-local _t390 = (T(eq) and "#1f1a2b" or _M.PAN)
-local _t385
+local _t389 = x
+local _t390 = y
+local _t391 = w_
+local _t392 = h
+local _t393 = (T(eq) and "#1f1a2b" or _M.PAN)
+local _t388
 if T(eq) then
-_t385 = r.color
+_t388 = r.color
 else
-_t385 = "#3a3248"
+_t388 = "#3a3248"
 end
-_M.box(_t386, _t387, _t388, _t389, _t390, _t385)
+_M.box(_t389, _t390, _t391, _t392, _t393, _t388)
 end
 _M.gi(g, (x + 8), (y + 8), 38)
 Y = (y + 6)
@@ -5551,16 +5670,16 @@ _M.tx(_M.gainTx(g), ((x + w_) - 8), Y, 10, (LT(0, v) and _M.MINT or _M.DIM), "ri
 end
 Y = (Y + 15)
 do
-local _t392 = (S(r.name) .. (T(own) and " 전용" or "") .. " · " .. S(_M.gearLine(g)))
-local _t393 = (x + 52)
-local _t394 = Y
-local _t391
+local _t395 = (S(r.name) .. (T(own) and " 전용" or "") .. " · " .. S(_M.gearLine(g)))
+local _t396 = (x + 52)
+local _t397 = Y
+local _t394
 if T(own) then
-_t391 = _M.CC[own]
+_t394 = _M.CC[own]
 else
-_t391 = _M.DIM
+_t394 = _M.DIM
 end
-_M.tx(_t392, _t393, _t394, 10, _t391)
+_M.tx(_t395, _t396, _t397, 10, _t394)
 end
 Y = (Y + 13)
 if T(A0) then
@@ -5580,20 +5699,20 @@ bw = ((w_ - 22) / 2)
 if T(field) then
 if (not T(eq)) then
 do
-local _t396 = (x + 8)
-local _t397 = by
-local _t398 = (w_ - 16)
-local _t395
+local _t399 = (x + 8)
+local _t400 = by
+local _t401 = (w_ - 16)
+local _t398
 if LE(0, _M.gainN(g)) then
-_t395 = _M.CORAL
+_t398 = _M.CORAL
 else
-_t395 = nil
+_t398 = nil
 end
-_M.btn("착용", _t396, _t397, _t398, 22, function()
+_M.btn("착용", _t399, _t400, _t401, 22, function()
 if T(_M.run:wear(g)) then
 _M.A.play("gear")
 end
-end, OBJ({c = _t395}, _K[8]))
+end, OBJ({c = _t398}, _K[8]))
 end
 end
 do
@@ -5627,20 +5746,20 @@ end
 end
 else
 do
-local _t400 = (x + 8)
-local _t401 = by
-local _t402 = bw
-local _t399
+local _t403 = (x + 8)
+local _t404 = by
+local _t405 = bw
+local _t402
 if LE(0, _M.gainN(g)) then
-_t399 = _M.CORAL
+_t402 = _M.CORAL
 else
-_t399 = nil
+_t402 = nil
 end
-_M.btn("착용", _t400, _t401, _t402, 22, function()
+_M.btn("착용", _t403, _t404, _t405, 22, function()
 _M.E.equip(_M.P, g)
 _M.A.play("gear")
 _M.save()
-end, OBJ({c = _t399}, _K[8]))
+end, OBJ({c = _t402}, _K[8]))
 end
 _M.btn("분해", ((x + 14) + bw), by, bw, 22, function()
 local f
@@ -5665,19 +5784,19 @@ return _M.open(function()
 local y, a, c
 y = _M.head("한 줄 바꾸기", _M.gname(g), 40)
 do
-local _t403 = g.mod
-if T(_t403) then
-_t403 = g.mod.a
+local _t406 = g.mod
+if T(_t406) then
+_t406 = g.mod.a
 end
-a = _t403
+a = _t406
 end
 c = _M.E.modCost(g)
 if T(a) then
-forEach(ARR({[0] = ARR({[0] = g.aff[g.mod.i], "지금", (false)}, 3), (ARR({[0] = a, "새로 뽑은 줄", (true)}, 3))}, 2), function(_t404, i)
+forEach(ARR({[0] = ARR({[0] = g.aff[g.mod.i], "지금", (false)}, 3), (ARR({[0] = a, "새로 뽑은 줄", (true)}, 3))}, 2), function(_t407, i)
 local q, l, v
-q = _t404[0]
-l = _t404[1]
-v = _t404[2]
+q = _t407[0]
+l = _t407[1]
+v = _t407[2]
 return _M.btn(_M.affT(q), (((_M.W / 2) - 205) + (i * 210)), (y + 10), 200, 60, _M.guard(function()
 _M.E.modPick(g, v)
 _M.A.play("gear")
@@ -5750,13 +5869,13 @@ end, OBJ({off = on}, _K[9]))
 _M.btn("받기", ((_M.W / 2) + 5), 290, 145, 34, function()
 _M.closeM()
 do
-local _t405 = then_
-if not T(_t405) then
-_t405 = function()
+local _t408 = then_
+if not T(_t408) then
+_t408 = function()
 
 end
 end
-_t405()
+_t408()
 end
 end, OBJ({c = _M.CORAL}, _K[8]))
 end, OBJ({solid = 1}, _K[29]))
@@ -5767,13 +5886,13 @@ _M.nd = nil
 _M.seeT = OBJ({}, nil)
 _M.FI = OBJ({echo = "bomb", guard = "shield", haste = "swift", drain = "heart", chain = "bolt", refund = "clock", burn = "fire"}, _K[59])
 _M.twI = function(t, w_)
-local _t406
+local _t409
 if LT(t, 2) then
-_t406 = _M.D.TWIST[w_].icon
+_t409 = _M.D.TWIST[w_].icon
 else
-_t406 = _M.FI[w_]
+_t409 = _M.FI[w_]
 end
-return _t406
+return _t409
 end
 _M.KC = ARR({[0] = _M.MINT, "#ff9a3c", (_M.GOLD)}, 3)
 _M.POS = OBJ({sword = ARR({[0] = ARR({[0] = 8, (88)}, 2), ARR({[0] = 32, (62)}, 2), ARR({[0] = 56, (30)}, 2), ARR({[0] = 86, (50)}, 2), (ARR({[0] = 78, (4)}, 2))}, 5), might = ARR({[0] = ARR({[0] = 50, (88)}, 2), ARR({[0] = 16, (58)}, 2), ARR({[0] = 84, (58)}, 2), ARR({[0] = 30, (18)}, 2), (ARR({[0] = 70, (12)}, 2))}, 5), aim = ARR({[0] = ARR({[0] = 6, (50)}, 2), ARR({[0] = 34, (50)}, 2), ARR({[0] = 62, (14)}, 2), ARR({[0] = 62, (84)}, 2), (ARR({[0] = 92, (50)}, 2))}, 5), live = ARR({[0] = ARR({[0] = 50, (90)}, 2), ARR({[0] = 12, (52)}, 2), ARR({[0] = 88, (52)}, 2), ARR({[0] = 30, (12)}, 2), (ARR({[0] = 70, (12)}, 2))}, 5), shade = ARR({[0] = ARR({[0] = 76, (88)}, 2), ARR({[0] = 38, (78)}, 2), ARR({[0] = 16, (42)}, 2), ARR({[0] = 42, (10)}, 2), (ARR({[0] = 78, (6)}, 2))}, 5), element = ARR({[0] = ARR({[0] = 50, (92)}, 2), ARR({[0] = 18, (66)}, 2), ARR({[0] = 80, (56)}, 2), ARR({[0] = 32, (24)}, 2), (ARR({[0] = 58, (2)}, 2))}, 5), loot = ARR({[0] = ARR({[0] = 8, (22)}, 2), ARR({[0] = 34, (80)}, 2), ARR({[0] = 52, (32)}, 2), ARR({[0] = 80, (82)}, 2), (ARR({[0] = 92, (16)}, 2))}, 5)}, _K[60])
@@ -5797,12 +5916,12 @@ col = (T(ok) and ((c == "uniq") and "#ffb13d" or _M.FG) or "#3a3148")
 if (c == "arm") then
 if T(ok) then
 _M.pic(("da" .. S(k)), ((x + (s / 2)) - 22), ((y + (s / 2)) - 22), 44, 44, function(q)
-local _t408 = q
-local _t407 = _M.D.MELEE[k]
-if not T(_t407) then
-_t407 = _M.D.GUN[k]
+local _t411 = q
+local _t410 = _M.D.MELEE[k]
+if not T(_t410) then
+_t410 = _M.D.GUN[k]
 end
-return _M.V.weaponIcon(_t408, _t407.look)
+return _M.V.weaponIcon(_t411, _t410.look)
 end)
 else
 _M.ic((T(_M.D.MELEE[k]) and "melee" or "gun"), ((x + (s / 2)) - 14), ((y + (s / 2)) - 14), 28, col)
@@ -5810,38 +5929,38 @@ end
 do return end
 end
 do
-local _t411
+local _t414
 if (c == "skill") then
-_t411 = OR(_M.SIC[k], "arc")
+_t414 = OR(_M.SIC[k], "arc")
 else
-local _t410
+local _t413
 if (c == "secret") then
-_t410 = "eye"
+_t413 = "eye"
 else
-local _t409
+local _t412
 if (c == "uniq") then
-_t409 = _M.D.UNIQUES[k].slot
+_t412 = _M.D.UNIQUES[k].slot
 else
-_t409 = find(ARR({[0] = "head", "armor", "hands", "legs", "feet", ("charm")}, 6), function(q)
+_t412 = find(ARR({[0] = "head", "armor", "hands", "legs", "feet", ("charm")}, 6), function(q)
 return _M.D[_M.E.SLOTS[q]][k]
 end)
 end
-_t410 = _t409
+_t413 = _t412
 end
-_t411 = _t410
+_t414 = _t413
 end
-i = _t411
+i = _t414
 end
 _M.ic(i, ((x + (s / 2)) - 14), ((y + (s / 2)) - 14), 28, col)
 end
 _M.card = function(x, y, w_, h, c, i, nm, ds, ft, fn, tag)
 local d, k, Y, q
 do
-local _t412 = _M.down(x, y, w_, h)
-if T(_t412) then
-_t412 = _M.ready()
+local _t415 = _M.down(x, y, w_, h)
+if T(_t415) then
+_t415 = _M.ready()
 end
-d = _t412
+d = _t415
 end
 k = Mmin(1, ((_M.clock - _M.modal.at) * 6))
 Y = ((y + Mround(((1 - k) * 30))) + (T(d) and 2 or 0))
@@ -5896,20 +6015,20 @@ local st, o
 st = _M.D.CARDS[c].st
 o = ARR({}, 0)
 do
-local _t413 = Object_keys(st)
-for _t414 = 0, _t413.n - 1 do
-local k = _t413[_t414]
+local _t416 = Object_keys(st)
+for _t417 = 0, _t416.n - 1 do
+local k = _t416[_t417]
 do
 if T(_M.GV[k]) then
 do
-local _t416 = _M.GV[k][0]
-local _t415
+local _t419 = _M.GV[k][0]
+local _t418
 if LT(0, a) then
-_t415 = (_M.n1(_M.D.CARD_VAL[_M.GV[k][1]](a)) + _M.GV[k][2])
+_t418 = (_M.n1(_M.D.CARD_VAL[_M.GV[k][1]](a)) + _M.GV[k][2])
 else
-_t415 = "없음"
+_t418 = "없음"
 end
-push(o, ARR({[0] = _t416, _t415, ((_M.n1(_M.D.CARD_VAL[_M.GV[k][1]](b)) + _M.GV[k][2]))}, 3))
+push(o, ARR({[0] = _t419, _t418, ((_M.n1(_M.D.CARD_VAL[_M.GV[k][1]](b)) + _M.GV[k][2]))}, 3))
 end
 else
 if T(_M.GL[k]) then
@@ -5918,14 +6037,14 @@ f = function(n)
 return (T(_M.GL[k][1]) and ("+" .. S(_M.n1(((st[k] * n) * 100))) .. "%") or ("+" .. S(_M.n1((st[k] * n)))))
 end
 do
-local _t418 = _M.GL[k][0]
-local _t417
+local _t421 = _M.GL[k][0]
+local _t420
 if LT(0, a) then
-_t417 = f(a)
+_t420 = f(a)
 else
-_t417 = "0"
+_t420 = "0"
 end
-push(o, ARR({[0] = _t418, _t417, (f(b))}, 3))
+push(o, ARR({[0] = _t421, _t420, (f(b))}, 3))
 end
 end
 end
@@ -5947,11 +6066,11 @@ a = _M.E.cardN(_M.P, c)
 b = ((a + 1) + G.b)
 ev = _M.E.evoHints(_M.P, c)[0]
 do
-local _t419 = _M.down(x, y, w_, h)
-if T(_t419) then
-_t419 = _M.ready()
+local _t422 = _M.down(x, y, w_, h)
+if T(_t422) then
+_t422 = _M.ready()
 end
-d = _t419
+d = _t422
 end
 k = Mmin(1, ((_M.clock - _M.modal.at) * 6))
 Y = ((y + Mround(((1 - k) * 30))) + (T(d) and 2 or 0))
@@ -5959,17 +6078,17 @@ hi = LE(2, q.gr)
 _M.box(x, (Y + 3), w_, h, "#050308")
 if hi then
 do
-local _t421 = (x - 2)
-local _t422 = (Y - 2)
-local _t423 = (w_ + 4)
-local _t424 = (h + 4)
-local _t420
+local _t424 = (x - 2)
+local _t425 = (Y - 2)
+local _t426 = (w_ + 4)
+local _t427 = (h + 4)
+local _t423
 if (Msin((_M.clock * 6)) > 0) then
-_t420 = G.color
+_t423 = G.color
 else
-_t420 = "#fff"
+_t423 = "#fff"
 end
-_M.box(_t421, _t422, _t423, _t424, _t420)
+_M.box(_t424, _t425, _t426, _t427, _t423)
 end
 end
 _M.box(x, Y, w_, h, _M.PAN, G.color)
@@ -6018,27 +6137,27 @@ if T(K[1]) then
 yy = (_M.pa(K[1], (x + 10), yy, (w_ - 20), 10, "#cfc4d8") + 3)
 end
 do
-local _t425, _t426 = ITER(_M.cardRows(c, a, b)), 0
-while _t426 < _t425.n do
+local _t428, _t429 = ITER(_M.cardRows(c, a, b)), 0
+while _t429 < _t428.n do
 local r
-r = _t425[_t426]
-_t426 = _t426 + 1
+r = _t428[_t429]
+_t429 = _t429 + 1
 do
 _M.tx(r[0], (x + 10), yy, 10, _M.DIM)
 yy = (yy + 13)
 _M.tx(r[1], (x + 14), yy, 12, "#8f8499")
 _M.tx("→", (((x + 14) + _M.tw(r[1], 12)) + 5), yy, 12, _M.DIM)
 do
-local _t428 = r[2]
-local _t429 = (((x + 14) + _M.tw(r[1], 12)) + 22)
-local _t430 = yy
-local _t427
+local _t431 = r[2]
+local _t432 = (((x + 14) + _M.tw(r[1], 12)) + 22)
+local _t433 = yy
+local _t430
 if T(q.gr) then
-_t427 = G.color
+_t430 = G.color
 else
-_t427 = _M.FG
+_t430 = _M.FG
 end
-_M.tx(_t428, _t429, _t430, 15, _t427)
+_M.tx(_t431, _t432, _t433, 15, _t430)
 end
 yy = (yy + 20)
 end
@@ -6093,10 +6212,10 @@ _M.open(function()
 local y, w_
 y = _M.head("부전공", (S(_M.D.JOBS[_M.P.jobs[0]].name) .. "의 길에 다른 힘 하나를 섞는다"), 14)
 w_ = Mmin(196, ((_M.W - 34) / 3))
-forEach(Object_entries(_M.D.MINOR), function(_t431, i)
+forEach(Object_entries(_M.D.MINOR), function(_t434, i)
 local k, m
-k = _t431[0]
-m = _t431[1]
+k = _t434[0]
+m = _t434[1]
 local X, Y, d
 X = (((_M.W / 2) - (((w_ * 3) + 14) / 2)) + (MOD(i, 3) * (w_ + 7)))
 Y = ((y + 6) + (Mfloor((i / 3)) * 132))
@@ -6133,26 +6252,26 @@ local J, K, M, X, on, y, st
 J = _M.D.JOBS[j]
 K = _M.D.SKILLS[J.skill]
 do
-local _t432
+local _t435
 if T(J.move) then
-_t432 = _M.D.MOVES[J.move]
+_t435 = _M.D.MOVES[J.move]
 else
-_t432 = nil
+_t435 = nil
 end
-M = _t432
+M = _t435
 end
 X = (x0 + (i * (w_ + 6)))
 on = (pick == j)
 do
-local _t434 = X
-local _t435 = w_
-local _t433
+local _t437 = X
+local _t438 = w_
+local _t436
 if on then
-_t433 = _M.PAN2
+_t436 = _M.PAN2
 else
-_t433 = "#120e1a"
+_t436 = "#120e1a"
 end
-_M.box(_t434, 40, _t435, 270, _t433, (on and "#fff" or J.color))
+_M.box(_t437, 40, _t438, 270, _t436, (on and "#fff" or J.color))
 end
 _M.pic((("job" .. S(j)) .. S(Mround(w_))), (X + 3), 43, (w_ - 6), 92, function(q)
 return _M.V.jobStage(q, _M.P.char, concat(_M.P.jobs, j), t)
@@ -6167,33 +6286,33 @@ _M.box((((X + w_) - l) - 7), 144, l, 14, J.color)
 _M.tx(J.path, (((X + w_) - 7) - (l / 2)), 145, 10, _M.INK, "center")
 end
 do
-local _t436
+local _t439
 if T(M) then
-_t436 = M.tip
+_t439 = M.tip
 else
-_t436 = J.tip
+_t439 = J.tip
 end
-y = _M.pa(_t436, (X + 9), 165, (w_ - 18), 10, _M.FG)
+y = _M.pa(_t439, (X + 9), 165, (w_ - 18), 10, _M.FG)
 end
 y = _M.pa(("[" .. S(K.name) .. "] " .. S(K.desc)), (X + 9), (y + 4), (w_ - 18), 10, J.color)
-st = join(filter(map(slice(Object_entries(J.st), 0, 3), function(_t437)
+st = join(filter(map(slice(Object_entries(J.st), 0, 3), function(_t440)
 local k, v
-k = _t437[0]
-v = _t437[1]
-local _t440
+k = _t440[0]
+v = _t440[1]
+local _t443
 if T(_M.STN[k]) then
-local _t439 = _M.STN[k]
-local _t438
+local _t442 = _M.STN[k]
+local _t441
 if LT(v, 1) then
-_t438 = _M.pc(v)
+_t441 = _M.pc(v)
 else
-_t438 = v
+_t441 = v
 end
-_t440 = (S(_t439) .. " +" .. S(_t438))
+_t443 = (S(_t442) .. " +" .. S(_t441))
 else
-_t440 = ""
+_t443 = ""
 end
-return _t440
+return _t443
 end), G_Boolean), " · ")
 _M.pa((S(st) .. (T(J.next) and ("\n12레벨: " .. join(map(J.next, function(q)
 return _M.D.JOBS[q].name
@@ -6291,10 +6410,10 @@ local o, ok
 o = v[k]
 ok = ((not T(o.cost)) or _M.E.canPay(_M.P, o.cost))
 do
-local _t445 = o.label
-local _t446 = ((_M.W / 2) - 154)
-local _t447 = (y + (i * 56))
-local _t448 = _M.guard(function()
+local _t448 = o.label
+local _t449 = ((_M.W / 2) - 154)
+local _t450 = (y + (i * 56))
+local _t451 = _M.guard(function()
 local s
 if (not T(_M.run.evt)) then
 do return end
@@ -6307,20 +6426,20 @@ _M.closeM()
 _M.A.play("loot")
 _M.say("", s, 2.2)
 end)
-local _t444 = (not T(ok))
-local _t443 = (T(o.cost) and (join(map(Object_entries(o.cost), function(_t441)
+local _t447 = (not T(ok))
+local _t446 = (T(o.cost) and (join(map(Object_entries(o.cost), function(_t444)
 local m, n
-m = _t441[0]
-n = _t441[1]
+m = _t444[0]
+n = _t444[1]
 return (S(_M.D.MATS[m].name) .. " " .. S(n))
 end), " ") .. " · ") or "")
-local _t442
+local _t445
 if T(ok) then
-_t442 = o.note
+_t445 = o.note
 else
-_t442 = "모자란다"
+_t445 = "모자란다"
 end
-_M.btn(_t445, _t446, _t447, 308, 48, _t448, OBJ({off = _t444, sub = (_t443 .. S(_t442)), sz = 15}, _K[53]))
+_M.btn(_t448, _t449, _t450, 308, 48, _t451, OBJ({off = _t447, sub = (_t446 .. S(_t445)), sz = 15}, _K[53]))
 end
 end)
 end)
@@ -6347,11 +6466,11 @@ end, true)
 _M.u.globalAlpha = Mmax(0, Mmin(1, ((t - 6.5) / 1.2)))
 y = (LT(12, t) and 30 or 236)
 do
-local _t449, _t450 = ITER(_M.wrap(_M.D.ENDING[_M.P.char], (_M.W - 120), 15)), 0
-while _t450 < _t449.n do
+local _t452, _t453 = ITER(_M.wrap(_M.D.ENDING[_M.P.char], (_M.W - 120), 15)), 0
+while _t453 < _t452.n do
 local l
-l = _t449[_t450]
-_t450 = _t450 + 1
+l = _t452[_t453]
+_t453 = _t453 + 1
 do
 _M.tx(l, (_M.W / 2), y, 15, "#fff", "center", _M.INK)
 y = (y + 20)
@@ -6361,11 +6480,11 @@ end
 _M.u.globalAlpha = Mmax(0, Mmin(1, (t - 8.6)))
 if T(first) then
 do
-local _t451, _t452 = ITER(_M.wrap((S(_M.D.CHARS[first].name) .. " " .. S(_M.D.REPLY[first])), (_M.W - 120), 12)), 0
-while _t452 < _t451.n do
+local _t454, _t455 = ITER(_M.wrap((S(_M.D.CHARS[first].name) .. " " .. S(_M.D.REPLY[first])), (_M.W - 120), 12)), 0
+while _t455 < _t454.n do
 local l
-l = _t451[_t452]
-_t452 = _t452 + 1
+l = _t454[_t455]
+_t455 = _t455 + 1
 do
 _M.tx(l, (_M.W / 2), (y + 4), 12, "#ffe9d2", "center", _M.INK)
 y = (y + 16)
@@ -6438,11 +6557,11 @@ _M.u.globalAlpha = Mmin(1, ((t - 6.5) / 1.2))
 _M.R(0, 0, _M.W, 112, "rgba(12,8,20,.62)")
 y = 12
 do
-local _t453, _t454 = ITER(_M.wrap(_M.D.ENDING2[_M.P.char], (_M.W - 90), 15)), 0
-while _t454 < _t453.n do
+local _t456, _t457 = ITER(_M.wrap(_M.D.ENDING2[_M.P.char], (_M.W - 90), 15)), 0
+while _t457 < _t456.n do
 local l
-l = _t453[_t454]
-_t454 = _t454 + 1
+l = _t456[_t457]
+_t457 = _t457 + 1
 do
 _M.tx(l, (_M.W / 2), y, 15, "#fff", "center", _M.INK)
 y = (y + 20)
@@ -6451,11 +6570,11 @@ end
 end
 _M.u.globalAlpha = Mmax(0, Mmin(1, ((t - 9.5) / 1.2)))
 do
-local _t455, _t456 = ITER(_M.wrap(_M.D.ENDING2.all, (_M.W - 90), 12)), 0
-while _t456 < _t455.n do
+local _t458, _t459 = ITER(_M.wrap(_M.D.ENDING2.all, (_M.W - 90), 12)), 0
+while _t459 < _t458.n do
 local l
-l = _t455[_t456]
-_t456 = _t456 + 1
+l = _t458[_t459]
+_t459 = _t459 + 1
 do
 _M.tx(l, (_M.W / 2), (y + 4), 12, "#ffe08a", "center", _M.INK)
 y = (y + 16)
@@ -6482,7 +6601,7 @@ _M.save()
 _M.closeM()
 _M.home()
 _M.tab = "go"
-_M.tell("다리는 열려 있다", "재대결과 오늘의 의뢰가 열렸다. 이긴 우두머리를 더 센 모습으로 다시 만날 수 있고, 깊은 밤은 강 건너까지 넓어졌다.", function()
+_M.tell("다리는 열려 있다", "재대결과 오늘의 의뢰가 열렸다. 이긴 우두머리를 더 센 모습으로 다시 만날 수 있고, 깊은 밤은 강 건너까지 넓어졌다. 강 건너 지도 아래의 ‘새로 시작’으로 41일째에 다시 돌아갈 수도 있다.", function()
 return _M.closeM()
 end, "좋다")
 end, OBJ({c = _M.CORAL}, _K[8]))
@@ -6526,8 +6645,8 @@ end
 _M.msgOff = function()
 do
 _M.fade = 0
-local _t457 = _M.fade
-_M.msgT = _t457
+local _t460 = _M.fade
+_M.msgT = _t460
 end
 _M.msg = nil
 end
@@ -6556,23 +6675,23 @@ end
 _M.go_ = function(i, opt)
 local o, md
 do
-local _t458 = opt
-if not T(_t458) then
-_t458 = OBJ({}, nil)
+local _t461 = opt
+if not T(_t461) then
+_t461 = OBJ({}, nil)
 end
-o = _t458
+o = _t461
 end
 if (T(_M.E.mateOf(_M.P)) and (not T(o.deep))) then
 local th
 o.mate = _M.E.makeMate(_M.P, _M.P.mate, _M.S_.slots[_M.P.mate])
 do
-local _t459
+local _t462
 if (_M.D.ZONES[i].id == "span") then
-_t459 = _M.E.thirdOf(_M.P)
+_t462 = _M.E.thirdOf(_M.P)
 else
-_t459 = ""
+_t462 = ""
 end
-th = _t459
+th = _t462
 end
 if T(th) then
 o.third = _M.E.makeMate(_M.P, th, _M.S_.slots[th])
@@ -6587,8 +6706,8 @@ _M.paused = false
 _M.acc = 0
 do
 _M.overT = (-1)
-local _t460 = _M.overT
-_M.riseT = _t460
+local _t463 = _M.overT
+_M.riseT = _t463
 end
 _M.A.start()
 _M.A.ambient(true)
@@ -6601,10 +6720,10 @@ _M.wait = ARR({}, 0)
 _M.later = ARR({}, 0)
 do
 _M.cast = nil
-local _t461 = _M.cast
-_M.part = _t461
-local _t462 = _M.part
-_M.find_ = _t462
+local _t464 = _M.cast
+_M.part = _t464
+local _t465 = _M.part
+_M.find_ = _t465
 end
 _M.hold = false
 _M.msgOff()
@@ -6654,22 +6773,22 @@ _M.coach = function(dt)
 local p, seen2, c, now
 p = _M.run.pl
 do
-local _t464 = _M.P.coach
-if not T(_t464) then
+local _t467 = _M.P.coach
+if not T(_t467) then
 _M.P.coach = OBJ({}, nil)
-local _t463 = _M.P.coach
-_t464 = _t463
+local _t466 = _M.P.coach
+_t467 = _t466
 end
-seen2 = _t464
+seen2 = _t467
 end
 do
-local _t465
+local _t468
 if (T(p.ground) and LT(p.y, (-40))) then
-_t465 = (OR(_M.run.platT, 0) + dt)
+_t468 = (OR(_M.run.platT, 0) + dt)
 else
-_t465 = 0
+_t468 = 0
 end
-_M.run.platT = _t465
+_M.run.platT = _t468
 end
 if T(_M.run.over) then
 do
@@ -6687,11 +6806,11 @@ end
 _M.coGap = (_M.coGap - dt)
 c = nil
 do
-local _t466, _t467 = ITER(_M.D.COACH), 0
-while _t467 < _t466.n do
+local _t469, _t470 = ITER(_M.D.COACH), 0
+while _t470 < _t469.n do
 local q
-q = _t466[_t467]
-_t467 = _t467 + 1
+q = _t469[_t470]
+_t470 = _t470 + 1
 do
 if (((((T(q.when) and (not T(seen2[q.id]))) and (q ~= _M.co)) and ((not T(_M.run.gate)) or T(q.boss))) and ((not T(c)) or LT(c.pri, q.pri))) and T(q.when(_M.run))) then
 c = q
@@ -6700,15 +6819,15 @@ end
 end
 end
 do
-local _t468 = c
-if T(_t468) then
-_t468 = c.now
+local _t471 = c
+if T(_t471) then
+_t471 = c.now
 end
-local _t469 = _t468
-if T(_t469) then
-_t469 = c.now(_M.run)
+local _t472 = _t471
+if T(_t472) then
+_t472 = c.now(_M.run)
 end
-now = _t469
+now = _t472
 end
 if ((((not T(c)) or T(_M.hold)) or (LT(c.pri, 9) and (T(_M.big()) or ((not T(now)) and (T(_M.co) or LT(0, _M.coGap)))))) or (T(_M.co) and LE(9, _M.co.pri))) then
 do return end
@@ -6735,8 +6854,8 @@ end
 if ((c.id == "alarm") or (c.id == "radio")) then
 do
 seen2.radio = 1
-local _t470 = seen2.radio
-seen2.alarm = _t470
+local _t473 = seen2.radio
+seen2.alarm = _t473
 end
 end
 if ((c.id == "dodge") and T(_M.run.first)) then
@@ -6784,11 +6903,11 @@ w_ = shift(_M.wait)
 _M.toast(w_.s, w_.c)
 end
 do
-local _t471, _t472 = ITER(_M.notes), 0
-while _t472 < _t471.n do
+local _t474, _t475 = ITER(_M.notes), 0
+while _t475 < _t474.n do
 local n
-n = _t471[_t472]
-_t472 = _t472 + 1
+n = _t474[_t475]
+_t475 = _t475 + 1
 do
 n.t = (n.t - dt)
 end
@@ -6803,11 +6922,11 @@ local evs
 evs = slice(_M.run.ev)
 SETLEN(_M.run.ev, 0)
 do
-local _t473, _t474 = ITER(evs), 0
-while _t474 < _t473.n do
+local _t476, _t477 = ITER(evs), 0
+while _t477 < _t476.n do
 local e
-e = _t473[_t474]
-_t474 = _t474 + 1
+e = _t476[_t477]
+_t477 = _t477 + 1
 do
 _M.V.event(e)
 _M.A.event(e)
@@ -6846,11 +6965,11 @@ i = OBJ({mx = _M.inp.mx, down = _M.inp.down, jumpHeld = (not (not T(_M.inp.held.
 _M.inp.press = OBJ({}, nil)
 _M.run:step(i)
 do
-local _t475, _t476 = ITER(slice(_M.run.ev)), 0
-while _t476 < _t475.n do
+local _t478, _t479 = ITER(slice(_M.run.ev)), 0
+while _t479 < _t478.n do
 local e
-e = _t475[_t476]
-_t476 = _t476 + 1
+e = _t478[_t479]
+_t479 = _t479 + 1
 do
 _M.V.event(e)
 _M.A.event(e)
@@ -6887,24 +7006,24 @@ _M.coach(dt)
 _M.tickNotes(dt)
 end
 do
-local _t477, _t478 = ITER(_M.later), 0
-while _t478 < _t477.n do
+local _t480, _t481 = ITER(_M.later), 0
+while _t481 < _t480.n do
 local q
-q = _t477[_t478]
-_t478 = _t478 + 1
+q = _t480[_t481]
+_t481 = _t481 + 1
 do
 q.t = (q.t - dt)
 end
 end
 end
 do
-local _t479, _t480 = ITER(filter(_M.later, function(x)
+local _t482, _t483 = ITER(filter(_M.later, function(x)
 return LE(x.t, 0)
 end)), 0
-while _t480 < _t479.n do
+while _t483 < _t482.n do
 local q
-q = _t479[_t480]
-_t480 = _t480 + 1
+q = _t482[_t483]
+_t483 = _t483 + 1
 do
 q.f()
 end
@@ -6947,17 +7066,17 @@ end
 end
 _M.traitTip = function()
 do
-local _t481, _t482 = ITER(_M.run.foes), 0
-while _t482 < _t481.n do
+local _t484, _t485 = ITER(_M.run.foes), 0
+while _t485 < _t484.n do
 local f
-f = _t481[_t482]
-_t482 = _t482 + 1
+f = _t484[_t485]
+_t485 = _t485 + 1
 do
 if (((T(f.tr) and (not T(f.dead))) and T(f.aware)) and (Mabs((f.x - _M.run.pl.x)) < 260)) then
 do
-local _t483 = Object_keys(f.tr)
-for _t484 = 0, _t483.n - 1 do
-local k = _t483[_t484]
+local _t486 = Object_keys(f.tr)
+for _t487 = 0, _t486.n - 1 do
+local k = _t486[_t487]
 do
 if (not T(_M.P.coach[("t_" .. S(k))])) then
 _M.P.coach[("t_" .. S(k))] = 1
@@ -7038,13 +7157,13 @@ _M.A.play((LE(e.need, e.n) and "level" or "loot"))
 if LE(e.need, e.n) then
 local l
 do
-local _t486 = _M.S_.meta.drl
-if not T(_t486) then
+local _t489 = _M.S_.meta.drl
+if not T(_t489) then
 _M.S_.meta.drl = OBJ({}, nil)
-local _t485 = _M.S_.meta.drl
-_t486 = _t485
+local _t488 = _M.S_.meta.drl
+_t489 = _t488
 end
-l = _t486
+l = _t489
 end
 l[_M.D.TECH[_M.run.dojo.i].id] = 1
 end
@@ -7063,13 +7182,13 @@ return _M.toast((LT(0, e.n) and (S(_M.D.FOLK[e.k].name) .. ", 다쳤다") or (S(
 end, habit = function(e)
 _M.A.play("radio")
 do
-local _t487
+local _t490
 if T(e.n) then
-_t487 = _M.D.HABIT[_M.run.z.id].on
+_t490 = _M.D.HABIT[_M.run.z.id].on
 else
-_t487 = "소리만 울렸다. 듣는 감염자가 없다"
+_t490 = "소리만 울렸다. 듣는 감염자가 없다"
 end
-_M.say("", _t487, 1.8)
+_M.say("", _t490, 1.8)
 end
 end, ate = function()
 return _M.A.play("heal")
@@ -7135,11 +7254,11 @@ end, chaser = function()
 return _M.toast("추격자다", "#ff8f7a")
 end, worn = function(e)
 do
-local _t488, _t489 = ITER(_M.notes), 0
-while _t489 < _t488.n do
+local _t491, _t492 = ITER(_M.notes), 0
+while _t492 < _t491.n do
 local n
-n = _t488[_t489]
-_t489 = _t489 + 1
+n = _t491[_t492]
+_t492 = _t492 + 1
 do
 if includes(n.s, (S(_M.gname(e.g)) .. " 획득")) then
 n.t = 0
@@ -7187,22 +7306,22 @@ end
 end, broken = function()
 return _M.toast("소포가 찌그러졌다", "#ff8f7a")
 end, wire = function()
-local _t490
+local _t493
 if (_M.run.log.ruleHit == 1) then
-_t490 = _M.run.rule.on
+_t493 = _M.run.rule.on
 else
-_t490 = "경보"
+_t493 = "경보"
 end
-return _M.toast(_t490, "#ff8f7a")
+return _M.toast(_t493, "#ff8f7a")
 end, armory = function()
 return _M.toast("무기고가 열렸다. 탄약 +6", "#3fe0b8")
 end, boss = function(e)
 do
-local _t491, _t492 = ITER(_M.notes), 0
-while _t492 < _t491.n do
+local _t494, _t495 = ITER(_M.notes), 0
+while _t495 < _t494.n do
 local n
-n = _t491[_t492]
-_t492 = _t492 + 1
+n = _t494[_t495]
+_t495 = _t495 + 1
 do
 push(_M.wait, OBJ({s = n.s, c = n.c}, _K[69]))
 end
@@ -7245,8 +7364,8 @@ if LE(3, g.rar) then
 if T(_M.msg) then
 do
 _M.msg.b = ""
-local _t493 = _M.msg.b
-_M.msg.a = _t493
+local _t496 = _M.msg.b
+_M.msg.a = _t496
 end
 end
 _M.find_ = OBJ({g = g, t = 1.6}, _K[75])
@@ -7289,9 +7408,9 @@ rows = ARR({}, 0)
 h = (T(_M.run.quit) and "포기하고 돌아왔다" or ((r.how == "escape") and "간신히 빠져나왔다" or ((r.how == "dead") and "쓰러졌다" or (T(r.deep) and (T(r.deep.win) and ("깊은 밤 " .. S(r.deep.n) .. " 통과") or "우두머리를 두고 나왔다") or (T(r.mini) and "길목 돌파" or (T(r.boss) and "구역 확보" or "무사 탈출"))))))
 z = _M.run.z.name
 do
-local _t494 = Object_keys(r.mats)
-for _t495 = 0, _t494.n - 1 do
-local k = _t494[_t495]
+local _t497 = Object_keys(r.mats)
+for _t498 = 0, _t497.n - 1 do
+local k = _t497[_t498]
 do
 if (T(r.mats[k]) or T(r.lost[k])) then
 push(rows, OBJ({a = _M.D.MATS[k].name, b = (S(r.mats[k]) .. (T(r.lost[k]) and ("  잃음 " .. S(r.lost[k])) or "")), bad = (not (not T(r.lost[k])))}, _K[77]))
@@ -7324,11 +7443,11 @@ if T(r.grave) then
 push(rows, OBJ({a = "쓰러진 자리", b = "다음에 되찾을 수 있다"}, _K[78]))
 end
 do
-local _t496, _t497 = ITER(r.gear), 0
-while _t497 < _t496.n do
+local _t499, _t500 = ITER(r.gear), 0
+while _t500 < _t499.n do
 local g
-g = _t496[_t497]
-_t497 = _t497 + 1
+g = _t499[_t500]
+_t500 = _t500 + 1
 do
 push(rows, OBJ({g = g}, _K[80]))
 end
@@ -7371,11 +7490,11 @@ _M.region("res", (x + 10), y0, 224, (298 - y0), function(Y)
 local y
 y = Y
 do
-local _t498, _t499 = ITER(rows), 0
-while _t499 < _t498.n do
+local _t501, _t502 = ITER(rows), 0
+while _t502 < _t501.n do
 local q
-q = _t498[_t499]
-_t499 = _t499 + 1
+q = _t501[_t502]
+_t502 = _t502 + 1
 do
 if T(q.f) then
 forEach(slice(q.f, 0, 8), function(k, i)
@@ -7421,26 +7540,26 @@ _M.tx(q[0], (x + 254), ((y0 + 2) + (i * 19)), 12, "#6a5564")
 _M.tx(S(q[1]), (x + 386), ((y0 + 2) + (i * 19)), 12, "#2a1d2c", "right")
 end)
 do
-local _t500 = r.deep
-if T(_t500) then
-_t500 = r.deep.got
+local _t503 = r.deep
+if T(_t503) then
+_t503 = r.deep.got
 end
-local _t502 = _t500
-if not T(_t502) then
-local _t501 = r.re
-if T(_t501) then
-_t501 = r.re.got
+local _t505 = _t503
+if not T(_t505) then
+local _t504 = r.re
+if T(_t504) then
+_t504 = r.re.got
 end
-_t502 = _t501
+_t505 = _t504
 end
-bx = _t502
+bx = _t505
 end
 do
-local _t503 = r.order
-if T(_t503) then
-_t503 = r.order.ok
+local _t506 = r.order
+if T(_t506) then
+_t506 = r.order.ok
 end
-ob = _t503
+ob = _t506
 end
 _M.btn((T(bx) and "보수 상자 열기" or (T(ob) and "의뢰 상자 열기" or "은신처로")), ((_M.W / 2) - 110), 314, 220, 36, _M.guard(function()
 local after
@@ -7507,11 +7626,11 @@ _M.V.lowfx((not T(_M.V.lowfx())))
 root.STORE.wr("fx", (T(_M.V.lowfx()) and "0" or "1"))
 end)
 do
-local _t504 = _M.run.boss
-if T(_t504) then
-_t504 = _M.run.boss.dead
+local _t507 = _M.run.boss
+if T(_t507) then
+_t507 = _M.run.boss.dead
 end
-dn = _t504
+dn = _t507
 end
 if T(_M.TR) then
 _M.btn("연습 끝내기", (x + 16), (y + 68), 308, 32, function()
@@ -7544,11 +7663,11 @@ if ((((T(_M.TR) or (not T(_M.run))) or T(_M.run.over)) or LT(0, _M.riseT)) or (T
 do return end
 end
 do
-local _t505 = t
-if not T(_t505) then
-_t505 = _M.kt
+local _t508 = t
+if not T(_t508) then
+_t508 = _M.kt
 end
-_M.kt = _t505
+_M.kt = _t508
 end
 _M.paused = true
 _M.mr = nil
@@ -7559,10 +7678,10 @@ _M.run:refresh()
 end
 _M.open(function()
 _M.R(0, 0, _M.W, _M.H, "rgba(10,8,16,.96)")
-forEach(ARR({[0] = ARR({[0] = "bag", ("가방")}, 2), ARR({[0] = "tree", ("성장")}, 2), (ARR({[0] = "map", ("지도")}, 2))}, 3), function(_t506, i)
+forEach(ARR({[0] = ARR({[0] = "bag", ("가방")}, 2), ARR({[0] = "tree", ("성장")}, 2), (ARR({[0] = "map", ("지도")}, 2))}, 3), function(_t509, i)
 local k, n
-k = _t506[0]
-n = _t506[1]
+k = _t509[0]
+n = _t509[1]
 return _M.btn(n, (8 + (i * 96)), 6, 92, 28, function()
 _M.kt = k
 _M.A.play("ui")
@@ -7570,19 +7689,19 @@ end, OBJ({c = ((_M.kt == k) and _M.PAPER or nil), dot = ((k == "tree") and _M.gd
 end)
 _M.btn("닫기", (_M.W - 100), 6, 92, 28, shut, OBJ({c = _M.CORAL}, _K[8]))
 _M.region(("k" .. S(_M.kt)), 8, 42, (_M.W - 16), (_M.H - 44), function(y)
-local _t508
+local _t511
 if (_M.kt == "bag") then
-_t508 = _M.bagP(8, y, (_M.W - 22))
+_t511 = _M.bagP(8, y, (_M.W - 22))
 else
-local _t507
+local _t510
 if (_M.kt == "tree") then
-_t507 = _M.grow(8, y, (_M.W - 22), false)
+_t510 = _M.grow(8, y, (_M.W - 22), false)
 else
-_t507 = _M.mapP(8, y, (_M.W - 22))
+_t510 = _M.mapP(8, y, (_M.W - 22))
 end
-_t508 = _t507
+_t511 = _t510
 end
-return _t508
+return _t511
 end)
 end, OBJ({solid = 1, kit = 1, esc = shut}, _K[83]))
 end
@@ -7604,9 +7723,9 @@ _M.tx("물건을 누르면 버릴 수 있다", (X + bw), (Y + 1), 10, _M.DIM, "r
 Y = (Y + 16)
 cells = ARR({}, 0)
 do
-local _t509 = Object_keys(_M.D.MATS)
-for _t510 = 0, _t509.n - 1 do
-local k = _t509[_t510]
+local _t512 = Object_keys(_M.D.MATS)
+for _t513 = 0, _t512.n - 1 do
+local k = _t512[_t513]
 do
 do
 local i
@@ -7624,11 +7743,11 @@ end
 end
 nm = LEN(cells)
 do
-local _t511, _t512 = ITER(r.grub), 0
-while _t512 < _t511.n do
+local _t514, _t515 = ITER(r.grub), 0
+while _t515 < _t514.n do
 local k
-k = _t511[_t512]
-_t512 = _t512 + 1
+k = _t514[_t515]
+_t515 = _t515 + 1
 do
 push(cells, ("*" .. S(k)))
 end
@@ -7653,15 +7772,15 @@ a = (X + (MOD(i, per) * 27))
 b = (Y + (Mfloor((i / per)) * 27))
 k = cells[i]
 do
-local _t514 = a
-local _t515 = b
-local _t513
+local _t517 = a
+local _t518 = b
+local _t516
 if (T(k) and (_M.bs == k)) then
-_t513 = _M.PAN2
+_t516 = _M.PAN2
 else
-_t513 = "#0d0a14"
+_t516 = "#0d0a14"
 end
-_M.box(_t514, _t515, 25, 25, _t513, ((T(k) and (_M.bs == k)) and "#fff" or "#3a3248"))
+_M.box(_t517, _t518, 25, 25, _t516, ((T(k) and (_M.bs == k)) and "#fff" or "#3a3248"))
 end
 if (T(k) and LE(nm, i)) then
 local gi0
@@ -7680,13 +7799,13 @@ if T(k) then
 _M.ic(_M.D.MICON[k], (a + 4), (b + 4), 17, _M.D.MATS[k].color)
 _M.hit(a, b, 26, 26, function()
 do
-local _t516
+local _t519
 if (_M.bs == k) then
-_t516 = nil
+_t519 = nil
 else
-_t516 = k
+_t519 = k
 end
-_M.bs = _t516
+_M.bs = _t519
 end
 _M.bg = (-1)
 _M.A.play("ui")
@@ -7712,14 +7831,14 @@ return (not T(q))
 end)
 _M.btn("도시락에 담기", (X + 170), Y, 94, 22, function()
 do
-local _t518 = g
-local _t517
+local _t521 = g
+local _t520
 if T(_M.D.GRUB[g].d) then
-_t517 = (_M.P.day + _M.D.GRUB[g].d)
+_t520 = (_M.P.day + _M.D.GRUB[g].d)
 else
-_t517 = 0
+_t520 = 0
 end
-_M.P.pocket[fr0] = OBJ({k = _t518, d = _t517}, _K[84])
+_M.P.pocket[fr0] = OBJ({k = _t521, d = _t520}, _K[84])
 end
 r:tossGrub(_M.bg)
 _M.bg = (-1)
@@ -7742,10 +7861,10 @@ Y = (Y + 28)
 end
 fr = Object_entries(r.free)
 if TN(LEN(fr)) then
-Y = (_M.pa(("우두머리 전리품(칸을 쓰지 않음): " .. join(map(fr, function(_t519)
+Y = (_M.pa(("우두머리 전리품(칸을 쓰지 않음): " .. join(map(fr, function(_t522)
 local k, v
-k = _t519[0]
-v = _t519[1]
+k = _t522[0]
+v = _t522[1]
 return (S(_M.D.MATS[k].name) .. " " .. S(v))
 end), ", ")), X, Y, bw, 10, _M.DIM) + 3)
 end
@@ -7809,23 +7928,23 @@ local a, b
 a = (X + (MOD(i, 2) * (fw + 5)))
 b = (Y + (Mfloor((i / 2)) * 39))
 do
-local _t525 = q.f.name
-local _t526 = a
-local _t527 = b
-local _t528 = fw
-local _t524 = (not T(q.ok))
-local _t523
+local _t528 = q.f.name
+local _t529 = a
+local _t530 = b
+local _t531 = fw
+local _t527 = (not T(q.ok))
+local _t526
 if T(q.why) then
-_t523 = q.why
+_t526 = q.why
 else
-_t523 = (join(map(Object_entries(q.f.cost), function(_t522)
+_t526 = (join(map(Object_entries(q.f.cost), function(_t525)
 local k, v
-k = _t522[0]
-v = _t522[1]
+k = _t525[0]
+v = _t525[1]
 return (S(_M.D.MATS[k].name) .. " " .. S(v))
 end), " ") .. " · " .. S(q.f.desc) .. (((q.left == nil) or (q.left == nil)) and "" or (" · " .. S(q.left) .. "번")))
 end
-_M.btn(_t525, _t526, _t527, _t528, 34, function()
+_M.btn(_t528, _t529, _t530, _t531, 34, function()
 local ev
 if T(r:field(q.k)) then
 _M.A.play((T(_M.D.FIELD[q.k].heal) and "heal" or "loot"))
@@ -7835,11 +7954,11 @@ return (e.t ~= "field")
 end)
 SETLEN(r.ev, 0)
 do
-local _t520, _t521 = ITER(ev), 0
-while _t521 < _t520.n do
+local _t523, _t524 = ITER(ev), 0
+while _t524 < _t523.n do
 local e
-e = _t520[_t521]
-_t521 = _t521 + 1
+e = _t523[_t524]
+_t524 = _t524 + 1
 do
 _M.V.event(e)
 _M.onEv(e)
@@ -7848,7 +7967,7 @@ end
 end
 _M.coF.field = 1
 _M.save()
-end, OBJ({off = _t524, sub = _t523}, _K[85]))
+end, OBJ({off = _t527, sub = _t526}, _K[85]))
 end
 end)
 Y = (Y + ((3 * 39) + 4))
@@ -7858,11 +7977,11 @@ else
 Y = (_M.pa((S(_M.D.SLOT[_M.gs].name) .. " 부위가 비어 있다"), X, Y, bw, 12, _M.DIM) + 4)
 end
 do
-local _t529, _t530 = ITER(opt), 0
-while _t530 < _t529.n do
+local _t532, _t533 = ITER(opt), 0
+while _t533 < _t532.n do
 local g
-g = _t529[_t530]
-_t530 = _t530 + 1
+g = _t532[_t533]
+_t533 = _t533 + 1
 do
 Y = _M.gcard(g, X, Y, bw, 0, true)
 end
@@ -7877,15 +7996,15 @@ local r, all, vis, r0, cn, rn, PW, PH, ox, goal, cx, cy, s, nm, bx, bw, bh, Y, n
 r = _M.run
 all = (not (not T(_M.P.tree.l3)))
 vis = filter(r.rooms, function(q)
-local _t531 = (all or r:known(q.id))
-if not T(_t531) then
-_t531 = (q.kind == "boss")
+local _t534 = (all or r:known(q.id))
+if not T(_t534) then
+_t534 = (q.kind == "boss")
 end
-local _t532 = _t531
-if not T(_t532) then
-_t532 = (q.kind == "exit")
+local _t535 = _t534
+if not T(_t535) then
+_t535 = (q.kind == "exit")
 end
-return _t532
+return _t535
 end)
 r0 = MminV(UNPACK(map(r.rooms, function(q)
 return q.r
@@ -7900,17 +8019,17 @@ PW = Mmin(100, (w_ / cn))
 PH = Mmin(56, (190 / rn))
 ox = (x + ((w_ - (PW * cn)) / 2))
 do
-local _t533
+local _t536
 if (T(r.order) and (not T(r.order.done))) then
-_t533 = concat(map(filter(r.order.pts, function(a)
+_t536 = concat(map(filter(r.order.pts, function(a)
 return (not T(a.done))
 end), function(a)
 return a.room
 end), ((T(r.order.foe) and (not T(r.order.foe.dead))) and ARR({[0] = r.order.foe.room}, 1) or ARR({}, 0)))
 else
-_t533 = ARR({}, 0)
+_t536 = ARR({}, 0)
 end
-goal = _t533
+goal = _t536
 end
 cx = function(q)
 return ((ox + (q.c * PW)) + (PW / 2))
@@ -7919,22 +8038,22 @@ cy = function(q)
 return ((y + ((q.r - r0) * PH)) + (PH / 2))
 end
 do
-local _t534
+local _t537
 if (((_M.mr ~= nil) and T(r.rooms[_M.mr])) and includes(vis, r.rooms[_M.mr])) then
-_t534 = r.rooms[_M.mr]
+_t537 = r.rooms[_M.mr]
 else
-_t534 = r.room
+_t537 = r.room
 end
-s = _t534
+s = _t537
 end
 nm = function(q)
-local _t535
+local _t538
 if (T(q.visited) or all) then
-_t535 = q.name
+_t538 = q.name
 else
-_t535 = _M.D.HINT[q.kind]
+_t538 = _M.D.HINT[q.kind]
 end
-return _t535
+return _t538
 end
 bx = function(q)
 return (T(q.visited) and LEN(filter(q.conts, function(c)
@@ -7942,11 +8061,11 @@ return (((not T(c.done)) and (not T(c.hid))) and (not T(c.lock)))
 end)) or 0)
 end
 do
-local _t536, _t537 = ITER(r.links), 0
-while _t537 < _t536.n do
+local _t539, _t540 = ITER(r.links), 0
+while _t540 < _t539.n do
 local l
-l = _t536[_t537]
-_t537 = _t537 + 1
+l = _t539[_t540]
+_t540 = _t540 + 1
 repeat
 do
 local a, b
@@ -7968,24 +8087,24 @@ end
 bw = (PW - 8)
 bh = Mmin(38, (PH - 8))
 do
-local _t538, _t539 = ITER(vis), 0
-while _t539 < _t538.n do
+local _t541, _t542 = ITER(vis), 0
+while _t542 < _t541.n do
 local q
-q = _t538[_t539]
-_t539 = _t539 + 1
+q = _t541[_t542]
+_t542 = _t542 + 1
 do
 local X, Y, me, col, nt, ln
 X = (cx(q) - (bw / 2))
 Y = (cy(q) - (bh / 2))
 me = (q == r.room)
 do
-local _t540
+local _t543
 if (q.kind == "boss") then
-_t540 = _M.CORAL
+_t543 = _M.CORAL
 else
-_t540 = (((q.kind == "exit") or (q.kind == "start")) and "#39e08c" or ((q.kind == "secret") and _M.GOLD or "#d8cde0"))
+_t543 = (((q.kind == "exit") or (q.kind == "start")) and "#39e08c" or ((q.kind == "secret") and _M.GOLD or "#d8cde0"))
 end
-col = _t540
+col = _t543
 end
 nt = nm(q)
 _M.box(X, Y, bw, bh, (me and (T(r.room.hot) and "#7a2415" or "#14564a") or (T(q.visited) and "#3b3150" or "#17121f")), ((q == s) and "#fff" or (me and _M.MINT or col)))
@@ -8029,11 +8148,11 @@ SETLEN(r.ev, 0)
 _M.closeM()
 _M.paused = false
 do
-local _t541, _t542 = ITER(ev), 0
-while _t542 < _t541.n do
+local _t544, _t545 = ITER(ev), 0
+while _t545 < _t544.n do
 local e
-e = _t541[_t542]
-_t542 = _t542 + 1
+e = _t544[_t545]
+_t545 = _t545 + 1
 do
 _M.V.event(e)
 _M.onEv(e)
@@ -8096,12 +8215,12 @@ do return end
 end
 o = nil
 do
-local _t543, _t544, _t545 = pcall(function()
+local _t546, _t547, _t548 = pcall(function()
 o = JSON_parse(t)
 end)
-if _t543 and _t544 == RET then return _t545 end
-if not _t543 then
-local e = _t544
+if _t546 and _t547 == RET then return _t548 end
+if not _t546 then
+local e = _t547
 do return end
 end
 end
@@ -8109,9 +8228,9 @@ if ((((not T(o)) or (not T(o.pad))) or (not T(o.hud))) or (not T(o.keys))) then
 do return end
 end
 do
-local _t546 = Object_keys(_M.CFG)
-for _t547 = 0, _t546.n - 1 do
-local k = _t546[_t547]
+local _t549 = Object_keys(_M.CFG)
+for _t550 = 0, _t549.n - 1 do
+local k = _t549[_t550]
 do
 if ((o[k] ~= nil) and (o[k] ~= nil)) then
 _M.CFG[k] = o[k]
@@ -8133,23 +8252,23 @@ end
 _M.padAt = function(k)
 local c, r
 do
-local _t548 = _M.CFG.pad[k]
-if not T(_t548) then
-_t548 = _M.padDef(k)
+local _t551 = _M.CFG.pad[k]
+if not T(_t551) then
+_t551 = _M.padDef(k)
 end
-c = _t548
+c = _t551
 end
 r = (c.s / 2)
 do
-local _t551 = r
-local _t550 = (_M.W - r)
-local _t549
+local _t554 = r
+local _t553 = (_M.W - r)
+local _t552
 if (c.a == "l") then
-_t549 = c.x
+_t552 = c.x
 else
-_t549 = (_M.W - c.x)
+_t552 = (_M.W - c.x)
 end
-return OBJ({x = Mmax(_t551, Mmin(_t550, _t549)), y = Mmax(r, Mmin((_M.H - r), (_M.H - c.y))), r = r, off = c.off}, _K[90])
+return OBJ({x = Mmax(_t554, Mmin(_t553, _t552)), y = Mmax(r, Mmin((_M.H - r), (_M.H - c.y))), r = r, off = c.off}, _K[90])
 end
 end
 _M.mid = function()
@@ -8170,9 +8289,9 @@ return ARR({[0] = (_M.W - 92), 40, 84, (26)}, 4)
 end}, _K[91]), note = OBJ({n = "안내·우두머리", a = "c", b = function()
 local c, w_
 do
-local _t552 = _M.mid()
-c = _t552[0]
-w_ = _t552[1]
+local _t555 = _M.mid()
+c = _t555[0]
+w_ = _t555[1]
 end
 do
 return ARR({[0] = (c - (w_ / 2)), 4, w_, (50)}, 4)
@@ -8200,13 +8319,13 @@ end
 w_ = (b[2] * c.s)
 h = (b[3] * c.s)
 do
-local _t553
+local _t556
 if (c.a == "l") then
-_t553 = c.x
+_t556 = c.x
 else
-_t553 = ((c.a == "r") and ((_M.W - c.x) - w_) or (((_M.W / 2) + c.x) - (w_ / 2)))
+_t556 = ((c.a == "r") and ((_M.W - c.x) - w_) or (((_M.W / 2) + c.x) - (w_ / 2)))
 end
-x = _t553
+x = _t556
 end
 do
 return ARR({[0] = Mmax(0, Mmin((_M.W - w_), x)), Mmax(0, Mmin((_M.H - h), c.y)), w_, h, c.s, ((not (not T(c.off))))}, 6)
@@ -8238,68 +8357,68 @@ local b, w_, c, m, a
 b = _M.GRP[k].b()
 w_ = (b[2] * sc)
 do
-local _t554 = _M.CFG.hud[k]
-if not T(_t554) then
-_t554 = OBJ({}, nil)
-end
-c = _t554
-end
-m = (x + (w_ / 2))
-a = (LT(m, (_M.W * 0.36)) and "l" or (LT((_M.W * 0.64), m) and "r" or "c"))
-do
-local _t556 = a
-local _t555
-if (a == "l") then
-_t555 = x
-else
-_t555 = ((a == "r") and ((_M.W - x) - w_) or (m - (_M.W / 2)))
-end
-_M.CFG.hud[k] = OBJ({a = _t556, x = Mround(_t555), y = Mround(y), s = sc, off = (not (not T(c.off)))}, _K[94])
-end
-end
-_M.setPad = function(k, x, y, sc)
-local c, a
-do
-local _t557 = _M.CFG.pad[k]
+local _t557 = _M.CFG.hud[k]
 if not T(_t557) then
 _t557 = OBJ({}, nil)
 end
 c = _t557
 end
-a = (LT(x, (_M.W / 2)) and "l" or "r")
+m = (x + (w_ / 2))
+a = (LT(m, (_M.W * 0.36)) and "l" or (LT((_M.W * 0.64), m) and "r" or "c"))
 do
 local _t559 = a
 local _t558
 if (a == "l") then
 _t558 = x
 else
-_t558 = (_M.W - x)
+_t558 = ((a == "r") and ((_M.W - x) - w_) or (m - (_M.W / 2)))
 end
-_M.CFG.pad[k] = OBJ({a = _t559, x = Mround(_t558), y = Mround((_M.H - y)), s = sc, off = (not (not T(c.off)))}, _K[94])
+_M.CFG.hud[k] = OBJ({a = _t559, x = Mround(_t558), y = Mround(y), s = sc, off = (not (not T(c.off)))}, _K[94])
+end
+end
+_M.setPad = function(k, x, y, sc)
+local c, a
+do
+local _t560 = _M.CFG.pad[k]
+if not T(_t560) then
+_t560 = OBJ({}, nil)
+end
+c = _t560
+end
+a = (LT(x, (_M.W / 2)) and "l" or "r")
+do
+local _t562 = a
+local _t561
+if (a == "l") then
+_t561 = x
+else
+_t561 = (_M.W - x)
+end
+_M.CFG.pad[k] = OBJ({a = _t562, x = Mround(_t561), y = Mround((_M.H - y)), s = sc, off = (not (not T(c.off)))}, _K[94])
 end
 end
 _M.flip = function()
 do
-local _t560 = Object_keys(_M.PADN)
-for _t561 = 0, _t560.n - 1 do
-local k = _t560[_t561]
+local _t563 = Object_keys(_M.PADN)
+for _t564 = 0, _t563.n - 1 do
+local k = _t563[_t564]
 do
 local c
 do
-local _t562 = _M.CFG.pad[k]
-if not T(_t562) then
-_t562 = _M.padDef(k)
+local _t565 = _M.CFG.pad[k]
+if not T(_t565) then
+_t565 = _M.padDef(k)
 end
-c = _t562
+c = _t565
 end
 _M.CFG.pad[k] = OBJ({a = ((c.a == "l") and "r" or "l"), x = c.x, y = c.y, s = c.s, off = (not (not T(c.off)))}, _K[94])
 end
 end
 end
 do
-local _t563 = Object_keys(_M.GRP)
-for _t564 = 0, _t563.n - 1 do
-local k = _t563[_t564]
+local _t566 = Object_keys(_M.GRP)
+for _t567 = 0, _t566.n - 1 do
+local k = _t566[_t567]
 do
 if (k ~= "bar") then
 local q
@@ -8319,9 +8438,9 @@ _M.flip()
 end
 if (n == "big") then
 do
-local _t565 = Object_keys(_M.BIG)
-for _t566 = 0, _t565.n - 1 do
-local k = _t565[_t566]
+local _t568 = Object_keys(_M.BIG)
+for _t569 = 0, _t568.n - 1 do
+local k = _t568[_t569]
 do
 _M.CFG.pad[k] = OBJ({a = "r", x = _M.BIG[k][1], y = _M.BIG[k][2], s = _M.BIG[k][0], off = false}, _K[94])
 end
@@ -8332,11 +8451,11 @@ end
 if (n == "mini") then
 _M.CFG.pa = 0.5
 do
-local _t567, _t568 = ITER(ARR({[0] = "map", ("streak")}, 2)), 0
-while _t568 < _t567.n do
+local _t570, _t571 = ITER(ARR({[0] = "map", ("streak")}, 2)), 0
+while _t571 < _t570.n do
 local k
-k = _t567[_t568]
-_t568 = _t568 + 1
+k = _t570[_t571]
+_t571 = _t571 + 1
 do
 local q
 q = _M.grpAt(k)
@@ -8346,9 +8465,9 @@ end
 end
 end
 do
-local _t569 = Object_keys(_M.PADN)
-for _t570 = 0, _t569.n - 1 do
-local k = _t569[_t570]
+local _t572 = Object_keys(_M.PADN)
+for _t573 = 0, _t572.n - 1 do
+local k = _t572[_t573]
 do
 local c
 c = _M.padDef(k)
@@ -8365,9 +8484,9 @@ _M.KNM = OBJ({space = "Space", lshift = "Shift", rshift = "오른쪽 Shift", lct
 _M.actOf = function(k)
 local d
 do
-local _t571 = Object_keys(_M.CFG.keys)
-for _t572 = 0, _t571.n - 1 do
-local a = _t571[_t572]
+local _t574 = Object_keys(_M.CFG.keys)
+for _t575 = 0, _t574.n - 1 do
+local a = _t574[_t575]
 do
 if (_M.CFG.keys[a] == k) then
 do
@@ -8379,33 +8498,33 @@ end
 end
 d = _M.DEFK[k]
 do
-local _t573
+local _t576
 if (T(d) and (((((not T(_M.CFG.keys[d])) or (k == "left")) or (k == "right")) or (k == "down")) or (k == "up"))) then
-_t573 = d
+_t576 = d
 else
-_t573 = nil
+_t576 = nil
 end
-return _t573
+return _t576
 end
 end
 _M.keyOf = function(a)
-local _t574 = _M.CFG.keys[a]
-if not T(_t574) then
-_t574 = find(_M.ACTS, function(q)
+local _t577 = _M.CFG.keys[a]
+if not T(_t577) then
+_t577 = find(_M.ACTS, function(q)
 return (q[0] == a)
 end)[2]
 end
-return _t574
+return _t577
 end
 _M.keyNm = function(a)
 local k
 k = _M.keyOf(a)
 do
-local _t575 = _M.KNM[k]
-if not T(_t575) then
-_t575 = toUpperCase(k)
+local _t578 = _M.KNM[k]
+if not T(_t578) then
+_t578 = toUpperCase(k)
 end
-return _t575
+return _t578
 end
 end
 _M.disc = function(x, y, r, c)
@@ -8415,13 +8534,13 @@ _M.u:arc(x, y, r, 0, 6.2832)
 fill(_M.u)
 end
 _M.useT = function()
-local _t576
+local _t579
 if T(_M.run.near) then
-_t576 = OR(_M.D.CONTAINERS[_M.run.near.k].label, "뒤지기")
+_t579 = OR(_M.D.CONTAINERS[_M.run.near.k].label, "뒤지기")
 else
-_t576 = ((T(_M.run.nearExit) and (_M.run.nearExit.kind == "door")) and ((not T(_M.run:canPass(_M.run.nearExit))) and "" or (T(_M.run.room.hot) and "물러나기" or ((_M.run.nearExit.dir == "u") and "올라가기" or ((_M.run.nearExit.dir == "d") and "내려가기" or "들어가기")))) or ((T(_M.run.nearExit) and ((_M.run.nearExit.kind ~= "start") or LT(4, _M.run.t))) and "탈출" or ""))
+_t579 = ((T(_M.run.nearExit) and (_M.run.nearExit.kind == "door")) and ((not T(_M.run:canPass(_M.run.nearExit))) and "" or (T(_M.run.room.hot) and "물러나기" or ((_M.run.nearExit.dir == "u") and "올라가기" or ((_M.run.nearExit.dir == "d") and "내려가기" or "들어가기")))) or ((T(_M.run.nearExit) and ((_M.run.nearExit.kind ~= "start") or LT(4, _M.run.t))) and "탈출" or ""))
 end
-return _t576
+return _t579
 end
 _M.moveTx = function()
 return ((_M.CFG.mv == "btn") and "화살표 단추로 움직인다" or ((LT(_M.padAt("stick").x, (_M.W / 2)) and "왼쪽" or "오른쪽") .. "을 끌어 움직인다"))
@@ -8432,16 +8551,16 @@ g = _M.padAt("stick")
 k = (g.r / 42)
 if (_M.CFG.mv == "btn") then
 do
-local _t577, _t578 = ITER(ARR({[0] = ARR({[0] = "left", (-34), 0, 29, (3.1416)}, 5), ARR({[0] = "right", 34, 0, 29, (0)}, 5), (ARR({[0] = "down", 0, 44, 18, (1.5708)}, 5))}, 3)), 0
-while _t578 < _t577.n do
+local _t580, _t581 = ITER(ARR({[0] = ARR({[0] = "left", (-34), 0, 29, (3.1416)}, 5), ARR({[0] = "right", 34, 0, 29, (0)}, 5), (ARR({[0] = "down", 0, 44, 18, (1.5708)}, 5))}, 3)), 0
+while _t581 < _t580.n do
 local n, dx, dy, r, a
-local _t579 = _t577[_t578]
-n = _t579[0]
-dx = _t579[1]
-dy = _t579[2]
-r = _t579[3]
-a = _t579[4]
-_t578 = _t578 + 1
+local _t582 = _t580[_t581]
+n = _t582[0]
+dx = _t582[1]
+dy = _t582[2]
+r = _t582[3]
+a = _t582[4]
+_t581 = _t581 + 1
 do
 local x, y, R0, on
 x = (g.x + (dx * k))
@@ -8455,13 +8574,13 @@ _M.disc(x, y, (R0 - 2), (on and "#4a3f5e" or "#17121f"))
 _M.u.fillStyle = "#d8cde0"
 _M.u:beginPath()
 do
-local _t580, _t581 = ITER(ARR({[0] = ARR({[0] = 0, (0.5)}, 2), ARR({[0] = 2.3, (0.45)}, 2), (ARR({[0] = 3.98, (0.45)}, 2))}, 3)), 0
-while _t581 < _t580.n do
+local _t583, _t584 = ITER(ARR({[0] = ARR({[0] = 0, (0.5)}, 2), ARR({[0] = 2.3, (0.45)}, 2), (ARR({[0] = 3.98, (0.45)}, 2))}, 3)), 0
+while _t584 < _t583.n do
 local q, z
-local _t582 = _t580[_t581]
-q = _t582[0]
-z = _t582[1]
-_t581 = _t581 + 1
+local _t585 = _t583[_t584]
+q = _t585[0]
+z = _t585[1]
+_t584 = _t584 + 1
 do
 _M.u:lineTo((x + ((Mcos((a + q)) * R0) * z)), (y + ((Msin((a + q)) * R0) * z)))
 end
@@ -8475,43 +8594,43 @@ _M.u.globalAlpha = 1
 do return end
 end
 do
-local _t583
+local _t586
 if T(_M.stick) then
-_t583 = _M.stick.x
+_t586 = _M.stick.x
 else
-_t583 = g.x
+_t586 = g.x
 end
-sx = _t583
+sx = _t586
 end
 do
-local _t584
+local _t587
 if T(_M.stick) then
-_t584 = _M.stick.y
+_t587 = _M.stick.y
 else
-_t584 = g.y
+_t587 = g.y
 end
-sy = _t584
+sy = _t587
 end
 _M.u.globalAlpha = (T(_M.stick) and 0.7 or (_M.CFG.pa * 0.48))
 _M.disc(sx, sy, g.r, "rgba(216,205,224,.5)")
 _M.disc(sx, sy, (g.r - 2), "rgba(18,14,26,.7)")
 do
-local _t586 = sx
-local _t585
+local _t589 = sx
+local _t588
 if T(_M.stick) then
-_t585 = _M.stick.kx
+_t588 = _M.stick.kx
 else
-_t585 = 0
+_t588 = 0
 end
-local _t589 = (_t586 + _t585)
-local _t588 = sy
-local _t587
+local _t592 = (_t589 + _t588)
+local _t591 = sy
+local _t590
 if T(_M.stick) then
-_t587 = _M.stick.ky
+_t590 = _M.stick.ky
 else
-_t587 = 0
+_t590 = 0
 end
-_M.disc(_t589, (_t588 + _t587), (18 * k), "#d8cde0")
+_M.disc(_t592, (_t591 + _t590), (18 * k), "#d8cde0")
 end
 _M.u.globalAlpha = 1
 end
@@ -8523,16 +8642,16 @@ _M.u:beginPath()
 _M.u:arc(x, y, (r - 3), 0, 6.2832)
 _M.u:clip()
 _M.pic((("tf" .. S(q.face)) .. S(z)), (x - (z / 2)), (y - (z / 2)), z, z, function(c)
-local _t591 = c
-local _t592 = q.face
-local _t593 = OBJ({}, nil)
-local _t590
+local _t594 = c
+local _t595 = q.face
+local _t596 = OBJ({}, nil)
+local _t593
 if T(_M.run.mate) then
-_t590 = _M.V.look(_M.run.mate)
+_t593 = _M.V.look(_M.run.mate)
 else
-_t590 = _M.V.kit(q.face)
+_t593 = _M.V.kit(q.face)
 end
-return _M.V.portrait(_t591, _t592, _t593, OBJ({face = 1, look = _t590}, _K[55]))
+return _M.V.portrait(_t594, _t595, _t596, OBJ({face = 1, look = _t593}, _K[55]))
 end)
 _M.u:restore()
 _M.R((x - (r * 0.7)), (y + (r * 0.62)), (r * 1.4), 5, "#0a0710")
@@ -8569,11 +8688,11 @@ s = _M.run.st
 ids = _M.E.skillsOf(_M.run.cp)
 ut = (T(p.search) and "" or _M.useT())
 do
-local _t594 = s.charge
-if T(_t594) then
-_t594 = LE(3, p.chg)
+local _t597 = s.charge
+if T(_t597) then
+_t597 = LE(3, p.chg)
 end
-free = _t594
+free = _t597
 end
 info = OBJ({}, nil)
 forEach(ARR({[0] = "q", "e", ("r")}, 3), function(k, i)
@@ -8600,9 +8719,9 @@ if T(ut) then
 info.use = OBJ({t = ut, c = _M.GOLD}, _K[102])
 end
 do
-local _t595 = Object_keys(_M.LAND)
-for _t596 = 0, _t595.n - 1 do
-local k = _t595[_t596]
+local _t598 = Object_keys(_M.LAND)
+for _t599 = 0, _t598.n - 1 do
+local k = _t598[_t599]
 repeat
 do
 local q, g, x, y, r, on, hint, no, z
@@ -8616,54 +8735,54 @@ y = g.y
 r = g.r
 on = (not (not T(_M.inp.held[k])))
 do
-local _t597 = _M.co
-if T(_t597) then
-_t597 = (_M.co.bt == k)
+local _t600 = _M.co
+if T(_t600) then
+_t600 = (_M.co.bt == k)
 end
-local _t600 = _t597
-if not T(_t600) then
-local _t598 = _M.TR
-if T(_t598) then
-_t598 = _M.TR.cue
-end
-local _t599 = _t598
-if T(_t599) then
-_t599 = (_M.TR.cue[0] == k)
-end
-_t600 = _t599
-end
-local _t601 = _t600
+local _t603 = _t600
+if not T(_t603) then
+local _t601 = _M.TR
 if T(_t601) then
-_t601 = (Msin((_M.clock * 10)) > 0)
+_t601 = _M.TR.cue
 end
-hint = _t601
+local _t602 = _t601
+if T(_t602) then
+_t602 = (_M.TR.cue[0] == k)
+end
+_t603 = _t602
+end
+local _t604 = _t603
+if T(_t604) then
+_t604 = (Msin((_M.clock * 10)) > 0)
+end
+hint = _t604
 end
 do
-local _t602 = _M.deny[k]
-if T(_t602) then
-_t602 = ((_M.clock - _M.deny[k]) < 0.25)
+local _t605 = _M.deny[k]
+if T(_t605) then
+_t605 = ((_M.clock - _M.deny[k]) < 0.25)
 end
-no = _t602
+no = _t605
 end
 push(_M.pads, OBJ({k = k, x = x, y = y, r = r}, _K[103]))
 _M.u.globalAlpha = (_M.CFG.pa * (T(q.off) and 0.52 or 1))
 do
-local _t605 = x
-local _t606 = y
-local _t607 = r
-local _t604
+local _t608 = x
+local _t609 = y
+local _t610 = r
+local _t607
 if T(hint) then
-_t604 = "#fff"
+_t607 = "#fff"
 else
-local _t603
+local _t606
 if T(no) then
-_t603 = _M.CORAL
+_t606 = _M.CORAL
 else
-_t603 = (LT(0, q.cd) and "#5a5068" or q.c)
+_t606 = (LT(0, q.cd) and "#5a5068" or q.c)
 end
-_t604 = _t603
+_t607 = _t606
 end
-_M.disc(_t605, _t606, _t607, _t604)
+_M.disc(_t608, _t609, _t610, _t607)
 end
 _M.disc(x, y, (r - 2), (on and "#4a3f5e" or ((k == "use") and _M.GOLD or "#17121f")))
 if LT(0, q.cd) then
@@ -8707,52 +8826,52 @@ q = info[k]
 x = (x0 + (i * 36))
 y = (_M.H - 40)
 do
-local _t608 = _M.deny[k]
-if T(_t608) then
-_t608 = ((_M.clock - _M.deny[k]) < 0.25)
-end
-no = _t608
-end
-do
-local _t609 = _M.co
-if T(_t609) then
-_t609 = (_M.co.bt == k)
-end
-local _t612 = _t609
-if not T(_t612) then
-local _t610 = _M.TR
-if T(_t610) then
-_t610 = _M.TR.cue
-end
-local _t611 = _t610
+local _t611 = _M.deny[k]
 if T(_t611) then
-_t611 = (_M.TR.cue[0] == k)
+_t611 = ((_M.clock - _M.deny[k]) < 0.25)
 end
-_t612 = _t611
+no = _t611
 end
-local _t613 = _t612
-if T(_t613) then
-_t613 = (Msin((_M.clock * 10)) > 0)
-end
-hint = _t613
-end
-_M.u.globalAlpha = (T(q.off) and 0.5 or 0.95)
 do
-local _t616 = x
-local _t617 = y
-local _t615
-if T(hint) then
-_t615 = "#fff"
-else
-local _t614
-if T(no) then
-_t614 = _M.CORAL
-else
-_t614 = (LT(0, q.cd) and "#5a5068" or q.c)
+local _t612 = _M.co
+if T(_t612) then
+_t612 = (_M.co.bt == k)
+end
+local _t615 = _t612
+if not T(_t615) then
+local _t613 = _M.TR
+if T(_t613) then
+_t613 = _M.TR.cue
+end
+local _t614 = _t613
+if T(_t614) then
+_t614 = (_M.TR.cue[0] == k)
 end
 _t615 = _t614
 end
-_M.box(_t616, _t617, 32, 32, "#17121f", _t615)
+local _t616 = _t615
+if T(_t616) then
+_t616 = (Msin((_M.clock * 10)) > 0)
+end
+hint = _t616
+end
+_M.u.globalAlpha = (T(q.off) and 0.5 or 0.95)
+do
+local _t619 = x
+local _t620 = y
+local _t618
+if T(hint) then
+_t618 = "#fff"
+else
+local _t617
+if T(no) then
+_t617 = _M.CORAL
+else
+_t617 = (LT(0, q.cd) and "#5a5068" or q.c)
+end
+_t618 = _t617
+end
+_M.box(_t619, _t620, 32, 32, "#17121f", _t618)
 end
 if T(q.face) then
 _M.tagFace(q, (x + 16), (y + 16), 15)
@@ -8809,11 +8928,11 @@ do
 local X
 X = (-MOD(((_M.clock * (9 + (i * 6))) + (i * 300)), (_M.W + 200)))
 do
-local _t618, _t619 = ITER(ARR({[0] = 0, ((_M.W + 200))}, 2)), 0
-while _t619 < _t618.n do
+local _t621, _t622 = ITER(ARR({[0] = 0, ((_M.W + 200))}, 2)), 0
+while _t622 < _t621.n do
 local o
-o = _t618[_t619]
-_t619 = _t619 + 1
+o = _t621[_t622]
+_t622 = _t622 + 1
 do
 _M.pic(("fog" .. S(i)), (X + o), (90 + (i * 60)), (_M.W + 200), 130, function(c)
 local q
@@ -8881,14 +9000,14 @@ _M.pic((("hf" .. S(_M.run.cp.char)) .. S(JSON_stringify(_M.run.cp.eq))), 8, 8, 3
 return _M.V.portrait(c, _M.run.cp.char, OBJ({}, nil), OBJ({face = 1, look = _M.V.look(_M.run.cp)}, _K[55]))
 end)
 do
-local _t621 = _M.P.lv
-local _t620
+local _t624 = _M.P.lv
+local _t623
 if TN(LEN(_M.run.cp.jobs)) then
-_t620 = _M.D.JOBS[_M.run.cp.jobs[(LEN(_M.run.cp.jobs) - 1)]].name
+_t623 = _M.D.JOBS[_M.run.cp.jobs[(LEN(_M.run.cp.jobs) - 1)]].name
 else
-_t620 = _M.D.CHARS[_M.run.cp.char].role
+_t623 = _M.D.CHARS[_M.run.cp.char].role
 end
-_M.tx(("Lv " .. S(_t621) .. " " .. S(_t620)), 53, 6, 12, _M.FG, "left", _M.INK)
+_M.tx(("Lv " .. S(_t624) .. " " .. S(_t623)), 53, 6, 12, _M.FG, "left", _M.INK)
 end
 hk = (p.hp / s.hp)
 _M.box(52, 21, 146, 13, "#0a0710")
@@ -8903,14 +9022,14 @@ end
 _M.tx((S(Mceil(p.hp)) .. "/" .. S(s.hp)), 125, 22, 10, "#fff", "center", _M.INK)
 _M.box(52, 35, 116, 8, "#0a0710")
 do
-local _t623 = (p.stam / s.stam)
-local _t622
+local _t626 = (p.stam / s.stam)
+local _t625
 if ((_M.clock - _M.tired) < 0.4) then
-_t622 = _M.CORAL
+_t625 = _M.CORAL
 else
-_t622 = _M.MINT
+_t625 = _M.MINT
 end
-_M.gauge(54, 37, 112, 4, _t623, _t622, "#173a34")
+_M.gauge(54, 37, 112, 4, _t626, _t625, "#173a34")
 end
 _M.box(52, 44, 116, 6, "#0a0710")
 _M.gauge(54, 46, 112, 2, (_M.P.xp / _M.E.xpNeed(_M.P.lv)), _M.GOLD, "#3a3018")
@@ -8959,11 +9078,11 @@ end
 if T(_M.run.mini) then
 local d
 do
-local _t624 = _M.run.cap0
-if T(_t624) then
-_t624 = _M.run.cap0.dead
+local _t627 = _M.run.cap0
+if T(_t627) then
+_t627 = _M.run.cap0.dead
 end
-d = _t624
+d = _t627
 end
 _M.tx((T(d) and "길이 열렸다. 나가는 문으로" or ("길목 대장 " .. S(_M.D.MINI[_M.run.mini].cap))), 8, y, 12, (T(d) and _M.MINT or _M.GOLD), "left", _M.INK)
 y = (y + 16)
@@ -8972,14 +9091,14 @@ if T(_M.run.pal) then
 local a
 a = _M.run.pal
 do
-local _t626 = _M.D.FOLK[a.k].name
-local _t625
+local _t629 = _M.D.FOLK[a.k].name
+local _t628
 if LT(0, a.hp) then
-_t625 = slice("●●●", 0, a.hp)
+_t628 = slice("●●●", 0, a.hp)
 else
-_t625 = "물러났다"
+_t628 = "물러났다"
 end
-_M.tx((S(_t626) .. " " .. S(_t625)), 8, y, 12, (LT(0, a.hp) and "#a8ffd8" or "#8f8499"), "left", _M.INK)
+_M.tx((S(_t629) .. " " .. S(_t628)), 8, y, 12, (LT(0, a.hp) and "#a8ffd8" or "#8f8499"), "left", _M.INK)
 end
 y = (y + 16)
 end
@@ -8988,25 +9107,25 @@ if T(G) then
 local g
 g = _M.D.GOAL[G.id]
 do
-local _t629
+local _t632
 if T(G.done) then
-_t629 = g.done
+_t632 = g.done
 else
-local _t628
+local _t631
 if T(G.bad) then
-_t628 = g.bad
+_t631 = g.bad
 else
-local _t627
+local _t630
 if (T(G.on) or T(G.n)) then
-_t627 = g.b
+_t630 = g.b
 else
-_t627 = g.a
+_t630 = g.a
 end
-_t628 = (S(_t627) .. (((G.id == "hajun") and T(G.on)) and (" (" .. S(G.hp) .. ")") or (((G.id == "soyul") and T(G.on)) and (" " .. S(Mceil(G.t)) .. "초") or ((G.id == "taesik") and (" " .. S(G.n) .. "/2") or ""))))
+_t631 = (S(_t630) .. (((G.id == "hajun") and T(G.on)) and (" (" .. S(G.hp) .. ")") or (((G.id == "soyul") and T(G.on)) and (" " .. S(Mceil(G.t)) .. "초") or ((G.id == "taesik") and (" " .. S(G.n) .. "/2") or ""))))
 end
-_t629 = _t628
+_t632 = _t631
 end
-_M.tx(_t629, 8, y, 12, (T(G.done) and _M.MINT or (T(G.bad) and "#8f8499" or _M.CC[G.id])), "left", _M.INK)
+_M.tx(_t632, 8, y, 12, (T(G.done) and _M.MINT or (T(G.bad) and "#8f8499" or _M.CC[G.id])), "left", _M.INK)
 end
 y = (y + 16)
 end
@@ -9039,25 +9158,25 @@ end
 _M.grp("note", function()
 local cxm, cw, y, bossOn
 do
-local _t630 = _M.mid()
-cxm = _t630[0]
-cw = _t630[1]
+local _t633 = _M.mid()
+cxm = _t633[0]
+cw = _t633[1]
 end
 y = ((T(_M.run.night) and (not T(b))) and 8 or 10)
 do
-local _t631 = b
-if T(_t631) then
-_t631 = b.aware
+local _t634 = b
+if T(_t634) then
+_t634 = b.aware
 end
-local _t632 = _t631
-if T(_t632) then
-_t632 = (not T(b.dead))
+local _t635 = _t634
+if T(_t635) then
+_t635 = (not T(b.dead))
 end
-local _t633 = _t632
-if T(_t633) then
-_t633 = (not ((T(_M.hold) and T(_M.msg)) and (_M.msg.cls == "boss")))
+local _t636 = _t635
+if T(_t636) then
+_t636 = (not ((T(_M.hold) and T(_M.msg)) and (_M.msg.cls == "boss")))
 end
-bossOn = _t633
+bossOn = _t636
 end
 if T(bossOn) then
 local bw, k, bs
@@ -9078,38 +9197,38 @@ _M.gauge(((cxm - (bw / 2)) + 46), 38, (bw - 48), 6, k2, "#ff9a3c", "#3a2a1a")
 y = 51
 end
 do
-local _t635 = b.say
-if not T(_t635) then
-local _t634 = b.pair
-if T(_t634) then
-_t634 = b.pair.say
+local _t638 = b.say
+if not T(_t638) then
+local _t637 = b.pair
+if T(_t637) then
+_t637 = b.pair.say
 end
-_t635 = _t634
+_t638 = _t637
 end
-bs = _t635
+bs = _t638
 end
 if T(bs) then
 local q, t2, hd, n
 q = bs
 t2 = ("“" .. S(q.text) .. "”")
 do
-local _t636
+local _t639
 if T(q.show) then
-_t636 = (T(q.from) and (S(q.from) .. "의 " .. S(q.name)) or q.name)
+_t639 = (T(q.from) and (S(q.from) .. "의 " .. S(q.name)) or q.name)
 else
-_t636 = ""
+_t639 = ""
 end
-hd = _t636
+hd = _t639
 end
 do
-local _t638 = _M.tw(t2, 12)
-local _t637
+local _t641 = _M.tw(t2, 12)
+local _t640
 if T(hd) then
-_t637 = _M.tw(hd, 10)
+_t640 = _M.tw(hd, 10)
 else
-_t637 = 0
+_t640 = 0
 end
-n = (Mmax(_t638, _t637) + 16)
+n = (Mmax(_t641, _t640) + 16)
 end
 _M.box((cxm - (n / 2)), y, n, (T(hd) and 33 or 20), "rgba(5,3,8,.92)", _M.CORAL)
 if T(hd) then
@@ -9128,11 +9247,11 @@ y0 = Mmax((y + 4), (T(bossOn) and 70 or 60))
 _M.tx(_M.msg.a, (_M.W / 2), y0, sz, "#fff", "center", "#c51f1a")
 q = ((y0 + sz) + 6)
 do
-local _t639, _t640 = ITER(_M.wrap(_M.msg.b, (_M.W - 60), 12)), 0
-while _t640 < _t639.n do
+local _t642, _t643 = ITER(_M.wrap(_M.msg.b, (_M.W - 60), 12)), 0
+while _t643 < _t642.n do
 local l
-l = _t639[_t640]
-_t640 = _t640 + 1
+l = _t642[_t643]
+_t643 = _t643 + 1
 do
 _M.tx(l, (_M.W / 2), q, 12, "#ffe9d2", "center", _M.INK)
 q = (q + 16)
@@ -9145,19 +9264,19 @@ else
 if T(_M.co) then
 local t2, l, n
 do
-local _t642
+local _t645
 if (T(_M.touch) and (_M.co.id == "move")) then
-_t642 = _M.moveTx()
+_t645 = _M.moveTx()
 else
-local _t641
+local _t644
 if (T(_M.touch) or (not T(_M.co.key))) then
-_t641 = _M.co.text
+_t644 = _M.co.text
 else
-_t641 = ((T(_M.co.bt) and T(_M.CFG.keys[_M.co.bt])) and (S(_M.co.text) .. " (" .. S(_M.keyNm(_M.co.bt)) .. ")") or _M.co.key)
+_t644 = ((T(_M.co.bt) and T(_M.CFG.keys[_M.co.bt])) and (S(_M.co.text) .. " (" .. S(_M.keyNm(_M.co.bt)) .. ")") or _M.co.key)
 end
-_t642 = _t641
+_t645 = _t644
 end
-t2 = _t642
+t2 = _t645
 end
 l = _M.wrap(t2, (cw - 16), 12)
 n = (MmaxV(UNPACK(map(l, function(q)
@@ -9172,11 +9291,11 @@ end
 forEach(_M.notes, function(n)
 _M.u.globalAlpha = Mmin(1, (n.t * 4))
 do
-local _t643, _t644 = ITER(_M.wrap(n.s, cw, 12)), 0
-while _t644 < _t643.n do
+local _t646, _t647 = ITER(_M.wrap(n.s, cw, 12)), 0
+while _t647 < _t646.n do
 local l
-l = _t643[_t644]
-_t644 = _t644 + 1
+l = _t646[_t647]
+_t647 = _t647 + 1
 do
 local lw
 lw = (_M.tw(l, 12) + 12)
@@ -9197,19 +9316,19 @@ r = _M.D.RARITY[g.rar]
 w_ = Mmin(300, (_M.W - 330))
 x = ((_M.W / 2) - (w_ / 2))
 do
-local _t646
+local _t649
 if T(g.u) then
-_t646 = _M.D.UNIQUES[g.u].desc
+_t649 = _M.D.UNIQUES[g.u].desc
 else
-local _t645
+local _t648
 if (g.slot == "gun") then
-_t645 = _M.D.GUN[g.base].tip
+_t648 = _M.D.GUN[g.base].tip
 else
-_t645 = _M.gearLine(g)
+_t648 = _M.gearLine(g)
 end
-_t646 = _t645
+_t649 = _t648
 end
-l = _t646
+l = _t649
 end
 h = Mmax(48, (36 + _M.ph(l, (w_ - 60), 10)))
 _M.box(x, 44, w_, h, "rgba(12,8,18,.94)", r.color)
@@ -9223,11 +9342,11 @@ k = findIndex(_M.D.ZONES, function(z)
 return (z.part == _M.part.name)
 end)
 l = slice(filter(_M.P.path, function(q)
-local _t647 = _M.wayT(q)
-if T(_t647) then
-_t647 = _M.D.ZONES[_M.D.WAY[q].z].part
+local _t650 = _M.wayT(q)
+if T(_t650) then
+_t650 = _M.D.ZONES[_M.D.WAY[q].z].part
 end
-return _t647
+return _t650
 end), 0, 3)
 _M.box(((_M.W / 2) - 100), 96, 200, 92, "rgba(12,8,18,.95)", _M.MINT)
 do
@@ -9238,13 +9357,13 @@ if not LT(i, 3) then break end
 do
 local z, nw, j
 do
-local _t648
+local _t651
 if T(l[i]) then
-_t648 = _M.D.WAY[l[i]].z
+_t651 = _M.D.WAY[l[i]].z
 else
-_t648 = (-1)
+_t651 = (-1)
 end
-z = _t648
+z = _t651
 end
 nw = (z == k)
 j = (nw and (Mmax(0, (1 - (_M.part.t * 3))) * 30) or 0)
@@ -9272,10 +9391,10 @@ _M.grp("offer", function()
 local r, l, Y, w_, v
 r = _M.D.RARITY[o.g.rar]
 do
-local _t649 = _M.GRP.offer.b()
-l = _t649[0]
-Y = _t649[1]
-w_ = _t649[2]
+local _t652 = _M.GRP.offer.b()
+l = _t652[0]
+Y = _t652[1]
+w_ = _t652[2]
 end
 _M.box(l, Y, w_, 36, "rgba(12,8,18,.95)", r.color)
 _M.tx((S(r.name) .. " " .. S(_M.gname(o.g))), (l + 8), (Y + 4), 12, r.color)
@@ -9306,11 +9425,11 @@ w_ = (_M.W - 28)
 row = function(n, d, opts, cur, set_, o)
 local e, h, lw, bw, X
 do
-local _t650 = o
-if not T(_t650) then
-_t650 = OBJ({}, nil)
+local _t653 = o
+if not T(_t653) then
+_t653 = OBJ({}, nil)
 end
-e = _t650
+e = _t653
 end
 h = (T(d) and 42 or 34)
 lw = 118
@@ -9322,19 +9441,19 @@ end
 bw = Mmin(OR(e.w, 104), ((((w_ - lw) - 14) - (T(d) and 60 or 0)) / LEN(opts)))
 X = (((x + w_) - 8) - (bw * LEN(opts)))
 forEach(opts, function(q, i)
-local _t653 = q[1]
-local _t654 = (X + (i * bw))
-local _t655 = (y + ((h - 26) / 2))
-local _t656 = (bw - 5)
-local _t652 = (T(q[2]) and _M.INK or nil)
-local _t651 = q[2]
-if not T(_t651) then
-_t651 = ((cur == q[0]) and _M.PAPER or nil)
+local _t656 = q[1]
+local _t657 = (X + (i * bw))
+local _t658 = (y + ((h - 26) / 2))
+local _t659 = (bw - 5)
+local _t655 = (T(q[2]) and _M.INK or nil)
+local _t654 = q[2]
+if not T(_t654) then
+_t654 = ((cur == q[0]) and _M.PAPER or nil)
 end
-return _M.btn(_t653, _t654, _t655, _t656, 26, function()
+return _M.btn(_t656, _t657, _t658, _t659, 26, function()
 set_(q[0])
 _M.A.play("ui")
-end, OBJ({tc = _t652, c = _t651, ed = ((T(q[2]) and (cur == q[0])) and "#fff" or nil)}, _K[106]))
+end, OBJ({tc = _t655, c = _t654, ed = ((T(q[2]) and (cur == q[0])) and "#fff" or nil)}, _K[106]))
 end)
 y = (y + (h + 5))
 end
@@ -9428,11 +9547,11 @@ local cw
 _M.R(0, 0, _M.W, _M.H, _M.INK)
 _M.tx("키 바꾸기", 14, 9, 24, _M.FG, "left", "#3a1420")
 do
-local _t657 = note
-if not T(_t657) then
-_t657 = (T(wt) and "새로 쓸 키를 누른다. Esc 는 취소" or "바꿀 동작을 누른 뒤 새 키를 누른다")
+local _t660 = note
+if not T(_t660) then
+_t660 = (T(wt) and "새로 쓸 키를 누른다. Esc 는 취소" or "바꿀 동작을 누른 뒤 새 키를 누른다")
 end
-_M.tx(_t657, 128, 17, 12, (T(wt) and _M.GOLD or _M.DIM))
+_M.tx(_t660, 128, 17, 12, (T(wt) and _M.GOLD or _M.DIM))
 end
 _M.btn("다 됐다", (_M.W - 104), 8, 92, 28, back, OBJ({c = _M.CORAL}, _K[8]))
 cw = ((_M.W - 24) / 3)
@@ -9445,13 +9564,13 @@ _M.box(X, Y, (cw - 6), 37, _M.PAN, (on and _M.GOLD or "#3a3248"))
 _M.tx(a[1], (X + 10), (Y + 12), 12, _M.FG)
 _M.btn((on and "…" or _M.keyNm(a[0])), ((X + cw) - 98), (Y + 6), 84, 25, function()
 do
-local _t658
+local _t661
 if on then
-_t658 = nil
+_t661 = nil
 else
-_t658 = a[0]
+_t661 = a[0]
 end
-wt = _t658
+wt = _t661
 end
 note = ""
 _M.A.play("ui")
@@ -9504,20 +9623,20 @@ items = function()
 local o
 o = ARR({}, 0)
 do
-local _t659 = Object_keys(_M.GRP)
-for _t660 = 0, _t659.n - 1 do
-local k = _t659[_t660]
+local _t662 = Object_keys(_M.GRP)
+for _t663 = 0, _t662.n - 1 do
+local k = _t662[_t663]
 repeat
 do
 local q
 do
-local _t661
+local _t664
 if (k == "bar") then
-_t661 = _M.touch
+_t664 = _M.touch
 else
-_t661 = false
+_t664 = false
 end
-if T(_t661) then
+if T(_t664) then
 do break end
 end
 end
@@ -9529,9 +9648,9 @@ end
 end
 if T(_M.touch) then
 do
-local _t662 = Object_keys(_M.PADN)
-for _t663 = 0, _t662.n - 1 do
-local k = _t662[_t663]
+local _t665 = Object_keys(_M.PADN)
+for _t666 = 0, _t665.n - 1 do
+local k = _t665[_t666]
 do
 local q
 q = _M.padAt(k)
@@ -9614,11 +9733,11 @@ i = (i + 20)
 end
 end
 do
-local _t664, _t665 = ITER(items()), 0
-while _t665 < _t664.n do
+local _t667, _t668 = ITER(items()), 0
+while _t668 < _t667.n do
 local q
-q = _t664[_t665]
-_t665 = _t665 + 1
+q = _t667[_t668]
+_t668 = _t668 + 1
 do
 local on, c
 on = (q.k == ed.k)
@@ -9666,13 +9785,13 @@ end
 _M.box(X, Y, 300, 124, "rgba(18,14,26,.97)", "#7b708a")
 _M.R((X + 120), (Y + 5), 60, 3, "#7b708a")
 do
-local _t666
+local _t669
 if T(q) then
-_t666 = q.n
+_t669 = q.n
 else
-_t666 = "옮길 것을 끌어 보세요"
+_t669 = "옮길 것을 끌어 보세요"
 end
-_M.tx(_t666, (X + 12), (Y + 13), 15, (T(q) and _M.GOLD or _M.FG))
+_M.tx(_t669, (X + 12), (Y + 13), 15, (T(q) and _M.GOLD or _M.FG))
 end
 _M.btn("접기", (X + 246), (Y + 10), 46, 22, function()
 ed.fold = true
@@ -9737,11 +9856,11 @@ end
 b = nil
 bd = 1000000000
 do
-local _t667, _t668 = ITER(items()), 0
-while _t668 < _t667.n do
+local _t670, _t671 = ITER(items()), 0
+while _t671 < _t670.n do
 local q
-q = _t667[_t668]
-_t668 = _t668 + 1
+q = _t670[_t671]
+_t671 = _t671 + 1
 do
 local cx, cy, ins, d
 cx = (q.x + (q.w / 2))
@@ -9894,39 +10013,39 @@ m = _M.modal
 m.draw((_M.clock - m.at))
 end
 do
-local _t669 = _M.run
-if T(_t669) then
-_t669 = _M.run.gate
+local _t672 = _M.run
+if T(_t672) then
+_t672 = _M.run.gate
 end
-local _t670 = _t669
-if T(_t670) then
-_t670 = (not T(_M.run.over))
+local _t673 = _t672
+if T(_t673) then
+_t673 = (not T(_M.run.over))
 end
-boss = _t670
+boss = _t673
 end
 root.SYN.music(((T(_M.modal) and T(_M.modal["end"])) and "end" or ((_M.scene ~= "play") and "home" or (T(boss) and "boss" or ((T(_M.run) and T(_M.run.night)) and "night" or "day")))))
 do
-local _t674 = root.SYN
-local _t673 = dt
-local _t672 = _M.paused
-if not T(_t672) then
-local _t671 = _M.run
-if T(_t671) then
-_t671 = _M.run.over
+local _t677 = root.SYN
+local _t676 = dt
+local _t675 = _M.paused
+if not T(_t675) then
+local _t674 = _M.run
+if T(_t674) then
+_t674 = _M.run.over
 end
-_t672 = _t671
+_t675 = _t674
 end
-_t674.update(_t673, _t672)
+_t677.update(_t676, _t675)
 end
 end, game = function()
 do
-local _t675
+local _t678
 if ((_M.scene == "play") and (not ((T(_M.modal) and T(_M.modal.solid)) and (not T(_M.modal.kit))))) then
-_t675 = _M.cv
+_t678 = _M.cv
 else
-_t675 = nil
+_t678 = nil
 end
-return _t675
+return _t678
 end
 end, ui = function()
 do
@@ -9975,11 +10094,11 @@ local b, bd, g, near
 b = nil
 bd = 1000000000
 do
-local _t676, _t677 = ITER(_M.pads), 0
-while _t677 < _t676.n do
+local _t679, _t680 = ITER(_M.pads), 0
+while _t680 < _t679.n do
 local q
-q = _t676[_t677]
-_t677 = _t677 + 1
+q = _t679[_t680]
+_t680 = _t680 + 1
 do
 local d
 d = (Mhypot((q.x - x), (q.y - y)) - q.r)
@@ -10020,11 +10139,11 @@ do return end
 end
 q = nil
 do
-local _t678, _t679 = ITER(_M.regs), 0
-while _t679 < _t678.n do
+local _t681, _t682 = ITER(_M.regs), 0
+while _t682 < _t681.n do
 local g
-g = _t678[_t679]
-_t679 = _t679 + 1
+g = _t681[_t682]
+_t682 = _t682 + 1
 do
 if (((LE(g.x, x) and LT(x, (g.x + g.w))) and LE(g.y, y)) and LT(y, (g.y + g.h))) then
 q = g.q
@@ -10033,17 +10152,17 @@ end
 end
 end
 do
-local _t681 = id
-local _t682 = x
-local _t683 = y
-local _t684 = q
-local _t680
+local _t684 = id
+local _t685 = x
+local _t686 = y
+local _t687 = q
+local _t683
 if T(q) then
-_t680 = q.v
+_t683 = q.v
 else
-_t680 = 0
+_t683 = 0
 end
-_M.press = OBJ({id = _t681, x = _t682, y = _t683, mv = false, q = _t684, v0 = _t680}, _K[118])
+_M.press = OBJ({id = _t684, x = _t685, y = _t686, mv = false, q = _t687, v0 = _t683}, _K[118])
 end
 end, move = function(id, x, y)
 if ((T(_M.modal) and T(_M.modal.edit)) and (not T(_M.press))) then
@@ -10055,11 +10174,11 @@ local b, bd
 b = nil
 bd = 1000000000
 do
-local _t685, _t686 = ITER(_M.pads), 0
-while _t686 < _t685.n do
+local _t688, _t689 = ITER(_M.pads), 0
+while _t689 < _t688.n do
 local q
-q = _t685[_t686]
-_t686 = _t686 + 1
+q = _t688[_t689]
+_t689 = _t689 + 1
 do
 if T(q.dir) then
 local d
@@ -10154,11 +10273,11 @@ end
 end
 end, wheel = function(dy, x, y)
 do
-local _t687, _t688 = ITER(_M.regs), 0
-while _t688 < _t687.n do
+local _t690, _t691 = ITER(_M.regs), 0
+while _t691 < _t690.n do
 local g
-g = _t687[_t688]
-_t688 = _t688 + 1
+g = _t690[_t691]
+_t691 = _t691 + 1
 do
 if (((LE(g.x, x) and LT(x, (g.x + g.w))) and LE(g.y, y)) and LT(y, (g.y + g.h))) then
 g.q.v = Mmax(0, Mmin(g.q.max, (g.q.v - (dy * 36))))
@@ -10250,10 +10369,10 @@ end
 end, blur = function()
 do
 _M.dirs.down = 0
-local _t689 = _M.dirs.down
-_M.dirs.right = _t689
-local _t690 = _M.dirs.right
-_M.dirs.left = _t690
+local _t692 = _M.dirs.down
+_M.dirs.right = _t692
+local _t693 = _M.dirs.right
+_M.dirs.left = _t693
 end
 _M.inp.held = OBJ({}, nil)
 _M.stick = nil
@@ -10274,8 +10393,8 @@ return OBJ({run = _M.run, P = _M.P, S = _M.S_, modal = _M.modal, scene = _M.scen
 return _M.TR
 end, endT = _M.endTrain, setTk = function(k)
 _M.tk = k
-local _t691 = _M.tk
-return _t691
+local _t694 = _M.tk
+return _t694
 end, pickM = function()
 _M.scene = "title"
 _M.pick = true
@@ -10284,16 +10403,16 @@ _M.bench = b
 _M.fsel = f
 end, setSub = function(t)
 _M.sub = t
-local _t692 = _M.sub
-return _t692
+local _t695 = _M.sub
+return _t695
 end, setGs = function(t)
 _M.gs = t
-local _t693 = _M.gs
-return _t693
+local _t696 = _M.gs
+return _t696
 end, setCat = function(t)
 _M.cat = t
-local _t694 = _M.cat
-return _t694
+local _t697 = _M.cat
+return _t697
 end, setP = function(p)
 _M.P = p
 _M.S_.slots[p.char] = p
@@ -10305,25 +10424,25 @@ _M.sel = k
 end
 end, setWay = function(v)
 _M.wayN = v
-local _t695 = _M.wayN
-return _t695
+local _t698 = _M.wayN
+return _t698
 end, setSide = function(v, n)
 _M.side = v
 if T(n) then
 _M.nodeN = n
 end
-end, northM = _M.northM, win2 = _M.win2, after = _M.after, room = function(k)
+end, northM = _M.northM, win2 = _M.win2, after = _M.after, againM = _M.againM, room = function(k)
 _M.rm = k
-local _t696 = _M.rm
-return _t696
+local _t699 = _M.rm
+return _t699
 end, scroll = function(k, v)
 if T(_M.scr[k]) then
 _M.scr[k].v = v
 end
 end, editor = _M.editor, keysM = _M.keysM, preset = _M.preset, CFG = _M.CFG, padAt = _M.padAt, grpAt = _M.grpAt, saveCfg = _M.saveCfg, touch = function(t)
 _M.touch = t
-local _t697 = _M.touch
-return _t697
+local _t700 = _M.touch
+return _t700
 end}, _K[119])
 end
 end}, _K[120])
