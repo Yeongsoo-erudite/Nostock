@@ -113,7 +113,61 @@ KEYS({"x", "y", "lo"}),
 KEYS({"skipper", "navigator", "patient"}),
 KEYS({"hp", "dmg", "up", "upD", "hpK", "dmgK", "part"}),
 KEYS({"i", "mods", "done"}),
-KEYS({"win", "n", "daily", "got", "up"})
+KEYS({"win", "n", "daily", "got", "up"}),
+KEYS({"label", "res"}),
+KEYS({"every", "dur", "drain", "tip"}),
+KEYS({"start", "fight", "store", "elite", "exit"}),
+KEYS({"x", "y", "lv", "after", "rule", "to", "rooms"}),
+KEYS({"x", "y", "lv", "after", "to", "rooms"}),
+KEYS({"every", "dur", "push", "foe", "tip"}),
+KEYS({"name", "every", "n", "tip"}),
+KEYS({"n", "hp"}),
+KEYS({"every", "open", "tip"}),
+KEYS({"pump", "shop", "dock", "crane", "lane", "toll"}),
+KEYS({"z", "cap", "type"}),
+KEYS({"stam", "spd"}),
+KEYS({"st"}),
+KEYS({"parts"}),
+KEYS({"gear", "mats"}),
+KEYS({"spd", "cdr"}),
+KEYS({"hpPct"}),
+KEYS({"water"}),
+KEYS({"st", "mats"}),
+KEYS({"atk", "fin"}),
+KEYS({"name", "text", "pick", "who"}),
+KEYS({"mats", "st"}),
+KEYS({"armor"}),
+KEYS({"gear", "st"}),
+KEYS({"bag", "luck"}),
+KEYS({"bandage"}),
+KEYS({"meds"}),
+KEYS({"leech"}),
+KEYS({"items", "mats", "st"}),
+KEYS({"cdmg", "crit"}),
+KEYS({"luck"}),
+KEYS({"rr", "st"}),
+KEYS({"gun"}),
+KEYS({"ammo"}),
+KEYS({"aspd", "crit"}),
+KEYS({"cdr"}),
+KEYS({"st", "items"}),
+KEYS({"armor", "hpPct"}),
+KEYS({"tp"}),
+KEYS({"spd", "stam"}),
+KEYS({"hpPct", "leech"}),
+KEYS({"fin", "atk"}),
+KEYS({"molotov"}),
+KEYS({"burn"}),
+KEYS({"items", "st"}),
+KEYS({"bag", "stam"}),
+KEYS({"cdr", "leech"}),
+KEYS({"atk"}),
+KEYS({"hpPct", "atk"}),
+KEYS({"gear"}),
+KEYS({"spd", "atk"}),
+KEYS({"fin", "cdmg"}),
+KEYS({"name", "lv", "hpK", "dmgK", "dens", "time", "rule"}),
+KEYS({"x", "y", "name"})
 }
 _M.node = ((TYPEOF(G_module) ~= "undefined") and G_module.exports)
 do
@@ -2882,6 +2936,151 @@ p.dday = _t144
 end
 p.dday = d0
 p.tp = (p.tp + 1)
+end
+end
+end
+_M.P2 = function(label, res, o)
+return Object_assign(OBJ({label = label, res = res}, _K[112]), o)
+end
+_M.D.NSPOT = OBJ({pump = OBJ({x = 1.98, y = 0.02, lv = 15, after = ARR({[0] = "tunnel"}, 1), rule = OBJ({every = 7, dur = 7, drain = 8, tip = "물이 자주 들어온다. 밸브를 아껴 치자"}, _K[113]), to = "pier", rooms = OBJ({start = ARR({[0] = "펌프장 계단", ("tunnel")}, 2), fight = ARR({[0] = "돌지 않는 펌프", "boiler", ("furnace")}, 3), store = ARR({[0] = "수문 조작실", "office", ("monitors")}, 3), elite = ARR({[0] = "저수조", ("tunnel")}, 2), exit = ARR({[0] = "수문 밖", ("tunnel")}, 2)}, _K[114])}, _K[115]), shop = OBJ({x = 2.65, y = 0.86, lv = 16, after = ARR({[0] = "tunnel"}, 1), to = "flats", rooms = OBJ({start = ARR({[0] = "상가 뒷문", ("store")}, 2), fight = ARR({[0] = "반찬 가게", "store", "jars", ("반찬")}, 4), store = ARR({[0] = "세탁소", "home", ("hanger")}, 3), elite = ARR({[0] = "지하 슈퍼", "store", "cans", ("할인")}, 4), exit = ARR({[0] = "놀이터 옆", ("flats")}, 2)}, _K[114])}, _K[116]), dock = OBJ({x = 4.05, y = (-0.62), lv = 18, after = ARR({[0] = "pier"}, 1), rule = OBJ({every = 7, dur = 4.6, push = 78, foe = 135, tip = "작은 배라 더 크게 기운다"}, _K[117]), to = "school", rooms = OBJ({start = ARR({[0] = "부잔교", ("pier")}, 2), fight = ARR({[0] = "예인선 갑판", ("pier")}, 2), store = ARR({[0] = "잠수 장비실", "depot", ("oxygen")}, 3), elite = ARR({[0] = "구명정 창고", ("pier")}, 2), exit = ARR({[0] = "선착장 끝", ("pier")}, 2)}, _K[114])}, _K[115]), crane = OBJ({x = 4.85, y = 0.98, lv = 18, after = ARR({[0] = "flats"}, 1), rule = OBJ({name = "떨어지는 자재", every = 5, n = 4, tip = "위에서 자재가 쉬지 않고 떨어진다"}, _K[118]), to = "school", rooms = OBJ({start = ARR({[0] = "공사장 울타리", "depot", ("drums")}, 3), fight = ARR({[0] = "뼈대만 선 층", ("flats")}, 2), store = ARR({[0] = "현장 사무소", "office", ("routemap")}, 3), elite = ARR({[0] = "크레인 밑", ("flats")}, 2), exit = ARR({[0] = "비계 끝", ("flats")}, 2)}, _K[114])}, _K[115]), lane = OBJ({x = 5.72, y = 0.92, lv = 21, after = ARR({[0] = "school"}, 1), rule = OBJ({n = 2, hp = 5}, _K[119]), to = "span", rooms = OBJ({start = ARR({[0] = "문방구 앞", ("school")}, 2), fight = ARR({[0] = "통학로", ("school")}, 2), store = ARR({[0] = "문방구", "store", "cans", ("문방구")}, 4), elite = ARR({[0] = "운동장", ("school")}, 2), exit = ARR({[0] = "정류장", ("school")}, 2)}, _K[114])}, _K[115]), toll = OBJ({x = 6.42, y = (-0.62), lv = 22, after = ARR({[0] = "school"}, 1), rule = OBJ({every = 5.5, open = 3, tip = "상판이 많이 상했다. 발밑을 계속 본다"}, _K[120]), to = "span", rooms = OBJ({start = ARR({[0] = "진입로", ("span")}, 2), fight = ARR({[0] = "요금소", ("span")}, 2), store = ARR({[0] = "관제실", "office", ("monitors")}, 3), elite = ARR({[0] = "차단기 앞", ("span")}, 2), exit = ARR({[0] = "다리 입구", ("span")}, 2)}, _K[114])}, _K[115])}, _K[121])
+Object_assign(_M.D.MINI, OBJ({pump = OBJ({z = 6, cap = "수문지기", type = "drowned"}, _K[122]), shop = OBJ({z = 1, cap = "반찬 가게 사장", type = "carrier"}, _K[122]), dock = OBJ({z = 7, cap = "예인선 기관장", type = "riot"}, _K[122]), crane = OBJ({z = 8, cap = "신호수", type = "caller"}, _K[122]), lane = OBJ({z = 9, cap = "교통 지도 선생님", type = "screamer"}, _K[122]), toll = OBJ({z = 10, cap = "요금 징수원", type = "riot"}, _K[122])}, _K[121]))
+Object_assign(_M.D.SPOTS, OBJ({pump = OBJ({name = "배수 펌프장", text = "커다란 펌프 셋이 멈춰 있다. 하나만 돌아도 강 밑의 물이 반으로 준다.", pick = ARR({[0] = _M.P2("펌프를 다시 돌린다", "낮은 진동이 발밑까지 울렸다. 몸이 가벼워졌다.", OBJ({st = OBJ({stam = 16, spd = 0.03}, _K[123])}, _K[124])), (_M.P2("공구함을 챙긴다", "기름칠이 잘 된 공구가 가득했다.", OBJ({gear = 3, mats = OBJ({parts = 4}, _K[125])}, _K[126])))}, 2), who = OBJ({hajun = _M.P2("수문 틈으로 지름길을 낸다", "젖긴 했지만 십 분은 벌었다.", OBJ({st = OBJ({spd = 0.05, cdr = 0.04}, _K[127])}, _K[124])), soyul = _M.P2("정수제를 만든다", "맑은 물 한 통. 아이들이 먼저 마셨다.", OBJ({st = OBJ({hpPct = 0.07}, _K[128]), mats = OBJ({water = 6}, _K[129])}, _K[130])), taesik = _M.P2("펌프 축을 뽑아 든다", "들어 보니 손에 맞았다.", OBJ({st = OBJ({atk = 0.05, fin = 0.1}, _K[131])}, _K[124]))}, _K[99])}, _K[132]), shop = OBJ({name = "아파트 상가", text = "지하 슈퍼 셔터 너머에서 라디오 소리가 난다. 반찬 가게 간판에는 아직 불이 들어온다.", pick = ARR({[0] = _M.P2("반찬을 싸 간다", "멸치볶음은 오래간다. 모두가 한 숟갈씩 먹었다.", OBJ({mats = OBJ({food = 8, water = 4}, _K[72]), st = OBJ({hpPct = 0.05}, _K[128])}, _K[133])), (_M.P2("세탁소 옷을 고른다", "주인 없는 옷 중에 질긴 것이 있었다.", OBJ({gear = 3, st = OBJ({armor = 0.02}, _K[134])}, _K[135])))}, 2), who = OBJ({hajun = _M.P2("외상 장부를 정리한다", "배달 단골이 여기 다 있었다. 가방끈도 새로 달았다.", OBJ({st = OBJ({bag = 5, luck = 0.06}, _K[136])}, _K[124])), soyul = _M.P2("약국 서랍을 연다", "유통기한이 한 달 남았다. 충분하다.", OBJ({items = OBJ({bandage = 4}, _K[137]), mats = OBJ({meds = 8}, _K[138]), st = OBJ({leech = 1}, _K[139])}, _K[140])), taesik = _M.P2("정육점 칼을 간다", "날이 서는 소리에 뒤가 조용해졌다.", OBJ({st = OBJ({cdmg = 0.12, crit = 0.03}, _K[141])}, _K[124]))}, _K[99])}, _K[132]), dock = OBJ({name = "구명정 창고", text = "예인선 한 척이 밧줄 하나로 버틴다. 창고에는 구명정 다섯 척이 그대로 있다.", pick = ARR({[0] = _M.P2("구명정을 띄워 둔다", "돌아갈 길이 하나 더 생겼다.", OBJ({rr = 3, st = OBJ({luck = 0.06}, _K[142])}, _K[143])), (_M.P2("작살총을 뜯는다", "녹을 벗기니 쓸 만하다.", OBJ({st = OBJ({gun = 0.08}, _K[144]), mats = OBJ({ammo = 14}, _K[145])}, _K[130])))}, 2), who = OBJ({hajun = _M.P2("물수제비를 던져 본다", "강 건너에서 누가 받아 던졌다. 손끝이 풀렸다.", OBJ({st = OBJ({aspd = 0.05, crit = 0.03}, _K[146])}, _K[124])), soyul = _M.P2("잠수병 환자를 돕는다", "그가 산소통을 나눠 주었다.", OBJ({st = OBJ({cdr = 0.06}, _K[147]), items = OBJ({bandage = 3}, _K[137])}, _K[148])), taesik = _M.P2("닻줄을 손으로 감는다", "손바닥이 다시 두꺼워졌다.", OBJ({st = OBJ({armor = 0.03, hpPct = 0.04}, _K[149])}, _K[124]))}, _K[99])}, _K[132]), crane = OBJ({name = "크레인 공사장", text = "타워크레인이 아파트 위로 기울어 있다. 운전석에 앉은 사람은 석 달째 내려오지 않았다.", pick = ARR({[0] = _M.P2("운전석까지 올라간다", "북쪽이 한눈에 보였다. 어디로 가야 할지 알겠다.", OBJ({tp = 2}, _K[150])), (_M.P2("안전 창고를 연다", "새 안전모와 장갑이 상자째 있었다.", OBJ({gear = 3, st = OBJ({armor = 0.02}, _K[134])}, _K[135])))}, 2), who = OBJ({hajun = _M.P2("비계를 타고 내려온다", "한 번도 땅을 밟지 않았다.", OBJ({st = OBJ({spd = 0.04, stam = 10}, _K[151])}, _K[124])), soyul = _M.P2("운전사를 데리고 내려온다", "그는 살아 있었다. 내려오는 법을 잊었을 뿐이다.", OBJ({st = OBJ({hpPct = 0.06, leech = 1}, _K[152])}, _K[124])), taesik = _M.P2("해체 순서를 적어 준다", "젊은 사람이 받아 적었다. 이제 나 혼자 아는 일이 아니다.", OBJ({st = OBJ({fin = 0.12, atk = 0.04}, _K[153])}, _K[124]))}, _K[99])}, _K[132]), lane = OBJ({name = "통학로 문방구", text = "문방구 앞 뽑기 기계에 불이 들어와 있다. 횡단보도 끝에서 호루라기 소리가 난다.", pick = ARR({[0] = _M.P2("뽑기를 한 번 돌린다", "당첨. 석 달 만에 처음 웃었다.", OBJ({rr = 4, st = OBJ({luck = 0.08}, _K[142])}, _K[143])), (_M.P2("실험 재료를 담는다", "과학 시간에 쓰던 것들이다. 잘 탄다.", OBJ({items = OBJ({molotov = 5}, _K[154]), st = OBJ({burn = 0.12}, _K[155])}, _K[156])))}, 2), who = OBJ({hajun = _M.P2("준비물을 배달한다", "서른 명 몫이다. 한 번에 들었다.", OBJ({st = OBJ({bag = 4, stam = 10}, _K[157])}, _K[124])), soyul = _M.P2("보건 선생님의 공책을 읽는다", "아이들 이름 옆에 모두 동그라미가 있었다.", OBJ({st = OBJ({cdr = 0.05, leech = 1}, _K[158])}, _K[124])), taesik = _M.P2("철봉을 뽑는다", "아이들에게는 새로 하나 세워 주기로 했다.", OBJ({st = OBJ({atk = 0.07}, _K[159])}, _K[124]))}, _K[99])}, _K[132]), toll = OBJ({name = "다리 앞 요금소", text = "차단기가 모두 내려와 있다. 한 칸에만 불이 켜져 있고, 안에서 누가 동전을 센다.", pick = ARR({[0] = _M.P2("통행료를 낸다", "“좋은 하루 되세요.” 차단기가 올라갔다.", OBJ({st = OBJ({hpPct = 0.06, atk = 0.04}, _K[160])}, _K[124])), (_M.P2("검문소 무기함을 연다", "마지막 싸움에 쓰라고 남겨 둔 것 같았다.", OBJ({gear = 4}, _K[161])))}, 2), who = OBJ({hajun = _M.P2("마지막 송장을 붙인다", "받는 곳: 북쪽 끝. 보내는 사람: 우리.", OBJ({st = OBJ({spd = 0.04, atk = 0.05}, _K[162])}, _K[124])), soyul = _M.P2("남은 약을 모두 센다", "이번에는 남았다. 처음 있는 일이다.", OBJ({st = OBJ({hpPct = 0.08, leech = 1}, _K[152])}, _K[124])), taesik = _M.P2("차단기를 부러뜨린다", "다시는 아무도 막지 못한다.", OBJ({st = OBJ({fin = 0.1, cdmg = 0.12}, _K[163])}, _K[124]))}, _K[99])}, _K[132])}, _K[121]))
+_M.E.nspotOpen = function(p, id)
+local _t145 = ((not (not T(p.north))) and p.ended)
+if T(_t145) then
+_t145 = every(_M.D.NSPOT[id].after, function(k)
+return p.zones[k].boss
+end)
+end
+return _t145
+end
+_M.E.nspotTodo = function(p)
+return OR(find(Object_keys(_M.D.NSPOT), function(k)
+local _t146 = p.pass[k]
+if T(_t146) then
+_t146 = (p.picks[k] == nil)
+end
+return _t146
+end), "")
+end
+_M.mini0 = _M.E.miniZone
+_M.E.miniZone = function(p, id)
+local n, z, T_, k
+n = _M.D.NSPOT[id]
+if (not T(n)) then
+do
+return _M.mini0(p, id)
+end
+end
+z = _M.D.ZONES[_M.D.MINI[id].z]
+T_ = _M.E.tough(p, 1)
+k = _M.clamp(((n.lv - 15) / 7), 0, 1)
+do
+local _t154 = OBJ({}, nil)
+local _t155 = z
+local _t150 = _M.D.SPOTS[id].name
+local _t151 = n.lv
+local _t152 = ((2.5 + (0.6 * k)) * T_[0])
+local _t153 = ((16 + (4 * k)) * T_[1])
+local _t148 = OBJ({}, nil)
+local _t149 = z.rule
+local _t147 = n.rule
+if not T(_t147) then
+_t147 = OBJ({}, nil)
+end
+return Object_assign(_t154, _t155, OBJ({name = _t150, lv = _t151, hpK = _t152, dmgK = _t153, dens = 1.7, time = 95, rule = Object_assign(_t148, _t149, _t147)}, _K[164]))
+end
+end
+_M.take0 = _M.E.takeSpot
+_M.E.takeSpot = function(p, id, k, R)
+local w0, l, o
+if (not T(_M.D.NSPOT[id])) then
+do
+return _M.take0(p, id, k, R)
+end
+end
+w0 = _M.E.wayNext
+l = LEN(p.path)
+_M.E.wayNext = function()
+return ARR({[0] = id}, 1)
+end
+o = _M.take0(p, id, k, R)
+_M.E.wayNext = w0
+while true do
+if not LT(l, LEN(p.path)) then break end
+do
+pop(p.path)
+end
+end
+do
+return o
+end
+end
+_M.step9 = _M.P0.step
+_M.P0.step = function(self, i)
+local r, c
+r = _M.step9(self, i)
+c = self.cap0
+if (((T(c) and T(self.mini)) and T(_M.D.NSPOT[self.mini])) and (not T(c.dead))) then
+if (not T(c.nup)) then
+c.nup = 1
+do
+c.max = Mround((c.max * 1.7))
+local _t156 = c.max
+c.hp = _t156
+end
+else
+if (((c.nup == 1) and LT(c.hp, (c.max * 0.55))) and (not T(self.over))) then
+local z
+c.nup = 2
+z = Object_keys(self.z.foes)
+do
+local k
+k = 0
+while true do
+if not LT(k, 4) then break end
+do
+local e
+e = self:spawn(z[I0((self.R() * LEN(z)))], _M.clamp((c.x + ((TN(MOD(k, 2)) and 1 or (-1)) * (150 + (k * 30)))), 60, (self.len - 60)), 0, OBJ({aware = true}, _K[83]))
+if T(e) then
+e.rm = 1
+end
+end
+k = k + 1
+end
+end
+self.room.hot = true
+self:emit("nrally", OBJ({x = c.x, y = (c.y - c.h), name = c.cap}, _K[165]))
+end
+end
+end
+do
+return r
+end
+end
+_M.lay2 = _M.P0.layout
+_M.P0.layout = function(self)
+local n
+_M.lay2(self)
+n = _M.D.NSPOT[self.mini]
+if T(n) then
+do
+local _t157, _t158 = ITER(self.rooms), 0
+while _t158 < _t157.n do
+local q
+q = _t157[_t158]
+_t158 = _t158 + 1
+do
+local v
+v = n.rooms[q.kind]
+if T(v) then
+q.name = v[0]
+q.look = v[1]
+q.art = OR(v[2], 0)
+q.sign = (T(v[3]) and ARR({[0] = v[3]}, 1) or nil)
+end
+end
+end
 end
 end
 end

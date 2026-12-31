@@ -138,6 +138,7 @@ class Bot {
   room(r, o) {
     const k = this.k, R = this.R, d = (id) => { const w = r.path(id) || r.path(id, true); return w ? w.length : 99; }, near = (l) => l.sort((a, b) => d(a.id) - d(b.id))[0], outs = r.rooms.filter((q) => q.kind === 'start' || (q.kind === 'exit' && (q.visited || r.known(q.id))) || (q.kind === 'boss' && !o.bossUp));
     if (this.leave) return near(outs).id;
+    if (r.mini && r.cap0 && !r.cap0.dead && o.hp > 0.35 && r.rooms) { const q = r.rooms.find((c) => c.kind === 'elite'); if (q && q.id !== r.room.id) return q.id; }
     if (o.todo && o.od.pts.length) { const t = near(o.od.pts.filter((c) => !c.done && !this.skip.has(c.id)).map((c) => r.rooms[c.room])); if (t && t.id !== r.room.id) return t.id; } if (o.todo && o.od.foe && !o.od.foe.dead && o.od.foe.room !== r.room.id) return o.od.foe.room;
     const want = (q) => { if (q.want === undefined) q.want = R() < 0.25 + 0.65 * k.greed; return q.want; }, late = !r.deep && r.time < 26 - 9 * k.risk;
     if (!late && o.hp > 0.45) { const l = r.rooms.filter((q) => !q.visited && q.kind !== 'boss' && r.known(q.id) && want(q)); if (l.length) return near(l).id; }
