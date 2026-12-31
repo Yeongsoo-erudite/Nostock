@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;background:#0a0810;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:sans-serif;color:#f7efe3}#canvas{position:absolute;left:50%;top:50%;outline:0;visibility:hidden}#s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;background:#0a0810;z-index:3}#s b{font-size:42px;text-shadow:3px 3px 0 #c51f1a}#go{font:700 19px sans-serif;border:0;background:#ff4b36;color:#0a0810;padding:15px 38px}#t{max-width:520px;line-height:1.55;color:#cfc4d8;font-size:14px}#bar{width:220px;height:6px;background:#2d2539;display:none}#bar i{display:block;height:100%;width:0;background:#35f0c2}</style></head><body>
 <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas><div id="s"><b>멸망 41일째</b><button id="go">시작하기</button><div id="bar"><i></i></div><small id="t">약 8MB를 받습니다. 세로로 들고 있어도 됩니다</small></div>
 <script>
-const $=(i)=>document.getElementById(i),cv=$('canvas'),t=$('t'),go=$('go'),VER='1798715700',P='/home/web_user/love';let W=640,rot=false,ready=false,tries=0;
+const $=(i)=>document.getElementById(i),cv=$('canvas'),t=$('t'),go=$('go'),VER='1798724097',P='/home/web_user/love';let W=640,rot=false,ready=false,tries=0;
 // 소리는 사람이 누른 뒤에만 낼 수 있다. 만들어진 소리 장치를 모아 두었다가 누를 때마다 깨운다
 const acs=[];let first=null;for(const k of ['AudioContext','webkitAudioContext']){const O=window[k];if(O)window[k]=function(...a){if(first){const c=first;first=null;return c;}const c=new O(...a);acs.push(c);return c;};}
 // 아이폰은 무음 스위치가 켜져 있으면 게임 소리를 막는다. 소리 없는 음악 파일을 함께 틀면 일반 음악처럼 다뤄 준다
