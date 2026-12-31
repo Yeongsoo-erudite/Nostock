@@ -65,7 +65,7 @@
   const zi2 = (id) => D.ZONES.findIndex((z) => z.id === id);
   const new0 = E.newProfile; E.newProfile = function (c) { const p = new0(c); p.bridge = 0; p.north = 0; p.mate = ''; p.rest = {}; p.rec = {}; return p; };
   E.northOpen = (p) => !!(p.ended && p.north);
-  const zone0 = E.zone; E.zone = function (p, i) { const z = D.ZONES[i]; if (!z.p2) return zone0(p, i); const T = E.tough(p, 1); return Object.assign({}, z, { hpK: z.hpK * T[0], dmgK: z.dmgK * T[1], bhp: T[0], bdmg: T[1], time: z.time - (p.bridge > 0 ? 0 : D.CROSS) }); };
+  const zone0 = E.zone; E.zone = function (p, i) { const z = D.ZONES[i]; if (!z.p2) return zone0(p, i); const T = E.tough(p, 1), v = i > 7 ? 1.24 : i > 6 ? 1.18 : 1; return Object.assign({}, z, { hpK: z.hpK * v * 1.08 * T[0], dmgK: z.dmgK * v * v * 1.2 * T[1], bhp: 1.08 * v * T[0], bdmg: 1.13 * v * T[1], time: z.time - (p.bridge > 0 ? 0 : D.CROSS) }); };
   const open0 = E.zoneOpen; E.zoneOpen = function (p, i) { const z = D.ZONES[i]; if (!z.p2) return open0(p, i); return !!p.ended && (z.id === 'tunnel' || p.zones.tunnel.boss); };
   const slot0 = E.slotOf; E.slotOf = (p, i) => (D.ZONES[i].p2 ? i : slot0(p, i));
   const cap0 = E.folkCap; E.folkCap = (p) => cap0(p) + (p.bridge > 1 ? 2 : 0);

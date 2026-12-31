@@ -275,7 +275,7 @@ return (not (not (T(p.ended) and T(p.north))))
 end
 _M.zone0 = _M.E.zone
 _M.E.zone = function(p, i)
-local z, T_
+local z, T_, v
 z = _M.D.ZONES[i]
 if (not T(z.p2)) then
 do
@@ -283,8 +283,9 @@ return _M.zone0(p, i)
 end
 end
 T_ = _M.E.tough(p, 1)
+v = (LT(7, i) and 1.24 or (LT(6, i) and 1.18 or 1))
 do
-return Object_assign(OBJ({}, nil), z, OBJ({hpK = (z.hpK * T_[0]), dmgK = (z.dmgK * T_[1]), bhp = T_[0], bdmg = T_[1], time = (z.time - (LT(0, p.bridge) and 0 or _M.D.CROSS))}, _K[37]))
+return Object_assign(OBJ({}, nil), z, OBJ({hpK = (((z.hpK * v) * 1.08) * T_[0]), dmgK = ((((z.dmgK * v) * v) * 1.2) * T_[1]), bhp = ((1.08 * v) * T_[0]), bdmg = ((1.13 * v) * T_[1]), time = (z.time - (LT(0, p.bridge) and 0 or _M.D.CROSS))}, _K[37]))
 end
 end
 _M.open0 = _M.E.zoneOpen
